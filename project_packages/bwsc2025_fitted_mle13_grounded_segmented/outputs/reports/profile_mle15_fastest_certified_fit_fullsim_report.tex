@@ -1,0 +1,509 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[top=18mm,bottom=22mm,left=18mm,right=18mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Times New Roman}
+\setCJKmainfont{Yu Gothic}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage[unicode]{hyperref}
+\title{profile\_\allowbreak{}mle15\_\allowbreak{}fastest\_\allowbreak{}certified\\同定・全行程シミュレーション統合報告書}
+\author{solar\_ws0129-main}
+\date{}
+\begin{document}
+\maketitle
+
+\section{使用成果物}
+\begin{longtable}{p{0.46\linewidth}p{0.36\linewidth}}
+        \toprule
+        項目 & 値 \\
+        \midrule
+        \endhead
+        profile & ../\allowbreak{}../\allowbreak{}profile\_\allowbreak{}mle15\_\allowbreak{}fastest\_\allowbreak{}certified.yaml \\
+fit summary & ../\allowbreak{}identification/\allowbreak{}runs/\allowbreak{}mle15\_\allowbreak{}dcir\_\allowbreak{}uncertain\_\allowbreak{}terminal/\allowbreak{}bwsc2025\_\allowbreak{}fitted\_\allowbreak{}mle13\_\allowbreak{}grounded\_\allowbreak{}segmented\_\allowbreak{}generic\_\allowbreak{}fit\_\allowbreak{}summary.yaml \\
+replay validation & ../\allowbreak{}identification/\allowbreak{}runs/\allowbreak{}mle15\_\allowbreak{}dcir\_\allowbreak{}uncertain\_\allowbreak{}terminal/\allowbreak{}replay\_\allowbreak{}validation\_\allowbreak{}battery\_\allowbreak{}conditioned.csv \\
+terminal consistency & ../\allowbreak{}identification/\allowbreak{}runs/\allowbreak{}mle15\_\allowbreak{}dcir\_\allowbreak{}uncertain\_\allowbreak{}terminal/\allowbreak{}terminal\_\allowbreak{}soc\_\allowbreak{}consistency.yaml \\
+fullsim manifest & ../\allowbreak{}profile\_\allowbreak{}mle15\_\allowbreak{}fastest\_\allowbreak{}certified/\allowbreak{}latest\_\allowbreak{}simulation\_\allowbreak{}run.json \\
+        \bottomrule
+        \end{longtable}
+
+\section{採用係数}
+\begin{longtable}{p{0.46\linewidth}p{0.36\linewidth}}
+        \toprule
+        項目 & 値 \\
+        \midrule
+        \endhead
+        operational soc0 & 0.980000 \\
+fitted latent soc0 & 0.966219 \\
+vehicle mass [kg] & 235.000 \\
+panel gain & 1.019917 \\
+tcell gain [C/\allowbreak{}(W/\allowbreak{}m\textasciicircum{}2)] & 0.057093 \\
+soc0 & 0.966219 \\
+E\_\allowbreak{}nom [Wh] & 3011.000 \\
+Q\_\allowbreak{}nom [Ah] & 33.000000 \\
+rint scale & 0.916355 \\
+r\_\allowbreak{}line [ohm] & 0.009273 \\
+R\_\allowbreak{}polarization [ohm] & 0.081748 \\
+polarization tau [s] & 59.970984 \\
+CdA & 0.105868 \\
+Crr & 0.007171 \\
+P\_\allowbreak{}aux [W] & 20.896 \\
+drive efficiency scale & 1.062714 \\
+headwind gain & 0.129509 \\
+E\_\allowbreak{}nom bounds [Wh] & [2400.0, 3011.0] \\
+rint scale bounds & [0.900, 0.960] \\
+eta charge bounds & [0.970, 0.999] \\
+physical parameter gate pass & True \\
+boundary warning & True \\
+residual precision gate pass & False \\
+high precision claim allowed & False \\
+        \bottomrule
+        \end{longtable}
+
+\section{モデル受入判定}
+条件付きreplayは実測PVを用いて車体側係数を分離検証する。
+end-to-end replayは天候・PV予測誤差も含む。独立した終端SoC根拠が
+相互に矛盾している場合、end-to-end終端誤差が小さいことだけでは
+モデル高精度の証明にならない。
+
+\begin{longtable}{p{0.46\linewidth}p{0.36\linewidth}}
+        \toprule
+        項目 & 値 \\
+        \midrule
+        \endhead
+        power RMSE bootstrap 95\% CI [W] & [216.438, 356.613] \\
+power NRMSE /\allowbreak{} observed RMS & 0.602730 \\
+voltage RMSE bootstrap 95\% CI [V] & [0.643, 1.283] \\
+day blocks /\allowbreak{} bootstrap draws & 6 /\allowbreak{} 10000 \\
+high-precision gate pass & False \\
+terminal SoC evidence min & 0.3143153303796312 \\
+terminal SoC evidence max & 0.4607600640038803 \\
+evidence spread [percentage points] & 14.64447336242491 \\
+random-effects fused SoC & 0.40435791423280926 \\
+random-effects 95\% CI min & 0.3141689121445218 \\
+random-effects 95\% CI max & 0.4945469163210967 \\
+heterogeneity I2 [\%] & 0.0 \\
+fusion caution & The random-effects center summarizes conflicting channels; it does not override the evidence-spread high-precision gate. \\
+interpretation & Independent evidence conflicts; do not claim a high-precision terminal SoC or force one channel as exact truth. \\
+        \bottomrule
+        \end{longtable}
+
+
+\section{同定モデルと導出式}
+車輪機械出力とpack電力は
+\[
+P_{\mathrm{mech}}=\left\{\frac12\rho C_dA(v+w_{\mathrm{head}})^2
++mgC_{rr}\cos\theta+mg\sin\theta\right\}v,
+\]
+\[
+P_{\mathrm{pack}}=\frac{P_{\mathrm{mech}}}{\eta_{\mathrm{drive}}\eta_{\mathrm{inv}}}
++P_{\mathrm{aux}}-P_{\mathrm{pv}},\qquad
+P_{\mathrm{pv}}=\eta_{\mathrm{panel}}\eta_{\mathrm{mppt}}A_{\mathrm{pv}}G
+\]
+である。電池端子と状態遷移は
+\[
+V=OCV(z)-I\left\{k_RR_{\mathrm{map}}(T,z)+R_{\mathrm{line}}\right\}-V_p,
+\qquad
+\dot V_p=\frac{R_pI-V_p}{\tau_p},
+\qquad
+z_{k+1}=z_k-\eta(I_k)
+\frac{I_k\Delta t_k}{3600Q_{\mathrm{nom}}}
+\]
+とする。製品・試験由来base mapと物理boundを固定し、Huber尤度と事前項を
+\[
+\widehat\theta=\arg\min_\theta
+\sum_k\frac{\rho_{\mathrm{Huber}}(y_k-\widehat y_k(\theta))}{\sigma^2}
++J_{\mathrm{prior}}(\theta)
+\]
+で最小化する。車体係数の条件付き検証には実測PVを使い、天候・PVモデル誤差を
+$C_dA,C_{rr}$、駆動効率へ吸収させない。
+
+2831 km終端SoCは独立に
+\[
+z_V=OCV^{-1}(V+IR),\qquad
+z_E=\frac{1335}{3011},\qquad
+z_Q=z_{\mathrm{start}}-\frac{\int \eta(I)I\,dt}{3600Q_{\mathrm{nom}}}
+\]
+から求める。三根拠が受入幅内で一致しない限り、終端一点の一致を高精度判定に使わない。
+三根拠の中心表示にはDerSimonian--Laird random-effects modelを使う。
+
+\[
+\widehat z=\frac{\sum_i w_i z_i}{\sum_i w_i},\qquad
+w_i=\frac{1}{\sigma_i^2+\tau^2},\qquad
+\operatorname{SE}(\widehat z)=\left(\sum_iw_i\right)^{-1/2}.
+\]
+ここで\(\tau^2\)はチャネル間分散である。融合平均は相互矛盾を隠す真値ではなく、
+元チャネルのmax--min幅によるhigh-precision gateを置き換えない。
+
+
+\section{予測器・実行器同期と採用条件}
+上位予測とoffline実行は同じ充放電状態式
+\(z^+=\operatorname{clip}(z-\eta(I)I\Delta t/(3600Q_{nom}))\)
+を使う。時変向かい風はweather gridを正とし、route列は欠損時だけfallbackとする。
+制御停止、drive-window終端、翌朝開始、適応距離horizon境界で双方の積分を分割する。
+満充電超過はPV curtailmentとして上限に固定する。
+
+最速modeの比較はsoft weightの加重和だけに依存させず、
+\[
+J(u)=
+\begin{cases}
+t_{finish}(u),&u\in\mathcal F,\\
+10^{18}+10^{15}v(u)+t(u),&u\notin\mathcal F,
+\end{cases}
+\]
+とする。ここで\(\mathcal F\)は全行程到達、全時刻SoC下限、終端SoC帯を
+満たす候補集合、\(v(u)\)は制約違反量である。したがって実行不可能な高速候補が
+soft penaltyの係数調整で実行可能候補を追い越すことはない。
+
+採用gateは、完走、終端帯、予測制約、solver成功、宣言した有限候補集合の全列挙、
+予測・実行終端SoC差の許容値内を同時に要求する。有限集合内の最良性は証明できるが、
+連続速度空間全体の大域最適性を意味しない。
+
+
+\section{実走行再現検証}
+接頭辞なしの指標は実測PVで車体モデルを検証する。end-to-end指標は
+天候・PVモデル誤差も含むため、両誤差源を分離して報告する。
+
+\begin{longtable}{p{0.46\linewidth}p{0.36\linewidth}}
+        \toprule
+        項目 & 値 \\
+        \midrule
+        \endhead
+        power RMSE clean [W] & 277.370 \\
+voltage RMSE clean [V] & 2.169 \\
+final SoC prediction & 0.535592 \\
+retire anchor observed SoC & 0.434759 \\
+retire anchor predicted SoC & 0.536443 \\
+retire anchor SoC error & 0.101684 \\
+end-to-end power RMSE clean [W] & 335.081 \\
+end-to-end voltage RMSE clean [V] & 5.564 \\
+        \bottomrule
+        \end{longtable}
+
+\section{2831 km終端アンカー}
+\begin{longtable}{p{0.46\linewidth}p{0.36\linewidth}}
+        \toprule
+        項目 & 値 \\
+        \midrule
+        \endhead
+        s\_\allowbreak{}km & 2831.0 \\
+time\_\allowbreak{}utc & 2025-08-29T05:16:00Z \\
+voltage\_\allowbreak{}v & 88.3 \\
+current\_\allowbreak{}a & 6.3 \\
+temp\_\allowbreak{}c & 11.266667 \\
+soc\_\allowbreak{}target & 0.4347590883866299 \\
+        \bottomrule
+        \end{longtable}
+
+\section{人間実走行とトラブルなしMPCの比較}
+チーム資料のコースアウトだけを除く単純外挿は、2831 km時点の残量
+1335.0 Whと、その後の発電
+450.0 Whから
+2961.0 kmを見込む。
+本fullsimはDay 2のパネル損失、Day 4/5の充電遅延、Day 6の70分停止、
+最後のコースアウトをすべて除き、3026.9 kmまでMPCで速度を最適化するため、
+単純外挿とは異なる反実仮想である。
+
+\begin{longtable}{p{0.46\linewidth}p{0.36\linewidth}}
+        \toprule
+        項目 & 値 \\
+        \midrule
+        \endhead
+        historical reconstructed SoC at 2831 km & 0.440615 \\
+random-effects evidence SoC at 2831 km & 0.404358 \\
+no-trouble MPC SoC at 2831 km & 0.432303 \\
+MPC minus fused-human energy equivalent [Wh] & 84.142 \\
+first 3 km/\allowbreak{}h moving-speed divergence [km] & 2000.0 \\
+        \bottomrule
+        \end{longtable}
+
+human reconstructed SoCは独立BMS測定ではなく、実速度・実電力・実停止列へ
+同定モデルを適用した値である。日・セグメント開始時に観測アンカーへ
+再初期化されるため長距離の連続coulomb countとはみなさず、終端のエネルギー差は
+独立3チャネルのrandom-effects融合値を基準に算出する。
+
+\paragraph{Historical operation and no-trouble MPC by distance}
+        \begin{center}
+        \resizebox{\textwidth}{!}{%
+\begin{tabular}{llllll}
+        \toprule
+        segment & v\_\allowbreak{}human\_\allowbreak{}kmh & v\_\allowbreak{}mpc\_\allowbreak{}kmh & z\_\allowbreak{}human\_\allowbreak{}segment & z\_\allowbreak{}mpc & z\_\allowbreak{}gap \\
+        \midrule
+        0-500.0 & 68.4150 & 70.0000 & 0.5997 & 0.8344 & 0.2347 \\
+500-1000.0 & 69.1308 & 70.0000 & 0.3946 & 0.8773 & 0.4827 \\
+1000-1500.0 & 68.3143 & 70.0000 & 0.6043 & 0.9800 & 0.3757 \\
+1500-2000.0 & 65.8886 & 70.0000 & 0.2307 & 0.5174 & 0.2868 \\
+2000-2500.0 & 66.5009 & 69.4456 & 0.3790 & 0.5814 & 0.2024 \\
+2500-2831.0 & 63.9624 & 67.9445 & 0.4406 & 0.4323 & -0.0083 \\
+        \bottomrule
+        \end{tabular}
+}
+        \end{center}
+\paragraph{Daily progress comparison}
+        \begin{center}
+        \resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+        \toprule
+        local\_\allowbreak{}date & human\_\allowbreak{}end\_\allowbreak{}s\_\allowbreak{}km & mpc\_\allowbreak{}end\_\allowbreak{}s\_\allowbreak{}km & mpc\_\allowbreak{}progress\_\allowbreak{}lead\_\allowbreak{}km \\
+        \midrule
+        2025-08-24 & 535.0000 & 568.8472 & 33.8472 \\
+2025-08-25 & 1074.0000 & 1128.8472 & 54.8472 \\
+2025-08-26 & 1605.0000 & 1688.8472 & 83.8472 \\
+2025-08-27 & 2088.0000 & 2248.1843 & 160.1843 \\
+2025-08-28 & 2562.0000 & 2796.1094 & 234.1094 \\
+2025-08-29 & 2831.0000 & 3026.9000 & 195.9000 \\
+        \bottomrule
+        \end{tabular}
+}
+        \end{center}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.96\linewidth]{\detokenize{profile_mle15_fastest_certified_fit_fullsim_report_human_mpc_distance.jpg}}
+\caption{実走行再構成とトラブルなしMPCの距離別SoC・移動速度比較}
+\end{figure}
+
+\section{使用中マップ}
+\paragraph{Maps adopted by the reported profile}
+        \begin{center}
+        \begin{tabular}{p{0.25\textwidth}p{0.68\textwidth}}
+        \toprule
+        map & path \\
+        \midrule
+        drive\_\allowbreak{}eff\_\allowbreak{}map & outputs/\allowbreak{}identification/\allowbreak{}runs/\allowbreak{}mle15\_\allowbreak{}dcir\_\allowbreak{}uncertain\_\allowbreak{}terminal/\allowbreak{}adopted\_\allowbreak{}maps/\allowbreak{}drive\_\allowbreak{}eff\_\allowbreak{}map.csv \\
+drive\_\allowbreak{}map\_\allowbreak{}eco & outputs/\allowbreak{}identification/\allowbreak{}runs/\allowbreak{}mle15\_\allowbreak{}dcir\_\allowbreak{}uncertain\_\allowbreak{}terminal/\allowbreak{}adopted\_\allowbreak{}maps/\allowbreak{}drive\_\allowbreak{}eff\_\allowbreak{}map\_\allowbreak{}eco.csv \\
+drive\_\allowbreak{}map\_\allowbreak{}power & outputs/\allowbreak{}identification/\allowbreak{}runs/\allowbreak{}mle15\_\allowbreak{}dcir\_\allowbreak{}uncertain\_\allowbreak{}terminal/\allowbreak{}adopted\_\allowbreak{}maps/\allowbreak{}drive\_\allowbreak{}eff\_\allowbreak{}map\_\allowbreak{}power.csv \\
+mppt\_\allowbreak{}eff\_\allowbreak{}map & outputs/\allowbreak{}identification/\allowbreak{}runs/\allowbreak{}mle15\_\allowbreak{}dcir\_\allowbreak{}uncertain\_\allowbreak{}terminal/\allowbreak{}adopted\_\allowbreak{}maps/\allowbreak{}mppt\_\allowbreak{}eff\_\allowbreak{}map.csv \\
+ocv\_\allowbreak{}soc\_\allowbreak{}map & outputs/\allowbreak{}identification/\allowbreak{}runs/\allowbreak{}mle15\_\allowbreak{}dcir\_\allowbreak{}uncertain\_\allowbreak{}terminal/\allowbreak{}adopted\_\allowbreak{}maps/\allowbreak{}ocv\_\allowbreak{}soc\_\allowbreak{}curve.csv \\
+panel\_\allowbreak{}eff\_\allowbreak{}map & outputs/\allowbreak{}identification/\allowbreak{}runs/\allowbreak{}mle15\_\allowbreak{}dcir\_\allowbreak{}uncertain\_\allowbreak{}terminal/\allowbreak{}adopted\_\allowbreak{}maps/\allowbreak{}panel\_\allowbreak{}eff\_\allowbreak{}map.csv \\
+regen\_\allowbreak{}eff\_\allowbreak{}map & outputs/\allowbreak{}identification/\allowbreak{}runs/\allowbreak{}mle15\_\allowbreak{}dcir\_\allowbreak{}uncertain\_\allowbreak{}terminal/\allowbreak{}adopted\_\allowbreak{}maps/\allowbreak{}regen\_\allowbreak{}eff\_\allowbreak{}map.csv \\
+regen\_\allowbreak{}map\_\allowbreak{}eco & outputs/\allowbreak{}identification/\allowbreak{}runs/\allowbreak{}mle15\_\allowbreak{}dcir\_\allowbreak{}uncertain\_\allowbreak{}terminal/\allowbreak{}adopted\_\allowbreak{}maps/\allowbreak{}regen\_\allowbreak{}eff\_\allowbreak{}map\_\allowbreak{}eco.csv \\
+regen\_\allowbreak{}map\_\allowbreak{}power & outputs/\allowbreak{}identification/\allowbreak{}runs/\allowbreak{}mle15\_\allowbreak{}dcir\_\allowbreak{}uncertain\_\allowbreak{}terminal/\allowbreak{}adopted\_\allowbreak{}maps/\allowbreak{}regen\_\allowbreak{}eff\_\allowbreak{}map\_\allowbreak{}power.csv \\
+rint\_\allowbreak{}map & outputs/\allowbreak{}identification/\allowbreak{}runs/\allowbreak{}mle15\_\allowbreak{}dcir\_\allowbreak{}uncertain\_\allowbreak{}terminal/\allowbreak{}adopted\_\allowbreak{}maps/\allowbreak{}Rint\_\allowbreak{}T\_\allowbreak{}by\_\allowbreak{}soc\_\allowbreak{}fitted\_\allowbreak{}grounded.csv \\
+        \bottomrule
+        \end{tabular}
+        \end{center}
+
+\subsection{Base mapの製品・試験根拠}
+\begin{longtable}{p{0.46\linewidth}p{0.36\linewidth}}
+\toprule
+項目 & 値 \\
+\midrule
+\endhead
+grounded provenance YAML & ../\allowbreak{}../\allowbreak{}data/\allowbreak{}identification/\allowbreak{}evidence/\allowbreak{}grounded\_\allowbreak{}map\_\allowbreak{}sources.yaml \\
+\bottomrule
+\end{longtable}
+\subsubsection*{battery\_\allowbreak{}ocv}
+\begin{longtable}{p{0.46\linewidth}p{0.36\linewidth}}
+        \toprule
+        項目 & 値 \\
+        \midrule
+        \endhead
+        source files & 放電実験データからのSOC\_\allowbreak{}V対応表.xlsx \\
+physical/\allowbreak{}test basis & Loaded 0.2C-equivalent discharge table corrected to pseudo-OCV by adding back the DC/\allowbreak{}pulse cell-resistance prior; the 1 kHz AC impedance is retained only as product provenance. \\
+reference values & loaded\_\allowbreak{}test\_\allowbreak{}current\_\allowbreak{}a=10.0; loaded\_\allowbreak{}test\_\allowbreak{}parallel\_\allowbreak{}count=9.0; pack\_\allowbreak{}series\_\allowbreak{}count=25.0; pack\_\allowbreak{}parallel\_\allowbreak{}count=6.0; cell\_\allowbreak{}ac\_\allowbreak{}impedance\_\allowbreak{}ohm\_\allowbreak{}ref=0.01; cell\_\allowbreak{}dc\_\allowbreak{}resistance\_\allowbreak{}ohm\_\allowbreak{}ref=0.04; dc\_\allowbreak{}resistance\_\allowbreak{}normalization\_\allowbreak{}soc=0.5; soc\_\allowbreak{}shape\_\allowbreak{}exponent=0.6 \\
+        \bottomrule
+        \end{longtable}
+\subsubsection*{battery\_\allowbreak{}rint}
+\begin{longtable}{p{0.46\linewidth}p{0.36\linewidth}}
+        \toprule
+        項目 & 値 \\
+        \midrule
+        \endhead
+        source files & 放電実験データからのSOC\_\allowbreak{}V対応表.xlsx; 2023-野村商会-Nomura-Co-7043125SH1-SP1-RD-77G-Ver0.pdf \\
+physical/\allowbreak{}test basis & SOC dependence from loaded-voltage-curve slope, normalized to the 40 mOhm/\allowbreak{}cell DC/\allowbreak{}pulse engineering prior and temperature-scaled by datasheet capacity-vs-temperature anchors; the 10 mOhm/\allowbreak{}cell product value is 1 kHz AC impedance and is not used as DC resistance. \\
+reference values & cell\_\allowbreak{}ac\_\allowbreak{}impedance\_\allowbreak{}ohm\_\allowbreak{}product\_\allowbreak{}spec=0.01; cell\_\allowbreak{}dc\_\allowbreak{}resistance\_\allowbreak{}ohm\_\allowbreak{}engineering\_\allowbreak{}prior=0.04; dc\_\allowbreak{}resistance\_\allowbreak{}normalization\_\allowbreak{}soc=0.5; mid\_\allowbreak{}soc\_\allowbreak{}pack\_\allowbreak{}dc\_\allowbreak{}resistance\_\allowbreak{}ohm=0.16666666666666666 \\
+        \bottomrule
+        \end{longtable}
+\subsubsection*{drive\_\allowbreak{}regen}
+\begin{longtable}{p{0.46\linewidth}p{0.36\linewidth}}
+        \toprule
+        項目 & 値 \\
+        \midrule
+        \endhead
+        source files & WSC\_\allowbreak{}20230915\_\allowbreak{}和歌山大学様\_\allowbreak{}M2096\_\allowbreak{}特性データ.xlsx \\
+physical/\allowbreak{}test basis & Measured total efficiency rows eta\_\allowbreak{}t(\%) were scattered-interpolated over the reference v-tau grid; regen was derived from drive efficiency with charge-side loss. \\
+reference values & eco\_\allowbreak{}sample\_\allowbreak{}count=29; power\_\allowbreak{}sample\_\allowbreak{}count=30 \\
+        \bottomrule
+        \end{longtable}
+\subsubsection*{panel}
+\begin{longtable}{p{0.46\linewidth}p{0.36\linewidth}}
+        \toprule
+        項目 & 値 \\
+        \midrule
+        \endhead
+        source files & 2024-NOM-E66Me3-125X125-Sunpower-JPNOM-ST-仕様書.pdf; ソーラーパネル仕様書(Sun Power).pdf \\
+physical/\allowbreak{}test basis & Bare-cell STC efficiency and temperature coefficient from the panel documents, with a mild low-irradiance factor. \\
+reference values & eta\_\allowbreak{}ref=0.242; temp\_\allowbreak{}coeff\_\allowbreak{}per\_\allowbreak{}c=-0.0032 \\
+        \bottomrule
+        \end{longtable}
+\subsubsection*{mppt}
+\begin{longtable}{p{0.46\linewidth}p{0.36\linewidth}}
+        \toprule
+        項目 & 値 \\
+        \midrule
+        \endhead
+        source files & 昇圧型ＭＰＰＴ　ＰＴ２０９Ｕ.PDF; ソーラーパネル仕様書(Sun Power).pdf \\
+physical/\allowbreak{}test basis & Base MPPT efficiency from the documented 3\% conversion loss, with 2 W self-consumption and a small low-power/\allowbreak{}high-temperature penalty. \\
+reference values & base\_\allowbreak{}eff=0.97; self\_\allowbreak{}power\_\allowbreak{}w=2.0 \\
+        \bottomrule
+        \end{longtable}
+
+\subsection{MLE形状補正}
+\begin{longtable}{p{0.46\linewidth}p{0.36\linewidth}}
+        \toprule
+        項目 & 値 \\
+        \midrule
+        \endhead
+        adoption status & accepted \\
+baseline score & 338.60782115704774 \\
+adopted score & 336.37662398812324 \\
+        \bottomrule
+        \end{longtable}
+\paragraph{Map-shape correction diagnostics}
+        \begin{center}
+        \resizebox{\textwidth}{!}{%
+\begin{tabular}{lllllll}
+        \toprule
+        map & samples & reason & rmse\_\allowbreak{}before & rmse\_\allowbreak{}after & corr\_\allowbreak{}min & corr\_\allowbreak{}max \\
+        \midrule
+        drive\_\allowbreak{}eff\_\allowbreak{}map & 644 & fitted & 0.13370584424172882 & 0.10411673144145624 & 0.9057523190336269 & 1.001516173205657 \\
+mppt\_\allowbreak{}eff\_\allowbreak{}map & 3042 & shared\_\allowbreak{}from\_\allowbreak{}panel\_\allowbreak{}mppt\_\allowbreak{}combined & 159.77096041312834 & 158.1358659453784 & 0.9923971538561266 & 1.0411187444397383 \\
+ocv\_\allowbreak{}soc\_\allowbreak{}map & 15063 & fitted &  &  &  &  \\
+panel\_\allowbreak{}eff\_\allowbreak{}map & 3042 & shared\_\allowbreak{}from\_\allowbreak{}panel\_\allowbreak{}mppt\_\allowbreak{}combined & 159.77096041312834 & 158.1358659453784 & 0.9923971538561266 & 1.0411187444397383 \\
+panel\_\allowbreak{}mppt\_\allowbreak{}combined & 3042 & fitted & 159.77096041312834 & 158.1358659453784 & 0.9923971538561266 & 1.0411187444397383 \\
+regen\_\allowbreak{}eff\_\allowbreak{}map & 0 & insufficient\_\allowbreak{}samples & nan & nan & 1.0 & 1.0 \\
+rint\_\allowbreak{}map & 23986 & fitted & 0.1563318950792541 & 0.1481827989779451 & 0.9482432923222067 & 1.012091767142691 \\
+        \bottomrule
+        \end{tabular}
+}
+        \end{center}
+
+\section{Replay残差診断}
+\paragraph{Residual by day}
+        \begin{center}
+        \resizebox{\textwidth}{!}{%
+\begin{tabular}{lllllll}
+        \toprule
+        local\_\allowbreak{}date & rows & max\_\allowbreak{}s\_\allowbreak{}km & power\_\allowbreak{}rmse\_\allowbreak{}w & power\_\allowbreak{}mae\_\allowbreak{}w & voltage\_\allowbreak{}rmse\_\allowbreak{}v & voltage\_\allowbreak{}mae\_\allowbreak{}v \\
+        \midrule
+        2025-08-24 & 6942 & 535.0000 & 428.2518 & 267.8404 & 0.9351 & 0.8838 \\
+2025-08-25 & 3627 & 1074.0000 & 188.2917 & 113.8496 & 0.4016 & 0.3497 \\
+2025-08-26 & 7744 & 1605.0000 & 248.7522 & 142.3443 & 0.8122 & 0.6853 \\
+2025-08-27 & 7464 & 2088.0000 & 225.5019 & 144.8188 & 0.9815 & 0.9096 \\
+2025-08-28 & 7487 & 2562.0000 & 216.0916 & 144.0422 & 0.4415 & 0.3956 \\
+2025-08-29 & 3521 & 2720.0000 & 249.9243 & 145.5734 & 1.8388 & 1.6515 \\
+        \bottomrule
+        \end{tabular}
+}
+        \end{center}
+\paragraph{Worst power residual points}
+        \begin{center}
+        \resizebox{\textwidth}{!}{%
+\begin{tabular}{llllll}
+        \toprule
+        time\_\allowbreak{}utc & s\_\allowbreak{}km & speed\_\allowbreak{}kmh & power\_\allowbreak{}resid\_\allowbreak{}w & battery\_\allowbreak{}power\_\allowbreak{}w\_\allowbreak{}obs & battery\_\allowbreak{}power\_\allowbreak{}w\_\allowbreak{}pred \\
+        \midrule
+        2025-08-28T23:16:05Z & 2562.6808 & 80 & -2934.8163 & -1049.3000 & 1885.5163 \\
+2025-08-24T01:15:35Z & 147.5951 & 79 & -2719.2253 & -166.9000 & 2552.3253 \\
+2025-08-24T01:37:00Z & 172.4924 & 52 & 2636.0893 & 1994.2000 & -641.8893 \\
+2025-08-26T07:05:40Z & 1579.4880 & 75 & -2605.8529 & -879.9000 & 1725.9529 \\
+2025-08-26T07:05:35Z & 1579.3818 & 74 & -2551.6190 & -633.7000 & 1917.9190 \\
+2025-08-24T01:35:15Z & 170.7115 & 65 & 2546.2579 & 453.0000 & -2093.2579 \\
+2025-08-24T03:13:00Z & 257.5953 & 60 & 2470.6649 & 406.4000 & -2064.2649 \\
+2025-08-27T05:28:20Z & 2022.6157 & 49 & 2443.6986 & 1554.2000 & -889.4986 \\
+        \bottomrule
+        \end{tabular}
+}
+        \end{center}
+\paragraph{Worst voltage residual points}
+        \begin{center}
+        \resizebox{\textwidth}{!}{%
+\begin{tabular}{llllll}
+        \toprule
+        time\_\allowbreak{}utc & s\_\allowbreak{}km & speed\_\allowbreak{}kmh & voltage\_\allowbreak{}resid\_\allowbreak{}v & battery\_\allowbreak{}voltage\_\allowbreak{}v\_\allowbreak{}obs & battery\_\allowbreak{}voltage\_\allowbreak{}v\_\allowbreak{}pred \\
+        \midrule
+        2025-08-25T21:19:50Z & 1074.0000 & 3 & -10.0383 & 79.7000 & 89.7383 \\
+2025-08-28T23:34:00Z & 2583.4633 & 71 & -6.3800 & 89.6000 & 95.9800 \\
+2025-08-28T23:34:25Z & 2584.0000 & 0 & -4.1068 & 92.0000 & 96.1068 \\
+2025-08-29T03:04:35Z & 2720.0000 & 0 & -2.8173 & 93.7000 & 96.5173 \\
+2025-08-29T03:03:35Z & 2720.0000 & 0 & -2.8127 & 93.6000 & 96.4127 \\
+2025-08-29T03:05:40Z & 2720.0000 & 0 & -2.7977 & 93.9000 & 96.6977 \\
+2025-08-29T03:04:25Z & 2720.0000 & 0 & -2.7968 & 93.7000 & 96.4968 \\
+2025-08-29T03:03:25Z & 2720.0000 & 0 & -2.7964 & 93.6000 & 96.3964 \\
+        \bottomrule
+        \end{tabular}
+}
+        \end{center}
+
+\section{全行程シミュレーション結果}
+\begin{longtable}{p{0.46\linewidth}p{0.36\linewidth}}
+        \toprule
+        項目 & 値 \\
+        \midrule
+        \endhead
+        finish reached & True \\
+final distance [km] & 3026.9 \\
+race progress [\%] & 100.0 \\
+final SoC & 0.10709817012490229 \\
+min SoC & 0.10709817012490229 \\
+avg speed [km/\allowbreak{}h] & 24.589884295362214 \\
+elapsed hours & 123.09533317205928 \\
+terminal SoC target met & True \\
+terminal usable energy [Wh] & 21.372590246080776 \\
+upper solver all success & True \\
+finite-grid all proven & True \\
+finite-library all proven & True \\
+finite-grid candidates evaluated & 10000 \\
+finite-library candidates evaluated & 10012 \\
+finite-grid nonfinite evaluations & 0 \\
+selected speed controls [km/\allowbreak{}h] & [[70.0, 70.0, 70.0, 67.0]] \\
+predicted terminal SoC & 0.10869018917459357 \\
+prediction-execution terminal SoC error & -0.001592019049691279 \\
+prediction-execution sync gate pass & True \\
+adoption gate pass & True \\
+certificate scope & exact optimum over every deterministic seed and Cartesian-grid candidate in the declared finite library \\
+cpu sec & 418.96388721303083 \\
+out\_\allowbreak{}csv & ../\allowbreak{}profile\_\allowbreak{}mle15\_\allowbreak{}fastest\_\allowbreak{}certified/\allowbreak{}profile\_\allowbreak{}mle15\_\allowbreak{}fastest\_\allowbreak{}certified\_\allowbreak{}fullcourse\_\allowbreak{}20260714\_\allowbreak{}205250\_\allowbreak{}06f3e495.csv \\
+plan\_\allowbreak{}csv & ../\allowbreak{}profile\_\allowbreak{}mle15\_\allowbreak{}fastest\_\allowbreak{}certified/\allowbreak{}profile\_\allowbreak{}mle15\_\allowbreak{}fastest\_\allowbreak{}certified\_\allowbreak{}fullcourse\_\allowbreak{}upper\_\allowbreak{}plan\_\allowbreak{}20260714\_\allowbreak{}205250\_\allowbreak{}06f3e495.csv \\
+        \bottomrule
+        \end{longtable}
+\paragraph{Full simulation by day}
+        \begin{center}
+        \resizebox{\textwidth}{!}{%
+\begin{tabular}{lllllll}
+        \toprule
+        local\_\allowbreak{}date & rows & end\_\allowbreak{}s\_\allowbreak{}km & min\_\allowbreak{}soc & end\_\allowbreak{}soc & avg\_\allowbreak{}v\_\allowbreak{}exec\_\allowbreak{}kmh & avg\_\allowbreak{}v\_\allowbreak{}cmd\_\allowbreak{}kmh \\
+        \midrule
+        2025-08-24 & 101 & 568.8472 & 0.4921 & 0.8844 & 38.1188 & 38.1188 \\
+2025-08-25 & 148 & 1128.8472 & 0.6330 & 0.9088 & 24.5946 & 24.5946 \\
+2025-08-26 & 146 & 1688.8472 & 0.6613 & 0.7586 & 23.9726 & 23.9726 \\
+2025-08-27 & 146 & 2248.1843 & 0.4720 & 0.6559 & 23.9447 & 23.9447 \\
+2025-08-28 & 147 & 2796.1094 & 0.3798 & 0.5761 & 23.7677 & 23.7677 \\
+2025-08-29 & 69 & 3026.9000 & 0.1071 & 0.1071 & 20.3853 & 20.3853 \\
+        \bottomrule
+        \end{tabular}
+}
+        \end{center}
+
+\section{根拠文献}
+\begin{thebibliography}{9}
+\bibitem{rawlings} J. B. Rawlings, D. Q. Mayne, M. Diehl,
+\textit{Model Predictive Control: Theory, Computation, and Design}, 2nd ed., 2020.
+\bibitem{huber} P. J. Huber, Robust Estimation of a Location Parameter,
+\textit{Annals of Mathematical Statistics}, 1964, doi:10.1214/aoms/1177703732.
+\bibitem{lbfgsb} R. H. Byrd, P. Lu, J. Nocedal, C. Zhu,
+A Limited Memory Algorithm for Bound Constrained Optimization,
+\textit{SIAM Journal on Scientific Computing}, 1995, doi:10.1137/0916069.
+\bibitem{cem} P.-T. de Boer et al., A Tutorial on the Cross-Entropy Method,
+\textit{Annals of Operations Research}, 2005, doi:10.1007/s10479-005-5724-z.
+\bibitem{dl} R. DerSimonian, N. Laird, Meta-analysis in clinical trials,
+\textit{Controlled Clinical Trials}, 1986, doi:10.1016/0197-2456(86)90046-2.
+\bibitem{ljung} L. Ljung, \textit{System Identification: Theory for the User}, 2nd ed., 1999.
+\bibitem{plett} G. L. Plett, \textit{Battery Management Systems, Vol. I: Battery Modeling}, 2015.
+\bibitem{shgo} S. C. Endres, C. Sandrock, W. W. Focke,
+A simplicial homology algorithm for Lipschitz optimisation,
+\textit{Journal of Global Optimization}, 2018, doi:10.1007/s10898-018-0645-y.
+\end{thebibliography}
+
+\end{document}

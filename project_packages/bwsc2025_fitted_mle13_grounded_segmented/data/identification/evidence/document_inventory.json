@@ -1,0 +1,5719 @@
+{
+  "pdfs": [
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/AllDay/BWSC2025 時系列別メモ.pdf",
+      "pages": 1,
+      "chars": 1817,
+      "txt": "extracted/BWSC2025 時系列別メモ.txt",
+      "preview": "BWSC2025 時系列別メモ\n説明\n・大会当日、私がルートマップにメモしていたもののデータ分析する上で必要そうな部分の抜粋です。\n・ページ…ルートマップ上のページ番号、CS…コントロールストップ\n・CSの出走時間は私のメモではなく写真をさかのぼってます(正式な時間)\n・朝と夕方の充電時間はZPのデータから正確な計算をした時刻になっています（本当に充電していた時間）\n日付\n時刻\n出走時刻\n停車時間距離(km)\n場所\nページ\n停止理由\n出来事\nDay1(8/24)\n8:21\n0 スタート地点\n7\nスタート！\n11:27\n11:37\n10分\n192 エメラルドスプリングス\n9 ドライバー交代\nバラスト見つからないハプニング\n12:08\n12:12\n4分\n222\nトラブル\nメンテナンスハッチの修復\n13:43:35\n14:15\n32分\n322 キャサリン\n11 CS１\nオブザーバーさんがのんびりしてた(2分)\n17:09\n535 一日目キャンプ地\n13 Day1走行終了\n夕方充電 (17:09-18:16)\n18:16\n    ↓\n充電終了\nDay2(8/25)\n7:06\n    ↓\n朝充電 (7:06-8:09)\n8:09\n    ↓\n2日目スタート\n9:35:59\n10:05:59\n30分\n631 ダンマラ\n14 CS２\n11:23:55\n15\n集中MPPTかしめ不足箇所外れた\n15:17:25\n15:47:25\n30分\n988 テナントクリーク\n18 CS３\n17:05\n1074 2日目キャンプ地\n19 Day2走行終了\n夕方充電 (17:05-18:16)\n17:33:55\n    ↓\n発電不足解消（かしめし直した）\n18:16\n    ↓\n充電終了\nDay3(8/26)\n6:52\n    ↓\n朝充電 (6:52-8:05)\n8:05\n    ↓\n3日目スタート\n8:15\n8:20\n5分\n1079\nトラブル\n異音、メンテナンスハッチ確認\n10:13:56\n10:43:56\n30分\n1212.3 バロークリーク\n20 CS４\n14:50:52\n15:20:52\n30分\n1496 アリススプリングス\n23 CS５\n16:57\n1605 3日目キャンプ地\n27 Day3走行終了\n夕方充電 (16:57-17:42)\n17:42\n    ↓\n充電終了\nDay4(8/27)\n7:06\n    ↓\n朝充電 (7:06-8:00)\n8:00\n    ↓\n4日目スタート\n9:34:51\n10:04:51\n30分\n1694 エルドゥンダ\n28 CS６\n15:30\n16:20\n50分\n2053\n32 トラブル\n充電残量ピンチ\n16:49\n2088 4日目キャンプ地\n33 Day4走行終了\n夕方充電 (16:49-18:18)\n18:18\n    ↓\n充電終了\nDay5(8/28)\n7:16\n    ↓\n朝充電 (7:16-8:35 追加で35分充電、出走遅らせた)\n8:35\n    ↓\n5日目スタート\n9:59:10\n10:29:10\n30分\n2181 クーパーペディ\n34 CS７\n10:31\n10:37\n6分\n2181 クーパーペディ後\n35 トラブル\nパンク、タイヤ交換\n11:51\n2262\nハッチの目張り一部パタパタ(そのまま走行)\n12:22\n2228\nハッチとれる（そのまま走行）\n12:47\n12:50\n3分\n2329\n36 トラブル\nメンテナンスハッチの修復\n14:19\n14:26\n7分\n2430\n37 赤信号\n工事により赤信号\n14:30:21\n15"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/AllDay/レース中の書き込みデータ2025-BWSC-Route-Notes.pdf",
+      "pages": 59,
+      "chars": 75532,
+      "txt": "extracted/レース中の書き込みデータ2025-BWSC-Route-Notes.txt",
+      "preview": "2025 \nevent\nroute notes\n\nV1.0 Print Published 13 Jul\\ 2025\n\n \n3 \nOFFICIAL\nBridgestone World Solar Challenge \nDarwin to Adelaide Distance Chart \n \nUsers of these route notes are encouraged to use the figures in the left column, based on the cumulative distance along the entire route, as a \nunique position reference when communicating with Mission Control. \n \n \n \n \n \n \n \n \n \n\n \n\n \n \n \nRoute Notes for the 2025 Bridgestone World Solar Challenge \n \nThese notes were reviewed in June 2025. Do not use route notes from previous events. \n \nWhilst correct at time of printing, please be aware that things can change on a daily basis. Signs \nget erected, removed, knocked over or otherwise mysteriously disappear. Businesses change \nhands, places listed as good go bad, and places listed as bad go out of business. Locations should \nonly be regarded as approximate. Vehicle odometers vary greatly. The information regarding \nSpeed Limits and mandatory directions may have changed. These notes have been prepared \nto help you. You are expected to rely on your own good judgement and common sense at the time \nof your passage along this route. \n \nPlease use the number in the left column (cumulative distance from the start line) as \nthe unique location identifier when communicating with Event Officials. \n \nMany (not all) truck parking bays in the NT carry Signs prohibiting \ncamping. These areas are designated as part of the road train \noperations fatigue management program and are best avoided.  \nTeams"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/参考になるデータ/BWSC2025バッテリーを6並25直列にした理由.pdf",
+      "pages": 1,
+      "chars": 0,
+      "txt": "extracted/BWSC2025バッテリーを6並25直列にした理由.txt",
+      "preview": ""
+    },
+    {
+      "file": "text_zip/BWSC2025データまとめテキスト/BWSC2025バッテリーSoC推測.pdf",
+      "pages": 12,
+      "chars": 8996,
+      "txt": "extracted/BWSC2025バッテリーSoC推測.txt",
+      "preview": "1 \n \nBWSC2025 バッテリーSoC 推測 \n2026/01/05 前園彩心 \n▷SoC とは \nSoC=State of Charge 充電率、充電状態を表す指標 \n基本式＝現在の容量/満充電容量 \n \n▷BWSC2025 レギュレーションの規定 \nBWSC2025 レギュレーション：エネルギー量11MJ 以下 \n11MJ≒3,055.5Wh \nMJ→Wh 計算式 \n11MJ=11,000,000J \n1𝐽=\n1\n3600 𝑊ℎより、11,000,000×1/3600Wh≒3,055.5Wh \n \n▷今回の使用バッテリーと組み方 \n \n公称容量5500mAh、公称電圧3.65V のバッテリ―を6 並25 直列のバッテリー。 \n5.5Ah×6×3.65V×25≒3011Wh \n \n▷推測方法 2 パターン \nバッテリー容量は[Ah]で表す。 \n今回のバッテリーは1 セル5500mAh を6 並列→5.5Ah×6=33Ah \n2 つの方法で実施 \n① ZP データの積算電流から計算 \n② 5.5Ah×9 並=49Ah のバッテリーで10A 放電させたときのデータからSoC(ここまでは\n①と同じ考え方)で出し、各SoC の電圧を対応させたのち、その電圧のときの％推定を\nする。 \n\n2 \n \n▶パターン1 \n① バッテリーの容量(Ah)が走行中にどれだけ分のAh 減ったかという式で計算。 \n SoC 基本式＝現在の容量/満充電容量(再掲) \n❶33Ah=100%とおく。 今回はカタログスペックの5500ｍAh のバッテリーを6 並列にし\nてるので、一かたまりのバッテリー容量は33Ah。なので、33Ah＝100%とする。 \n❷電流[A]×5/3600[h]=積算電流[Ah] zp で5 秒ごとの電流値は取得できているので、それ\nをもとに積算電流[Ah]を出す。 式にすると 電流[A]×時間[h]=積算電流[Ah] 今回は5 秒\nごとにデータがあるので、5 秒[s]を時間[h]に書き換えると、5/3600 時間[h]。電流\n[A]×5/3600[h]=積算電流[Ah] をするとどれだけ使ったかがわかる。  \n❸残量/33Ah×100＝何%の計算。 ❷の計算でどれだけ消費したかがわかり、❶ｰ❷をする\nとバッテリー残量がわかるので、 残量Ah/33Ah をし、33Ah に対する割合を出し、SoC(%)\nにしたいので×100 する。 \n \n▶パターン２ \n② 放電実験データから、α%のときの電圧Ｖを算出。その電圧を実際のzp データと合わ\nせ、%を出す。 \n \n \n青：放電曲線 赤SoC(%) \n2024/5/26 に行った9 並2 直列の10A 放電実験結果をもとに推定(3.0V 放電停止) \n \n \n \n\n3 \n \n \n上のグラフを5%刻みで計算した電圧 \n注意点 \n9 並(公称容量45.9Ah)にとっての10A は0.2C 放電、6 並(公称容量33Ah)にとっての10Ah\n放電は0.3C 放電という違いがあるので6 並のときで実験してSoC 出した見たら同じSoC\nでもこれより低い電圧になるかもしれないし、たいした差は出ないかもしれない \n \n▷参考までに \n \nDay1-5 発電量のグラフ \n \n \n \nSoC(%)\n電圧(V)\n25セル電圧(V)\n100\n4.190\n104.75\n45\n3.613\n90.33\n95\n4.052\n101.29\n40\n3.579\n89.48\n90\n4.028\n100.69\n35\n3.553\n88.81\n85\n3."
+    }
+  ],
+  "pptx": [
+    {
+      "file": "pptx/報告会資料_2025_山下将矢.pptx",
+      "slides": 60,
+      "txt": "extracted/報告会資料_2025_山下将矢_slides.txt",
+      "preview": "ソーラーカープロジェクト活動報告2025\n和歌山大学ソーラーカープロジェクト\n代表：システム工学部2年生　山下将矢\n\nプロジェクト概要\n\n総務班\n電装班\n車体班\nプロジェクト概要\nメンバー総勢： \n53\n名\nシステム工学部：\n36\n名\n経済学部：\n14\n名\n観光学部：\n2\n名\n社会インフォマティクス学環：\n1\n名\n3\nつの班に分かれて活動\n‹#›"
+    }
+  ],
+  "spreadsheets": [
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/1.BWSC2025_YATA 修正 1 .xls",
+      "sheets": [
+        {
+          "name": "計測表 1日目",
+          "shape_preview": [
+            83,
+            37
+          ],
+          "columns": [
+            "",
+            "2025WSC走行中処理シート1日目",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "head": [
+            {
+              "": "周回数",
+              "2025WSC走行中処理シート1日目": "周回数"
+            },
+            {
+              "": "",
+              "2025WSC走行中処理シート1日目": "START"
+            },
+            {
+              "": "1.0",
+              "2025WSC走行中処理シート1日目": "1.0"
+            },
+            {
+              "": "2.0",
+              "2025WSC走行中処理シート1日目": "2.0"
+            },
+            {
+              "": "3.0",
+              "2025WSC走行中処理シート1日目": "3.0"
+            }
+          ]
+        },
+        {
+          "name": "ラップ消費電力(Wh)1日目",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "ZP消費電力1日目",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "平均速度　消費電力(Wh)1日目 ",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "計測表 2日目 ",
+          "shape_preview": [
+            83,
+            37
+          ],
+          "columns": [
+            "",
+            "2025WSC走行中処理シート２日目",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "head": [
+            {
+              "": "周回数",
+              "2025WSC走行中処理シート２日目": "周回数"
+            },
+            {
+              "": "",
+              "2025WSC走行中処理シート２日目": "START"
+            },
+            {
+              "": "1.0",
+              "2025WSC走行中処理シート２日目": "1.0"
+            },
+            {
+              "": "2.0",
+              "2025WSC走行中処理シート２日目": "2.0"
+            },
+            {
+              "": "3.0",
+              "2025WSC走行中処理シート２日目": "3.0"
+            }
+          ]
+        },
+        {
+          "name": "ラップ消費電力(Wh) 2日目",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "ZP消費電力 2日目",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "計測表 ３日目 ",
+          "shape_preview": [
+            83,
+            37
+          ],
+          "columns": [
+            "",
+            "2025WSC走行中処理シート３日目",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "head": [
+            {
+              "": "周回数",
+              "2025WSC走行中処理シート３日目": "周回数"
+            },
+            {
+              "": "",
+              "2025WSC走行中処理シート３日目": "START"
+            },
+            {
+              "": "1.0",
+              "2025WSC走行中処理シート３日目": "1.0"
+            },
+            {
+              "": "2.0",
+              "2025WSC走行中処理シート３日目": "2.0"
+            },
+            {
+              "": "3.0",
+              "2025WSC走行中処理シート３日目": "3.0"
+            }
+          ]
+        },
+        {
+          "name": "ラップ消費電力(Wh) 3日目 ",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "ZP消費電力 3日目",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "計測表 ４日目 ",
+          "shape_preview": [
+            83,
+            37
+          ],
+          "columns": [
+            "",
+            "2025WSC走行中処理シート４日目",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "head": [
+            {
+              "": "周回数",
+              "2025WSC走行中処理シート４日目": "周回数"
+            },
+            {
+              "": "",
+              "2025WSC走行中処理シート４日目": "START"
+            },
+            {
+              "": "1.0",
+              "2025WSC走行中処理シート４日目": "1.0"
+            },
+            {
+              "": "2.0",
+              "2025WSC走行中処理シート４日目": "2.0"
+            },
+            {
+              "": "3.0",
+              "2025WSC走行中処理シート４日目": "3.0"
+            }
+          ]
+        },
+        {
+          "name": "ラップ消費電力(Wh) 4日目 ",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "ZP消費電力4日目",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "計測表 ５日目 ",
+          "shape_preview": [
+            83,
+            37
+          ],
+          "columns": [
+            "",
+            "2025WSC走行中処理シート５日目",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "head": [
+            {
+              "": "周回数",
+              "2025WSC走行中処理シート５日目": "周回数"
+            },
+            {
+              "": "",
+              "2025WSC走行中処理シート５日目": "START"
+            },
+            {
+              "": "1.0",
+              "2025WSC走行中処理シート５日目": "1.0"
+            },
+            {
+              "": "2.0",
+              "2025WSC走行中処理シート５日目": "2.0"
+            },
+            {
+              "": "3.0",
+              "2025WSC走行中処理シート５日目": "3.0"
+            }
+          ]
+        },
+        {
+          "name": "ラップ消費電力(Wh) 5日目",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "ZP消費電力5日目",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "計測表 ６日目 ",
+          "shape_preview": [
+            83,
+            37
+          ],
+          "columns": [
+            "",
+            "2025WSC走行中処理シート６日目",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "head": [
+            {
+              "": "周回数",
+              "2025WSC走行中処理シート６日目": "周回数"
+            },
+            {
+              "": "",
+              "2025WSC走行中処理シート６日目": "START"
+            },
+            {
+              "": "1.0",
+              "2025WSC走行中処理シート６日目": "1.0"
+            },
+            {
+              "": "2.0",
+              "2025WSC走行中処理シート６日目": "2.0"
+            },
+            {
+              "": "3.0",
+              "2025WSC走行中処理シート６日目": "3.0"
+            }
+          ]
+        },
+        {
+          "name": "ラップ消費電力(Wh) 6日目",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "10km 消費電力",
+          "shape_preview": [
+            61,
+            19
+          ],
+          "columns": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "head": [
+            {
+              "": ""
+            },
+            {
+              "": "Lap 消費"
+            },
+            {
+              "": "28.440000000000065"
+            },
+            {
+              "": "105.77999999999993"
+            },
+            {
+              "": "140.60000000000005"
+            }
+          ]
+        },
+        {
+          "name": "10km 消費電力グラフ",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "1日ごとの比較",
+          "shape_preview": [
+            55,
+            23
+          ],
+          "columns": [
+            "33.0",
+            "28.02",
+            "21.97",
+            "20.39",
+            "31.81",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "102.3",
+            "98.0",
+            "92.8",
+            "97.2",
+            "97.2",
+            "",
+            "",
+            "",
+            "1.6.",
+            "6.25"
+          ],
+          "head": [
+            {
+              "33.0": "31.34",
+              "28.02": "",
+              "21.97": "21.18",
+              "20.39": "19.69",
+              "31.81": "31.39",
+              "": "",
+              "102.3": "100.3",
+              "98.0": "",
+              "92.8": "90.0",
+              "97.2": "94.7",
+              "1.6.": "1.88",
+              "6.25": ""
+            },
+            {
+              "33.0": "30.79",
+              "28.02": "26.35",
+              "21.97": "20.54",
+              "20.39": "18.19",
+              "31.81": "30.43",
+              "": "",
+              "102.3": "99.4",
+              "98.0": "97.5",
+              "92.8": "91.1",
+              "97.2": "94.0",
+              "1.6.": "2.28",
+              "6.25": "6.56"
+            },
+            {
+              "33.0": "30.19",
+              "28.02": "25.45",
+              "21.97": "20.04",
+              "20.39": "17.98",
+              "31.81": "29.65",
+              "": "",
+              "102.3": "99.5",
+              "98.0": "94.5",
+              "92.8": "89.8",
+              "97.2": "93.7",
+              "1.6.": "2.65",
+              "6.25": "6.83"
+            },
+            {
+              "33.0": "29.72",
+              "28.02": "24.55",
+              "21.97": "19.43",
+              "20.39": "17.55",
+              "31.81": "28.91",
+              "": "",
+              "102.3": "99.4",
+              "98.0": "94.3",
+              "92.8": "89.6",
+              "97.2": "93.0",
+              "1.6.": "3.05",
+              "6.25": "7.18"
+            },
+            {
+              "33.0": "28.85",
+              "28.02": "23.45",
+              "21.97": "18.81",
+              "20.39": "16.89",
+              "31.81": "28.27",
+              "": "",
+              "102.3": "99.2",
+              "98.0": "93.9",
+              "92.8": "89.3",
+              "97.2": "92.7",
+              "1.6.": "3.63",
+              "6.25": "7.64"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/AllDay/BWSC2025時系列メモ.xlsx",
+      "sheets": [
+        {
+          "name": "Sheet1",
+          "shape_preview": [
+            8,
+            9
+          ],
+          "columns": [
+            "BWSC2025 時系列別メモ",
+            "Unnamed: 1",
+            "Unnamed: 2",
+            "Unnamed: 3",
+            "Unnamed: 4",
+            "Unnamed: 5",
+            "Unnamed: 6",
+            "Unnamed: 7",
+            "Unnamed: 8"
+          ],
+          "head": [
+            {
+              "BWSC2025 時系列別メモ": "説明",
+              "Unnamed: 1": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": ""
+            },
+            {
+              "BWSC2025 時系列別メモ": "・大会当日、私がルートマップにメモしていたもののデータ分析する上で必要そうな部分の抜粋です。",
+              "Unnamed: 1": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": ""
+            },
+            {
+              "BWSC2025 時系列別メモ": "・ページ…ルートマップ上のページ番号、CS…コントロールストップ",
+              "Unnamed: 1": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": ""
+            },
+            {
+              "BWSC2025 時系列別メモ": "・CSの出走時間は私のメモではなく写真をさかのぼってます(正式な時間)",
+              "Unnamed: 1": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": ""
+            },
+            {
+              "BWSC2025 時系列別メモ": "・朝と夕方の充電時間はZPのデータから正確な計算をした時刻になっています（本当に充電していた時間）",
+              "Unnamed: 1": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/AllDay/ZP Data処理 全行程.xlsx",
+      "sheets": [
+        {
+          "name": "ZPデータ",
+          "shape_preview": [
+            8,
+            8
+          ],
+          "columns": [
+            "ZP Download Data",
+            "Unnamed: 1",
+            "Unnamed: 2",
+            "Unnamed: 3",
+            "Unnamed: 4",
+            "Unnamed: 5",
+            "Unnamed: 6",
+            "Unnamed: 7"
+          ],
+          "head": [
+            {
+              "ZP Download Data": "45897.724282407406",
+              "Unnamed: 1": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": ""
+            },
+            {
+              "ZP Download Data": "C:\\Users\\aoit0\\OneDrive\\デスクトップ\\BWSC2025ZPデータ\\ZP_Data0828.csv",
+              "Unnamed: 1": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": ""
+            },
+            {
+              "ZP Download Data": "データ記録=",
+              "Unnamed: 1": "5秒間隔",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": ""
+            },
+            {
+              "ZP Download Data": "データ数=",
+              "Unnamed: 1": "7642",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": ""
+            },
+            {
+              "ZP Download Data": "No",
+              "Unnamed: 1": "Solar[A]",
+              "Unnamed: 2": "Battery[A]",
+              "Unnamed: 3": "Main_Volt[V]",
+              "Unnamed: 4": "Solar_Watt[W]",
+              "Unnamed: 5": "Battery_Watt[W]",
+              "Unnamed: 6": "Sub_Volt[V]",
+              "Unnamed: 7": "Speed[kmh]"
+            }
+          ]
+        },
+        {
+          "name": "データシート",
+          "shape_preview": [
+            8,
+            25
+          ],
+          "columns": [
+            "Unnamed: 0",
+            "Unnamed: 1",
+            "Unnamed: 2",
+            "Unnamed: 3",
+            "Unnamed: 4",
+            "Unnamed: 5",
+            "Unnamed: 6",
+            "Unnamed: 7",
+            "Unnamed: 8",
+            "Unnamed: 9",
+            "Unnamed: 10",
+            "Unnamed: 11",
+            "Unnamed: 12",
+            "Unnamed: 13",
+            "Unnamed: 14",
+            "Unnamed: 15",
+            "Unnamed: 16",
+            "Unnamed: 17",
+            "Unnamed: 18",
+            "Unnamed: 19"
+          ],
+          "head": [
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": "",
+              "Unnamed: 20": "",
+              "Unnamed: 21": "",
+              "Unnamed: 22": "",
+              "Unnamed: 23": "",
+              "Unnamed: 24": ""
+            },
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "オメガZPデータ",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "オメガZPデータ（WSC3日目）",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "ソーラー・バッテー積算（Wh）",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": "",
+              "Unnamed: 20": "ソーラー・バッテー積算（A）",
+              "Unnamed: 21": "",
+              "Unnamed: 22": "",
+              "Unnamed: 23": "",
+              "Unnamed: 24": ""
+            },
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "周回数",
+              "Unnamed: 2": "Lap（S）",
+              "Unnamed: 3": "消費電力(Wh)/Lap",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "時刻",
+              "Unnamed: 7": "Solar（A）",
+              "Unnamed: 8": "Battery（A）",
+              "Unnamed: 9": "Volｔ（V）",
+              "Unnamed: 10": "Solar Watｔ（W）",
+              "Unnamed: 11": "Battery Watt（W）",
+              "Unnamed: 12": "Sub Volt(V)",
+              "Unnamed: 13": "Speed(km/h)",
+              "Unnamed: 14": "Motor(W)",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "So積算（Wh）",
+              "Unnamed: 17": "Ba積算（Wh）",
+              "Unnamed: 18": "Mo積算（Wh）",
+              "Unnamed: 19": "",
+              "Unnamed: 20": "So積算（A）",
+              "Unnamed: 21": "Ba積算（A）",
+              "Unnamed: 22": "Mo積算（Ah）",
+              "Unnamed: 23": "Ba残量（Aｈ）",
+              "Unnamed: 24": "Ba残量（Ah）表用"
+            },
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": "",
+              "Unnamed: 20": "",
+              "Unnamed: 21": "",
+              "Unnamed: 22": "",
+              "Unnamed: 23": "23.34",
+              "Unnamed: 24": ""
+            },
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "1",
+              "Unnamed: 2": "194",
+              "Unnamed: 3": "39.6",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "1",
+              "Unnamed: 6": "06:00:00",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "0",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "0",
+              "Unnamed: 17": "0",
+              "Unnamed: 18": "0",
+              "Unnamed: 19": "",
+              "Unnamed: 20": "0",
+              "Unnamed: 21": "0",
+              "Unnamed: 22": "0",
+              "Unnamed: 23": "23.34",
+              "Unnamed: 24": ""
+            }
+          ]
+        },
+        {
+          "name": "10km消費電力データ",
+          "shape_preview": [
+            8,
+            20
+          ],
+          "columns": [
+            "Unnamed: 0",
+            "Unnamed: 1",
+            "Unnamed: 2",
+            "Unnamed: 3",
+            "Unnamed: 4",
+            "Unnamed: 5",
+            "Unnamed: 6",
+            "Unnamed: 7",
+            "Unnamed: 8",
+            "Unnamed: 9",
+            "Unnamed: 10",
+            "Unnamed: 11",
+            "Unnamed: 12",
+            "Unnamed: 13",
+            "Unnamed: 14",
+            "Unnamed: 15",
+            "Unnamed: 16",
+            "Unnamed: 17",
+            "Unnamed: 18",
+            "Unnamed: 19"
+          ],
+          "head": [
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "オメガZPデータ 1日目",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "オメガZPデータ2日目",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "オメガZPデータ3日目",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "オメガZPデータ4日目",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "オメガZPデータ5日目",
+              "Unnamed: 18": "",
+              "Unnamed: 19": ""
+            },
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "周回数",
+              "Unnamed: 2": "Lap（S）",
+              "Unnamed: 3": "消費電力(Wh)/Lap",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "周回数",
+              "Unnamed: 6": "Lap（S）",
+              "Unnamed: 7": "消費電力(Wh)/Lap",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "周回数",
+              "Unnamed: 10": "Lap（S）",
+              "Unnamed: 11": "消費電力(Wh)/Lap",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "周回数",
+              "Unnamed: 14": "Lap（S）",
+              "Unnamed: 15": "消費電力(Wh)/Lap",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "周回数",
+              "Unnamed: 18": "Lap（S）",
+              "Unnamed: 19": "消費電力(Wh)/Lap"
+            },
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": ""
+            },
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "1",
+              "Unnamed: 2": "727",
+              "Unnamed: 3": "128.2",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "1",
+              "Unnamed: 6": "797",
+              "Unnamed: 7": "183.6",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "1",
+              "Unnamed: 10": "316",
+              "Unnamed: 11": "79.5",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "1",
+              "Unnamed: 14": "526",
+              "Unnamed: 15": "83.2",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "1",
+              "Unnamed: 18": "194",
+              "Unnamed: 19": "39.6"
+            },
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "2",
+              "Unnamed: 2": "749",
+              "Unnamed: 3": "91.3",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "2",
+              "Unnamed: 6": "511",
+              "Unnamed: 7": "109.9",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "2",
+              "Unnamed: 10": "1026",
+              "Unnamed: 11": "134.6",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "2",
+              "Unnamed: 14": "3611",
+              "Unnamed: 15": "653.5",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "2",
+              "Unnamed: 18": "537",
+              "Unnamed: 19": "134.5"
+            }
+          ]
+        },
+        {
+          "name": "ZP消費電力",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "PV出力",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "積算(Ah)",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "積算(Wh)",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "データシート電圧　Bz",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "走行データ１",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        },
+        {
+          "name": "走行データ 2",
+          "shape_preview": [
+            0,
+            0
+          ],
+          "columns": [],
+          "head": []
+        }
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day5,6充電記録データ.xlsx",
+      "sheets": [
+        {
+          "name": "2025_0828",
+          "shape_preview": [
+            8,
+            6
+          ],
+          "columns": [
+            "2025/08/28朝充電記録",
+            "Unnamed: 1",
+            "Unnamed: 2",
+            "Unnamed: 3",
+            "Unnamed: 4",
+            "Unnamed: 5"
+          ],
+          "head": [
+            {
+              "2025/08/28朝充電記録": "",
+              "Unnamed: 1": "時刻",
+              "Unnamed: 2": "充電電流",
+              "Unnamed: 3": "発電量(W)",
+              "Unnamed: 4": "容量(Ah)",
+              "Unnamed: 5": "全体電圧"
+            },
+            {
+              "2025/08/28朝充電記録": "",
+              "Unnamed: 1": "06:55:00",
+              "Unnamed: 2": "0.2",
+              "Unnamed: 3": "70",
+              "Unnamed: 4": "21.9",
+              "Unnamed: 5": "91.4"
+            },
+            {
+              "2025/08/28朝充電記録": "",
+              "Unnamed: 1": "07:00:00",
+              "Unnamed: 2": "1.6",
+              "Unnamed: 3": "170",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "91.6"
+            },
+            {
+              "2025/08/28朝充電記録": "",
+              "Unnamed: 1": "07:05:00",
+              "Unnamed: 2": "2.5",
+              "Unnamed: 3": "277",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "91.9"
+            },
+            {
+              "2025/08/28朝充電記録": "",
+              "Unnamed: 1": "07:10:00",
+              "Unnamed: 2": "3.3",
+              "Unnamed: 3": "349",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "92.2"
+            }
+          ]
+        },
+        {
+          "name": "2025_0829",
+          "shape_preview": [
+            8,
+            6
+          ],
+          "columns": [
+            "Unnamed: 0",
+            "2025/08/29朝充電記録",
+            "Unnamed: 2",
+            "Unnamed: 3",
+            "Unnamed: 4",
+            "Unnamed: 5"
+          ],
+          "head": [
+            {
+              "Unnamed: 0": "",
+              "2025/08/29朝充電記録": "時刻",
+              "Unnamed: 2": "電流",
+              "Unnamed: 3": "発電量",
+              "Unnamed: 4": "zp積算電流",
+              "Unnamed: 5": "電圧"
+            },
+            {
+              "Unnamed: 0": "",
+              "2025/08/29朝充電記録": "06:50:00",
+              "Unnamed: 2": "1.35",
+              "Unnamed: 3": "159",
+              "Unnamed: 4": "19.9",
+              "Unnamed: 5": "89.6"
+            },
+            {
+              "Unnamed: 0": "",
+              "2025/08/29朝充電記録": "06:55:00",
+              "Unnamed: 2": "2.07",
+              "Unnamed: 3": "233",
+              "Unnamed: 4": "20",
+              "Unnamed: 5": "89.9"
+            },
+            {
+              "Unnamed: 0": "",
+              "2025/08/29朝充電記録": "07:00:00",
+              "Unnamed: 2": "2.73",
+              "Unnamed: 3": "296",
+              "Unnamed: 4": "20.2",
+              "Unnamed: 5": "90.2"
+            },
+            {
+              "Unnamed: 0": "",
+              "2025/08/29朝充電記録": "07:05:00",
+              "Unnamed: 2": "3.05",
+              "Unnamed: 3": "369",
+              "Unnamed: 4": "20.5",
+              "Unnamed: 5": "90.4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/WSC_20230915_和歌山大学様_M2096_特性データ (1).xlsx",
+      "sheets": [
+        {
+          "name": "PWM_LO",
+          "shape_preview": [
+            8,
+            20
+          ],
+          "columns": [
+            "Unnamed: 0",
+            "和歌山大学 様　モータ＆コント効率測定結果",
+            "Unnamed: 2",
+            "Unnamed: 3",
+            "Unnamed: 4",
+            "Unnamed: 5",
+            "Unnamed: 6",
+            "Unnamed: 7",
+            "Unnamed: 8",
+            "Unnamed: 9",
+            "Unnamed: 10",
+            "Unnamed: 11",
+            "Unnamed: 12",
+            "Unnamed: 13",
+            "Unnamed: 14",
+            "Unnamed: 15",
+            "Unnamed: 16",
+            "Unnamed: 17",
+            "Unnamed: 18",
+            "Unnamed: 19"
+          ],
+          "head": [
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "モータシリアルNo.",
+              "Unnamed: 2": "M2096D-Ⅲ-152",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": "2023-09-15"
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "コントシリアルNo.",
+              "Unnamed: 2": "ミツバ保有品",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "計測機器",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "パワーメータ",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "WT1804E",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "測定条件",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "表示機",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "TS-2800",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            }
+          ]
+        },
+        {
+          "name": "PWM_HI",
+          "shape_preview": [
+            8,
+            20
+          ],
+          "columns": [
+            "Unnamed: 0",
+            "和歌山大学 様　モータ＆コント効率測定結果",
+            "Unnamed: 2",
+            "Unnamed: 3",
+            "Unnamed: 4",
+            "Unnamed: 5",
+            "Unnamed: 6",
+            "Unnamed: 7",
+            "Unnamed: 8",
+            "Unnamed: 9",
+            "Unnamed: 10",
+            "Unnamed: 11",
+            "Unnamed: 12",
+            "Unnamed: 13",
+            "Unnamed: 14",
+            "Unnamed: 15",
+            "Unnamed: 16",
+            "Unnamed: 17",
+            "Unnamed: 18",
+            "Unnamed: 19"
+          ],
+          "head": [
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "モータシリアルNo.",
+              "Unnamed: 2": "M2096D-Ⅲ-152",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": "2023-09-15"
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "コントシリアルNo.",
+              "Unnamed: 2": "ミツバ保有品",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "計測機器",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "パワーメータ",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "WT1804E",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "測定条件",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "表示機",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "TS-2800",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            }
+          ]
+        },
+        {
+          "name": "ECO_LO",
+          "shape_preview": [
+            8,
+            20
+          ],
+          "columns": [
+            "Unnamed: 0",
+            "和歌山大学 様　モータ＆コント効率測定結果",
+            "Unnamed: 2",
+            "Unnamed: 3",
+            "Unnamed: 4",
+            "Unnamed: 5",
+            "Unnamed: 6",
+            "Unnamed: 7",
+            "Unnamed: 8",
+            "Unnamed: 9",
+            "Unnamed: 10",
+            "Unnamed: 11",
+            "Unnamed: 12",
+            "Unnamed: 13",
+            "Unnamed: 14",
+            "Unnamed: 15",
+            "Unnamed: 16",
+            "Unnamed: 17",
+            "Unnamed: 18",
+            "Unnamed: 19"
+          ],
+          "head": [
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "モータシリアルNo.",
+              "Unnamed: 2": "M2096D-Ⅲ-152",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": "2023-09-15"
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "コントシリアルNo.",
+              "Unnamed: 2": "ミツバ保有品",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "計測機器",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "パワーメータ",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "WT1804E",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "測定条件",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "表示機",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "TS-2800",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            }
+          ]
+        },
+        {
+          "name": "ECO_HI",
+          "shape_preview": [
+            8,
+            20
+          ],
+          "columns": [
+            "Unnamed: 0",
+            "和歌山大学 様　モータ＆コント効率測定結果",
+            "Unnamed: 2",
+            "Unnamed: 3",
+            "Unnamed: 4",
+            "Unnamed: 5",
+            "Unnamed: 6",
+            "Unnamed: 7",
+            "Unnamed: 8",
+            "Unnamed: 9",
+            "Unnamed: 10",
+            "Unnamed: 11",
+            "Unnamed: 12",
+            "Unnamed: 13",
+            "Unnamed: 14",
+            "Unnamed: 15",
+            "Unnamed: 16",
+            "Unnamed: 17",
+            "Unnamed: 18",
+            "Unnamed: 19"
+          ],
+          "head": [
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "モータシリアルNo.",
+              "Unnamed: 2": "M2096D-Ⅲ-152",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": "2023-09-15"
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "コントシリアルNo.",
+              "Unnamed: 2": "ミツバ保有品",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "計測機器",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "パワーメータ",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "WT1804E",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            },
+            {
+              "Unnamed: 0": "",
+              "和歌山大学 様　モータ＆コント効率測定結果": "測定条件",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "表示機",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "TS-2800",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "",
+              "Unnamed: 19": NaN
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/元データ/8.16(15.22~15.27)発電実験.xlsx",
+      "sheets": [
+        {
+          "name": "15.22~15.27 発電実験",
+          "shape_preview": [
+            8,
+            8
+          ],
+          "columns": [
+            "タイトルコメント",
+            "Unnamed: 1",
+            "Unnamed: 2",
+            "Unnamed: 3",
+            "Unnamed: 4",
+            "Unnamed: 5",
+            "Unnamed: 6",
+            "Unnamed: 7"
+          ],
+          "head": [
+            {
+              "タイトルコメント": "形名",
+              "Unnamed: 1": "LR8515",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": ""
+            },
+            {
+              "タイトルコメント": "製造番号",
+              "Unnamed: 1": "210122643",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": ""
+            },
+            {
+              "タイトルコメント": "識別名",
+              "Unnamed: 1": "210122643",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": ""
+            },
+            {
+              "タイトルコメント": "記録間隔[s]",
+              "Unnamed: 1": "1",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": ""
+            },
+            {
+              "タイトルコメント": "トリガ時刻",
+              "Unnamed: 1": "00:30:22",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/元データ/8.18　発電実験　ダーウィン.xlsx",
+      "sheets": [
+        {
+          "name": "Sheet1",
+          "shape_preview": [
+            8,
+            27
+          ],
+          "columns": [
+            "Unnamed: 0",
+            "Unnamed: 1",
+            "Unnamed: 2",
+            "Unnamed: 3",
+            "Unnamed: 4",
+            "Unnamed: 5",
+            "Unnamed: 6",
+            "Unnamed: 7",
+            "Unnamed: 8",
+            "Unnamed: 9",
+            "Unnamed: 10",
+            "Unnamed: 11",
+            "Unnamed: 12",
+            "Unnamed: 13",
+            "Unnamed: 14",
+            "Unnamed: 15",
+            "Unnamed: 16",
+            "Unnamed: 17",
+            "Unnamed: 18",
+            "Unnamed: 19"
+          ],
+          "head": [
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "発電実験",
+              "Unnamed: 2": "1回目",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "2回目",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "3",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "4(ここからMPPT1測定)",
+              "Unnamed: 19": "",
+              "Unnamed: 20": "",
+              "Unnamed: 21": "",
+              "Unnamed: 22": "",
+              "Unnamed: 23": "5",
+              "Unnamed: 24": "",
+              "Unnamed: 25": "",
+              "Unnamed: 26": ""
+            },
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "",
+              "Unnamed: 2": "日射量(W/㎡)",
+              "Unnamed: 3": "発電量(W)",
+              "Unnamed: 4": "モジュール面積(m^2)",
+              "Unnamed: 5": "発電量/㎡",
+              "Unnamed: 6": "発電効率(％)",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "日射量",
+              "Unnamed: 9": "発電",
+              "Unnamed: 10": "発電/㎡",
+              "Unnamed: 11": "効率",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "日射量",
+              "Unnamed: 14": "発電",
+              "Unnamed: 15": "発電量/㎡",
+              "Unnamed: 16": "効率",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "日射量",
+              "Unnamed: 19": "発電",
+              "Unnamed: 20": "発電量/㎡",
+              "Unnamed: 21": "効率",
+              "Unnamed: 22": "",
+              "Unnamed: 23": "日射",
+              "Unnamed: 24": "発電",
+              "Unnamed: 25": "発電量/m^2",
+              "Unnamed: 26": "効率"
+            },
+            {
+              "Unnamed: 0": "集中",
+              "Unnamed: 1": "mppt1",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "927",
+              "Unnamed: 19": "194",
+              "Unnamed: 20": "106.93257150468476",
+              "Unnamed: 21": "11.535336731896953",
+              "Unnamed: 22": "",
+              "Unnamed: 23": "975",
+              "Unnamed: 24": "210",
+              "Unnamed: 25": "115.7517526597103",
+              "Unnamed: 26": "11.87197463176516"
+            },
+            {
+              "Unnamed: 0": "分散",
+              "Unnamed: 1": "2",
+              "Unnamed: 2": "252",
+              "Unnamed: 3": "16",
+              "Unnamed: 4": "0.6977797649999999",
+              "Unnamed: 5": "22.92987100306642",
+              "Unnamed: 6": "9.099155159946992",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "340",
+              "Unnamed: 9": "23",
+              "Unnamed: 10": "32.96168956690798",
+              "Unnamed: 11": "9.694614578502346",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "758",
+              "Unnamed: 14": "43",
+              "Unnamed: 15": "61.624028320741004",
+              "Unnamed: 16": "8.129819039675594",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "868",
+              "Unnamed: 19": "41",
+              "Unnamed: 20": "58.7577944453577",
+              "Unnamed: 21": "6.769331157299274",
+              "Unnamed: 22": "",
+              "Unnamed: 23": "1040",
+              "Unnamed: 24": "48",
+              "Unnamed: 25": "68.78961300919926",
+              "Unnamed: 26": "6.61438586626916"
+            },
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "3",
+              "Unnamed: 2": "242",
+              "Unnamed: 3": "38",
+              "Unnamed: 4": "0.6977797649999999",
+              "Unnamed: 5": "54.45844363228275",
+              "Unnamed: 6": "22.503489104249073",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "361",
+              "Unnamed: 9": "53",
+              "Unnamed: 10": "75.95519769765751",
+              "Unnamed: 11": "21.040220968880195",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "753",
+              "Unnamed: 14": "115",
+              "Unnamed: 15": "164.8084478345399",
+              "Unnamed: 16": "21.886912063019906",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "850",
+              "Unnamed: 19": "109",
+              "Unnamed: 20": "156.20974620839",
+              "Unnamed: 21": "18.377617200987057",
+              "Unnamed: 22": "",
+              "Unnamed: 23": "1042",
+              "Unnamed: 24": "137",
+              "Unnamed: 25": "196.33702046375623",
+              "Unnamed: 26": "18.84232442070597"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/元データ/Australia_勾配抵抗.xlsx",
+      "sheets": [
+        {
+          "name": "Sheet1",
+          "shape_preview": [
+            8,
+            14
+          ],
+          "columns": [
+            "出発（ダーウィン）",
+            "到着（アデレード）",
+            "区間距離(km)",
+            "送移動距離(km)",
+            "上昇(m)",
+            "下降(m)",
+            "上昇-下降",
+            "tanθ",
+            "θ(rad)",
+            "sinθ",
+            "勾配抵抗[N](mgsinθ;m=288(kg),g=9.8(m/s^2))",
+            "総勾配抵抗［N］",
+            "勾配抵抗の仕事率[W](勾配抵抗(N)・時速65km)",
+            "消費電力[Wh]"
+          ],
+          "head": [
+            {
+              "出発（ダーウィン）": "-12.464168951513306, 130.844238594857",
+              "到着（アデレード）": "-12.44074096453373, 130.91066166590554",
+              "区間距離(km)": "10",
+              "送移動距離(km)": "10",
+              "上昇(m)": "32",
+              "下降(m)": "42",
+              "上昇-下降": "-10",
+              "tanθ": "-0.001",
+              "θ(rad)": "-0.0009999996666668668",
+              "sinθ": "-0.0009999995000003752",
+              "勾配抵抗[N](mgsinθ;m=288(kg),g=9.8(m/s^2))": "-2.822398588801059",
+              "総勾配抵抗［N］": "-2.822398588801059",
+              "勾配抵抗の仕事率[W](勾配抵抗(N)・時速65km)": "-50.95997452001913",
+              "消費電力[Wh]": "-7.847836076082946"
+            },
+            {
+              "出発（ダーウィン）": "-12.44074096453373, 130.91066166590554",
+              "到着（アデレード）": "-12.471808858341493, 130.9939024329549",
+              "区間距離(km)": "10",
+              "送移動距離(km)": "20",
+              "上昇(m)": "32",
+              "下降(m)": "19",
+              "上昇-下降": "13",
+              "tanθ": "0.0013",
+              "θ(rad)": "0.001299999267667409",
+              "sinθ": "0.0012999989015013921",
+              "勾配抵抗[N](mgsinθ;m=288(kg),g=9.8(m/s^2))": "3.669116899597529",
+              "総勾配抵抗［N］": "0.84671831079647",
+              "勾配抵抗の仕事率[W](勾配抵抗(N)・時速65km)": "66.24794402051094",
+              "消費電力[Wh]": "10.202183379158685"
+            },
+            {
+              "出発（ダーウィン）": "-12.471808858341493, 130.9939024329549",
+              "到着（アデレード）": "-12.53484587112265, 131.0542946865668",
+              "区間距離(km)": "10",
+              "送移動距離(km)": "30",
+              "上昇(m)": "34",
+              "下降(m)": "31",
+              "上昇-下降": "3",
+              "tanθ": "0.0003",
+              "θ(rad)": "0.00029999999100000044",
+              "sinθ": "0.0002999999865000009",
+              "勾配抵抗[N](mgsinθ;m=288(kg),g=9.8(m/s^2))": "0.8467199618976026",
+              "総勾配抵抗［N］": "1.6934382726940727",
+              "勾配抵抗の仕事率[W](勾配抵抗(N)・時速65km)": "15.287999312040046",
+              "消費電力[Wh]": "2.354351894054167"
+            },
+            {
+              "出発（ダーウィン）": "-12.53484587112265, 131.0542946865668",
+              "到着（アデレード）": "-12.618960654288468, 131.07225499660828",
+              "区間距離(km)": "10",
+              "送移動距離(km)": "40",
+              "上昇(m)": "1",
+              "下降(m)": "23",
+              "上昇-下降": "-22",
+              "tanθ": "-0.0022",
+              "θ(rad)": "-0.002199996450676974",
+              "sinθ": "-0.0021999946760193263",
+              "勾配抵抗[N](mgsinθ;m=288(kg),g=9.8(m/s^2))": "-6.209264973596946",
+              "総勾配抵抗［N］": "-4.515826700902874",
+              "勾配抵抗の仕事率[W](勾配抵抗(N)・時速65km)": "-112.11172868994487",
+              "消費電力[Wh]": "-17.26520621825151"
+            },
+            {
+              "出発（ダーウィン）": "-12.618960654288468, 131.07225499660828",
+              "到着（アデレード）": "-12.707740705661035, 131.0864602356868",
+              "区間距離(km)": "10",
+              "送移動距離(km)": "50",
+              "上昇(m)": "33",
+              "下降(m)": "2",
+              "上昇-下降": "31",
+              "tanθ": "0.0031",
+              "θ(rad)": "0.0030999900697239245",
+              "sinθ": "0.0030999851046073583",
+              "勾配抵抗[N](mgsinθ;m=288(kg),g=9.8(m/s^2))": "8.749397959243808",
+              "総勾配抵抗［N］": "4.233571258340934",
+              "勾配抵抗の仕事率[W](勾配抵抗(N)・時速65km)": "157.97524093079096",
+              "消費電力[Wh]": "24.328187103341808"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/参考になるデータ/8.16(15.22~15.27)発電実験.xlsx",
+      "sheets": [
+        {
+          "name": "15.22~15.27 発電実験",
+          "shape_preview": [
+            8,
+            8
+          ],
+          "columns": [
+            "タイトルコメント",
+            "Unnamed: 1",
+            "Unnamed: 2",
+            "Unnamed: 3",
+            "Unnamed: 4",
+            "Unnamed: 5",
+            "Unnamed: 6",
+            "Unnamed: 7"
+          ],
+          "head": [
+            {
+              "タイトルコメント": "形名",
+              "Unnamed: 1": "LR8515",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": ""
+            },
+            {
+              "タイトルコメント": "製造番号",
+              "Unnamed: 1": "210122643",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": ""
+            },
+            {
+              "タイトルコメント": "識別名",
+              "Unnamed: 1": "210122643",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": ""
+            },
+            {
+              "タイトルコメント": "記録間隔[s]",
+              "Unnamed: 1": "1",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": ""
+            },
+            {
+              "タイトルコメント": "トリガ時刻",
+              "Unnamed: 1": "00:30:22",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/参考になるデータ/8.18　発電実験　ダーウィン.xlsx",
+      "sheets": [
+        {
+          "name": "Sheet1",
+          "shape_preview": [
+            8,
+            27
+          ],
+          "columns": [
+            "Unnamed: 0",
+            "Unnamed: 1",
+            "Unnamed: 2",
+            "Unnamed: 3",
+            "Unnamed: 4",
+            "Unnamed: 5",
+            "Unnamed: 6",
+            "Unnamed: 7",
+            "Unnamed: 8",
+            "Unnamed: 9",
+            "Unnamed: 10",
+            "Unnamed: 11",
+            "Unnamed: 12",
+            "Unnamed: 13",
+            "Unnamed: 14",
+            "Unnamed: 15",
+            "Unnamed: 16",
+            "Unnamed: 17",
+            "Unnamed: 18",
+            "Unnamed: 19"
+          ],
+          "head": [
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "発電実験",
+              "Unnamed: 2": "1回目",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "2回目",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "3",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "4(ここからMPPT1測定)",
+              "Unnamed: 19": "",
+              "Unnamed: 20": "",
+              "Unnamed: 21": "",
+              "Unnamed: 22": "",
+              "Unnamed: 23": "5",
+              "Unnamed: 24": "",
+              "Unnamed: 25": "",
+              "Unnamed: 26": ""
+            },
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "",
+              "Unnamed: 2": "日射量(W/㎡)",
+              "Unnamed: 3": "発電量(W)",
+              "Unnamed: 4": "モジュール面積(m^2)",
+              "Unnamed: 5": "発電量/㎡",
+              "Unnamed: 6": "発電効率(％)",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "日射量",
+              "Unnamed: 9": "発電",
+              "Unnamed: 10": "発電/㎡",
+              "Unnamed: 11": "効率",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "日射量",
+              "Unnamed: 14": "発電",
+              "Unnamed: 15": "発電量/㎡",
+              "Unnamed: 16": "効率",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "日射量",
+              "Unnamed: 19": "発電",
+              "Unnamed: 20": "発電量/㎡",
+              "Unnamed: 21": "効率",
+              "Unnamed: 22": "",
+              "Unnamed: 23": "日射",
+              "Unnamed: 24": "発電",
+              "Unnamed: 25": "発電量/m^2",
+              "Unnamed: 26": "効率"
+            },
+            {
+              "Unnamed: 0": "集中",
+              "Unnamed: 1": "mppt1",
+              "Unnamed: 2": "",
+              "Unnamed: 3": "",
+              "Unnamed: 4": "",
+              "Unnamed: 5": "",
+              "Unnamed: 6": "",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "",
+              "Unnamed: 9": "",
+              "Unnamed: 10": "",
+              "Unnamed: 11": "",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "",
+              "Unnamed: 14": "",
+              "Unnamed: 15": "",
+              "Unnamed: 16": "",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "927",
+              "Unnamed: 19": "194",
+              "Unnamed: 20": "106.93257150468476",
+              "Unnamed: 21": "11.535336731896953",
+              "Unnamed: 22": "",
+              "Unnamed: 23": "975",
+              "Unnamed: 24": "210",
+              "Unnamed: 25": "115.7517526597103",
+              "Unnamed: 26": "11.87197463176516"
+            },
+            {
+              "Unnamed: 0": "分散",
+              "Unnamed: 1": "2",
+              "Unnamed: 2": "252",
+              "Unnamed: 3": "16",
+              "Unnamed: 4": "0.6977797649999999",
+              "Unnamed: 5": "22.92987100306642",
+              "Unnamed: 6": "9.099155159946992",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "340",
+              "Unnamed: 9": "23",
+              "Unnamed: 10": "32.96168956690798",
+              "Unnamed: 11": "9.694614578502346",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "758",
+              "Unnamed: 14": "43",
+              "Unnamed: 15": "61.624028320741004",
+              "Unnamed: 16": "8.129819039675594",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "868",
+              "Unnamed: 19": "41",
+              "Unnamed: 20": "58.7577944453577",
+              "Unnamed: 21": "6.769331157299274",
+              "Unnamed: 22": "",
+              "Unnamed: 23": "1040",
+              "Unnamed: 24": "48",
+              "Unnamed: 25": "68.78961300919926",
+              "Unnamed: 26": "6.61438586626916"
+            },
+            {
+              "Unnamed: 0": "",
+              "Unnamed: 1": "3",
+              "Unnamed: 2": "242",
+              "Unnamed: 3": "38",
+              "Unnamed: 4": "0.6977797649999999",
+              "Unnamed: 5": "54.45844363228275",
+              "Unnamed: 6": "22.503489104249073",
+              "Unnamed: 7": "",
+              "Unnamed: 8": "361",
+              "Unnamed: 9": "53",
+              "Unnamed: 10": "75.95519769765751",
+              "Unnamed: 11": "21.040220968880195",
+              "Unnamed: 12": "",
+              "Unnamed: 13": "753",
+              "Unnamed: 14": "115",
+              "Unnamed: 15": "164.8084478345399",
+              "Unnamed: 16": "21.886912063019906",
+              "Unnamed: 17": "",
+              "Unnamed: 18": "850",
+              "Unnamed: 19": "109",
+              "Unnamed: 20": "156.20974620839",
+              "Unnamed: 21": "18.377617200987057",
+              "Unnamed: 22": "",
+              "Unnamed: 23": "1042",
+              "Unnamed: 24": "137",
+              "Unnamed: 25": "196.33702046375623",
+              "Unnamed: 26": "18.84232442070597"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/参考になるデータ/Australia_勾配抵抗.xlsx",
+      "sheets": [
+        {
+          "name": "Sheet1",
+          "shape_preview": [
+            8,
+            14
+          ],
+          "columns": [
+            "出発（ダーウィン）",
+            "到着（アデレード）",
+            "区間距離(km)",
+            "送移動距離(km)",
+            "上昇(m)",
+            "下降(m)",
+            "上昇-下降",
+            "tanθ",
+            "θ(rad)",
+            "sinθ",
+            "勾配抵抗[N](mgsinθ;m=288(kg),g=9.8(m/s^2))",
+            "総勾配抵抗［N］",
+            "勾配抵抗の仕事率[W](勾配抵抗(N)・時速65km)",
+            "消費電力[Wh]"
+          ],
+          "head": [
+            {
+              "出発（ダーウィン）": "-12.464168951513306, 130.844238594857",
+              "到着（アデレード）": "-12.44074096453373, 130.91066166590554",
+              "区間距離(km)": "10",
+              "送移動距離(km)": "10",
+              "上昇(m)": "32",
+              "下降(m)": "42",
+              "上昇-下降": "-10",
+              "tanθ": "-0.001",
+              "θ(rad)": "-0.0009999996666668668",
+              "sinθ": "-0.0009999995000003752",
+              "勾配抵抗[N](mgsinθ;m=288(kg),g=9.8(m/s^2))": "-2.822398588801059",
+              "総勾配抵抗［N］": "-2.822398588801059",
+              "勾配抵抗の仕事率[W](勾配抵抗(N)・時速65km)": "-50.95997452001913",
+              "消費電力[Wh]": "-7.847836076082946"
+            },
+            {
+              "出発（ダーウィン）": "-12.44074096453373, 130.91066166590554",
+              "到着（アデレード）": "-12.471808858341493, 130.9939024329549",
+              "区間距離(km)": "10",
+              "送移動距離(km)": "20",
+              "上昇(m)": "32",
+              "下降(m)": "19",
+              "上昇-下降": "13",
+              "tanθ": "0.0013",
+              "θ(rad)": "0.001299999267667409",
+              "sinθ": "0.0012999989015013921",
+              "勾配抵抗[N](mgsinθ;m=288(kg),g=9.8(m/s^2))": "3.669116899597529",
+              "総勾配抵抗［N］": "0.84671831079647",
+              "勾配抵抗の仕事率[W](勾配抵抗(N)・時速65km)": "66.24794402051094",
+              "消費電力[Wh]": "10.202183379158685"
+            },
+            {
+              "出発（ダーウィン）": "-12.471808858341493, 130.9939024329549",
+              "到着（アデレード）": "-12.53484587112265, 131.0542946865668",
+              "区間距離(km)": "10",
+              "送移動距離(km)": "30",
+              "上昇(m)": "34",
+              "下降(m)": "31",
+              "上昇-下降": "3",
+              "tanθ": "0.0003",
+              "θ(rad)": "0.00029999999100000044",
+              "sinθ": "0.0002999999865000009",
+              "勾配抵抗[N](mgsinθ;m=288(kg),g=9.8(m/s^2))": "0.8467199618976026",
+              "総勾配抵抗［N］": "1.6934382726940727",
+              "勾配抵抗の仕事率[W](勾配抵抗(N)・時速65km)": "15.287999312040046",
+              "消費電力[Wh]": "2.354351894054167"
+            },
+            {
+              "出発（ダーウィン）": "-12.53484587112265, 131.0542946865668",
+              "到着（アデレード）": "-12.618960654288468, 131.07225499660828",
+              "区間距離(km)": "10",
+              "送移動距離(km)": "40",
+              "上昇(m)": "1",
+              "下降(m)": "23",
+              "上昇-下降": "-22",
+              "tanθ": "-0.0022",
+              "θ(rad)": "-0.002199996450676974",
+              "sinθ": "-0.0021999946760193263",
+              "勾配抵抗[N](mgsinθ;m=288(kg),g=9.8(m/s^2))": "-6.209264973596946",
+              "総勾配抵抗［N］": "-4.515826700902874",
+              "勾配抵抗の仕事率[W](勾配抵抗(N)・時速65km)": "-112.11172868994487",
+              "消費電力[Wh]": "-17.26520621825151"
+            },
+            {
+              "出発（ダーウィン）": "-12.618960654288468, 131.07225499660828",
+              "到着（アデレード）": "-12.707740705661035, 131.0864602356868",
+              "区間距離(km)": "10",
+              "送移動距離(km)": "50",
+              "上昇(m)": "33",
+              "下降(m)": "2",
+              "上昇-下降": "31",
+              "tanθ": "0.0031",
+              "θ(rad)": "0.0030999900697239245",
+              "sinθ": "0.0030999851046073583",
+              "勾配抵抗[N](mgsinθ;m=288(kg),g=9.8(m/s^2))": "8.749397959243808",
+              "総勾配抵抗［N］": "4.233571258340934",
+              "勾配抵抗の仕事率[W](勾配抵抗(N)・時速65km)": "157.97524093079096",
+              "消費電力[Wh]": "24.328187103341808"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/参考になるデータ/放電実験データからのSOC_V対応表.xlsx",
+      "sheets": [
+        {
+          "name": "Sheet1",
+          "shape_preview": [
+            8,
+            3
+          ],
+          "columns": [
+            "SOC(%)",
+            "電圧(V)",
+            "25セル電圧"
+          ],
+          "head": [
+            {
+              "SOC(%)": "100",
+              "電圧(V)": "4.19",
+              "25セル電圧": "104.75000000000001"
+            },
+            {
+              "SOC(%)": "95",
+              "電圧(V)": "4.0515",
+              "25セル電圧": "101.2875"
+            },
+            {
+              "SOC(%)": "90",
+              "電圧(V)": "4.0275",
+              "25セル電圧": "100.6875"
+            },
+            {
+              "SOC(%)": "85",
+              "電圧(V)": "3.997",
+              "25セル電圧": "99.925"
+            },
+            {
+              "SOC(%)": "80",
+              "電圧(V)": "3.95",
+              "25セル電圧": "98.75"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "csvs": [
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/AllDay/Lap_Wh.csv",
+      "rows": 255,
+      "header": [
+        "周回数",
+        "Lap（S）",
+        "消費電力(Wh)/Lap"
+      ],
+      "preview_rows": [
+        [
+          "1",
+          "727",
+          "128.2"
+        ],
+        [
+          "2",
+          "749",
+          "91.3"
+        ],
+        [
+          "3",
+          "646",
+          "101.8"
+        ],
+        [
+          "4",
+          "538",
+          "84.1"
+        ],
+        [
+          "5",
+          "612",
+          "144"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day1/ZP_Data0824 1日目.csv",
+      "rows": 7825,
+      "header": [
+        "ZP Download Data",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "preview_rows": [
+        [
+          "2025/8/24 17:51",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "C:\\Users\\aoit0\\OneDrive\\デスクトップ\\BWSC2025ZPデータ\\ZP_Data0824.csv",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ記録=",
+          "5秒間隔",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ数=",
+          "7160",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "No",
+          "Solar[A]",
+          "Battery[A]",
+          "Main_Volt[V]",
+          "Solar_Watt[W]",
+          "Battery_Watt[W]",
+          "Sub_Volt[V]",
+          "Speed[kmh]",
+          "",
+          "SolarW*5/3600",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "MO[W]=BA-SO"
+        ]
+      ],
+      "encoding": "cp932"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day1/ZP_Data0824 1日目temperature.csv",
+      "rows": 602,
+      "header": [
+        "温度データ記録=",
+        "1分間隔"
+      ],
+      "preview_rows": [
+        [
+          "データ数=",
+          "599"
+        ],
+        [
+          "No",
+          "Temp[℃]"
+        ],
+        [
+          "1",
+          "26"
+        ],
+        [
+          "2",
+          "26"
+        ],
+        [
+          "3",
+          "26"
+        ]
+      ],
+      "encoding": "cp932"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day1/ZP_Data0824day1.csv",
+      "rows": 7161,
+      "header": [
+        "Solar[A]",
+        "Battery[A]",
+        "Main_Volt[V]",
+        "Solar_Watt[W]",
+        "Battery_Watt[W]",
+        "Sub_Volt[V]",
+        "Speed[kmh]",
+        "time"
+      ],
+      "preview_rows": [
+        [
+          "0.27",
+          "-0.01",
+          "102.2",
+          "27.6",
+          "-1",
+          "0",
+          "0",
+          "8:23:20"
+        ],
+        [
+          "0.27",
+          "-0.01",
+          "102.2",
+          "27.6",
+          "-1",
+          "0",
+          "0",
+          "8:23:25"
+        ],
+        [
+          "0.27",
+          "-0.01",
+          "102.2",
+          "27.6",
+          "-1",
+          "0",
+          "0",
+          "8:23:30"
+        ],
+        [
+          "0.27",
+          "0",
+          "102.2",
+          "27.6",
+          "0",
+          "0",
+          "0",
+          "8:23:35"
+        ],
+        [
+          "0.27",
+          "-0.01",
+          "102.2",
+          "27.6",
+          "-1",
+          "0",
+          "0",
+          "8:23:40"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day2/data_times.csv",
+      "rows": 8118,
+      "header": [
+        "index",
+        "time"
+      ],
+      "preview_rows": [
+        [
+          "1",
+          "07:04:40"
+        ],
+        [
+          "2",
+          "07:04:45"
+        ],
+        [
+          "3",
+          "07:04:50"
+        ],
+        [
+          "4",
+          "07:04:55"
+        ],
+        [
+          "5",
+          "07:05:00"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day2/ZP_Data0825 2日目.csv",
+      "rows": 8859,
+      "header": [
+        "ZP Download Data",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "preview_rows": [
+        [
+          "2025/8/25 17:51",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "C:\\Users\\aoit0\\OneDrive\\デスクトップ\\BWSC2025ZPデータ\\ZP_Data0825.csv",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ記録=",
+          "5秒間隔",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ数=",
+          "8117",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "No",
+          "Solar[A]",
+          "Battery[A]",
+          "Main_Volt[V]",
+          "Solar_Watt[W]",
+          "Battery_Watt[W]",
+          "Sub_Volt[V]",
+          "Speed[kmh]"
+        ]
+      ],
+      "encoding": "cp932"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day2/ZP_Data0825day2.csv",
+      "rows": 8118,
+      "header": [
+        "Solar[A]",
+        "Battery[A]",
+        "Main_Volt[V]",
+        "Solar_Watt[W]",
+        "Battery_Watt[W]",
+        "Sub_Volt[V]",
+        "Speed[kmh]",
+        "time"
+      ],
+      "preview_rows": [
+        [
+          "0.19",
+          "0.02",
+          "94.5",
+          "18",
+          "1.9",
+          "0",
+          "0",
+          "7:01:15"
+        ],
+        [
+          "0.19",
+          "0.02",
+          "94.5",
+          "18",
+          "1.9",
+          "0",
+          "0",
+          "7:01:20"
+        ],
+        [
+          "0.2",
+          "0.02",
+          "94.5",
+          "18.9",
+          "1.9",
+          "0",
+          "0",
+          "7:01:25"
+        ],
+        [
+          "0.2",
+          "0.02",
+          "94.5",
+          "18.9",
+          "1.9",
+          "0",
+          "0",
+          "7:01:30"
+        ],
+        [
+          "0.2",
+          "0.02",
+          "94.5",
+          "18.9",
+          "1.9",
+          "0",
+          "0",
+          "7:01:35"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day3/ZP_Data0826 3日目.csv",
+      "rows": 8595,
+      "header": [
+        "ZP Download Data",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "preview_rows": [
+        [
+          "2025/8/26 17:17",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "C:\\Users\\aoit0\\OneDrive\\デスクトップ\\BWSC2025ZPデータ\\ZP_Data0826.csv",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ記録=",
+          "5秒間隔",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ数=",
+          "7868",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "No",
+          "Solar[A]",
+          "Battery[A]",
+          "Main_Volt[V]",
+          "Solar_Watt[W]",
+          "Battery_Watt[W]",
+          "Sub_Volt[V]",
+          "Speed[kmh]"
+        ]
+      ],
+      "encoding": "cp932"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day3/ZP_Data0826day3.csv",
+      "rows": 7869,
+      "header": [
+        "Solar[A]",
+        "Battery[A]",
+        "Main_Volt[V]",
+        "Solar_Watt[W]",
+        "Battery_Watt[W]",
+        "Sub_Volt[V]",
+        "Speed[kmh]",
+        "time"
+      ],
+      "preview_rows": [
+        [
+          "0",
+          "0.2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "91",
+          "6:49:25"
+        ],
+        [
+          "0",
+          "0.21",
+          "0",
+          "0",
+          "0",
+          "0",
+          "3",
+          "6:49:30"
+        ],
+        [
+          "0",
+          "0.21",
+          "0",
+          "0",
+          "0",
+          "0",
+          "3",
+          "6:49:35"
+        ],
+        [
+          "0",
+          "0.21",
+          "0",
+          "0",
+          "0",
+          "0",
+          "3",
+          "6:49:40"
+        ],
+        [
+          "0",
+          "0.21",
+          "0",
+          "0",
+          "0",
+          "0",
+          "3",
+          "6:49:45"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day4/ZP_Data0827 4日目.csv",
+      "rows": 8825,
+      "header": [
+        "ZP Download Data",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "preview_rows": [
+        [
+          "2025/8/27 17:51",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "C:\\Users\\aoit0\\OneDrive\\デスクトップ\\BWSC2025ZPデータ\\ZP_Data0827.csv",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ記録=",
+          "5秒間隔",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ数=",
+          "8090",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "No",
+          "Solar[A]",
+          "Battery[A]",
+          "Main_Volt[V]",
+          "Solar_Watt[W]",
+          "Battery_Watt[W]",
+          "Sub_Volt[V]",
+          "Speed[kmh]"
+        ]
+      ],
+      "encoding": "cp932"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day4/ZP_Data0827day4.csv",
+      "rows": 8091,
+      "header": [
+        "Solar[A]",
+        "Battery[A]",
+        "Main_Volt[V]",
+        "Solar_Watt[W]",
+        "Battery_Watt[W]",
+        "Sub_Volt[V]",
+        "Speed[kmh]",
+        "time"
+      ],
+      "preview_rows": [
+        [
+          "2.8",
+          "-2.31",
+          "89.8",
+          "251.4",
+          "-207.4",
+          "0",
+          "0",
+          "7:04:30"
+        ],
+        [
+          "2.83",
+          "-2.33",
+          "89.8",
+          "254.1",
+          "-209.2",
+          "0",
+          "0",
+          "7:04:35"
+        ],
+        [
+          "2.86",
+          "-2.36",
+          "89.9",
+          "257.1",
+          "-212.2",
+          "0",
+          "0",
+          "7:04:40"
+        ],
+        [
+          "2.87",
+          "-2.37",
+          "89.9",
+          "258",
+          "-213.1",
+          "0",
+          "0",
+          "7:04:45"
+        ],
+        [
+          "2.88",
+          "-2.42",
+          "90",
+          "259.2",
+          "-217.8",
+          "0",
+          "0",
+          "7:04:50"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day5/ZP_Data0828 5日目.csv",
+      "rows": 8342,
+      "header": [
+        "ZP Download Data"
+      ],
+      "preview_rows": [
+        [
+          "2025/08/28 17:22:58 "
+        ],
+        [
+          "C:\\Users\\aoit0\\OneDrive\\デスクトップ\\BWSC2025ZPデータ\\ZP_Data0828.csv"
+        ],
+        [
+          "データ記録=",
+          "5秒間隔"
+        ],
+        [
+          "データ数=",
+          "7642"
+        ],
+        [
+          "No",
+          "Solar[A]",
+          "Battery[A]",
+          "Main_Volt[V]",
+          "Solar_Watt[W]",
+          "Battery_Watt[W]",
+          "Sub_Volt[V]",
+          "Speed[kmh]"
+        ]
+      ],
+      "encoding": "cp932"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day5/ZP_Data0828day5.csv",
+      "rows": 7643,
+      "header": [
+        "Solar[A]",
+        "Battery[A]",
+        "Main_Volt[V]",
+        "Solar_Watt[W]",
+        "Battery_Watt[W]",
+        "Sub_Volt[V]",
+        "Speed[kmh]",
+        "time"
+      ],
+      "preview_rows": [
+        [
+          "0.42",
+          "-0.17",
+          "90.6",
+          "38.1",
+          "-15.4",
+          "0",
+          "0",
+          "7:13:00"
+        ],
+        [
+          "0.43",
+          "-0.17",
+          "90.6",
+          "39",
+          "-15.4",
+          "0",
+          "0",
+          "7:13:05"
+        ],
+        [
+          "0.45",
+          "-0.19",
+          "90.6",
+          "40.8",
+          "-17.2",
+          "0",
+          "0",
+          "7:13:10"
+        ],
+        [
+          "0.46",
+          "-0.2",
+          "90.6",
+          "41.7",
+          "-18.1",
+          "0",
+          "0",
+          "7:13:15"
+        ],
+        [
+          "0.48",
+          "-0.22",
+          "90.6",
+          "43.5",
+          "-19.9",
+          "0",
+          "0",
+          "7:13:20"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day6/10km_Data0829day6.csv",
+      "rows": 28,
+      "header": [
+        "Battery[Ah]",
+        "Main_Volt[V]",
+        "time",
+        "km"
+      ],
+      "preview_rows": [
+        [
+          "31.25",
+          "95.6",
+          "8:45",
+          "2563"
+        ],
+        [
+          "31.43",
+          "94.8",
+          "8:52",
+          "2570"
+        ],
+        [
+          "30.91",
+          "82",
+          "9:04",
+          "2580"
+        ],
+        [
+          "30.6",
+          "95",
+          "10:23",
+          "2590"
+        ],
+        [
+          "30",
+          "93.2",
+          "",
+          "2600"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/Day6/ZP_Datayosen 6日目.csv",
+      "rows": 1494,
+      "header": [
+        "ZP Download Data",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "preview_rows": [
+        [
+          "2025/8/23 11:12",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "C:\\Users\\aoit0\\OneDrive\\デスクトップ\\BWSC2025ZPデータ\\ZP_Datayosen.csv",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ記録=",
+          "5秒間隔",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ数=",
+          "1365",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "No",
+          "Solar[A]",
+          "Battery[A]",
+          "Main_Volt[V]",
+          "Solar_Watt[W]",
+          "Battery_Watt[W]",
+          "Sub_Volt[V]",
+          "Speed[kmh]",
+          ""
+        ]
+      ],
+      "encoding": "cp932"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/ZP_Data_20231023.csv",
+      "rows": 2521,
+      "header": [
+        "Solar[A]",
+        "Battery[A]",
+        "Main_Volt[V]",
+        "Solar_Watt[W]",
+        "Battery_Watt[W]",
+        "Sub_Volt[V]",
+        "Speed[kmh]"
+      ],
+      "preview_rows": [
+        [
+          "1.24",
+          "-0.91",
+          "103.1",
+          "127.8",
+          "-93.8",
+          "0",
+          "0"
+        ],
+        [
+          "4.07",
+          "-3.51",
+          "102.2",
+          "416",
+          "-358.7",
+          "0",
+          "0"
+        ],
+        [
+          "3.97",
+          "-3.4",
+          "102.2",
+          "405.7",
+          "-347.5",
+          "0",
+          "0"
+        ],
+        [
+          "3.84",
+          "3.06",
+          "101.2",
+          "388.6",
+          "309.7",
+          "0",
+          "2"
+        ],
+        [
+          "4.1",
+          "3.02",
+          "101.2",
+          "414.9",
+          "305.6",
+          "0",
+          "12"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/zp加工データ/ZP_Data0824day1.csv",
+      "rows": 7161,
+      "header": [
+        "Solar[A]",
+        "Battery[A]",
+        "Main_Volt[V]",
+        "Solar_Watt[W]",
+        "Battery_Watt[W]",
+        "Sub_Volt[V]",
+        "Speed[kmh]",
+        "time"
+      ],
+      "preview_rows": [
+        [
+          "0.27",
+          "-0.01",
+          "102.2",
+          "27.6",
+          "-1",
+          "0",
+          "0",
+          "8:21:20"
+        ],
+        [
+          "0.27",
+          "-0.01",
+          "102.2",
+          "27.6",
+          "-1",
+          "0",
+          "0",
+          "8:21:25"
+        ],
+        [
+          "0.27",
+          "-0.01",
+          "102.2",
+          "27.6",
+          "-1",
+          "0",
+          "0",
+          "8:21:30"
+        ],
+        [
+          "0.27",
+          "0",
+          "102.2",
+          "27.6",
+          "0",
+          "0",
+          "0",
+          "8:21:35"
+        ],
+        [
+          "0.27",
+          "-0.01",
+          "102.2",
+          "27.6",
+          "-1",
+          "0",
+          "0",
+          "8:21:40"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/zp加工データ/ZP_Data0825day2.csv",
+      "rows": 8118,
+      "header": [
+        "Solar[A]",
+        "Battery[A]",
+        "Main_Volt[V]",
+        "Solar_Watt[W]",
+        "Battery_Watt[W]",
+        "Sub_Volt[V]",
+        "Speed[kmh]",
+        "time"
+      ],
+      "preview_rows": [
+        [
+          "0.19",
+          "0.02",
+          "94.5",
+          "18",
+          "1.9",
+          "0",
+          "0",
+          "7:01:15"
+        ],
+        [
+          "0.19",
+          "0.02",
+          "94.5",
+          "18",
+          "1.9",
+          "0",
+          "0",
+          "7:01:20"
+        ],
+        [
+          "0.2",
+          "0.02",
+          "94.5",
+          "18.9",
+          "1.9",
+          "0",
+          "0",
+          "7:01:25"
+        ],
+        [
+          "0.2",
+          "0.02",
+          "94.5",
+          "18.9",
+          "1.9",
+          "0",
+          "0",
+          "7:01:30"
+        ],
+        [
+          "0.2",
+          "0.02",
+          "94.5",
+          "18.9",
+          "1.9",
+          "0",
+          "0",
+          "7:01:35"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/zp加工データ/ZP_Data0826day3.csv",
+      "rows": 7869,
+      "header": [
+        "Solar[A]",
+        "Battery[A]",
+        "Main_Volt[V]",
+        "Solar_Watt[W]",
+        "Battery_Watt[W]",
+        "Sub_Volt[V]",
+        "Speed[kmh]",
+        "time"
+      ],
+      "preview_rows": [
+        [
+          "0",
+          "0.2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "91",
+          "6:49:25"
+        ],
+        [
+          "0",
+          "0.21",
+          "0",
+          "0",
+          "0",
+          "0",
+          "3",
+          "6:49:30"
+        ],
+        [
+          "0",
+          "0.21",
+          "0",
+          "0",
+          "0",
+          "0",
+          "3",
+          "6:49:35"
+        ],
+        [
+          "0",
+          "0.21",
+          "0",
+          "0",
+          "0",
+          "0",
+          "3",
+          "6:49:40"
+        ],
+        [
+          "0",
+          "0.21",
+          "0",
+          "0",
+          "0",
+          "0",
+          "3",
+          "6:49:45"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/zp加工データ/ZP_Data0827day4.csv",
+      "rows": 8091,
+      "header": [
+        "Solar[A]",
+        "Battery[A]",
+        "Main_Volt[V]",
+        "Solar_Watt[W]",
+        "Battery_Watt[W]",
+        "Sub_Volt[V]",
+        "Speed[kmh]",
+        "time"
+      ],
+      "preview_rows": [
+        [
+          "2.8",
+          "-2.31",
+          "89.8",
+          "251.4",
+          "-207.4",
+          "0",
+          "0",
+          "7:04:30"
+        ],
+        [
+          "2.83",
+          "-2.33",
+          "89.8",
+          "254.1",
+          "-209.2",
+          "0",
+          "0",
+          "7:04:35"
+        ],
+        [
+          "2.86",
+          "-2.36",
+          "89.9",
+          "257.1",
+          "-212.2",
+          "0",
+          "0",
+          "7:04:40"
+        ],
+        [
+          "2.87",
+          "-2.37",
+          "89.9",
+          "258",
+          "-213.1",
+          "0",
+          "0",
+          "7:04:45"
+        ],
+        [
+          "2.88",
+          "-2.42",
+          "90",
+          "259.2",
+          "-217.8",
+          "0",
+          "0",
+          "7:04:50"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/zp加工データ/ZP_Data0828day5.csv",
+      "rows": 7643,
+      "header": [
+        "Solar[A]",
+        "Battery[A]",
+        "Main_Volt[V]",
+        "Solar_Watt[W]",
+        "Battery_Watt[W]",
+        "Sub_Volt[V]",
+        "Speed[kmh]",
+        "time"
+      ],
+      "preview_rows": [
+        [
+          "0.42",
+          "-0.17",
+          "90.6",
+          "38.1",
+          "-15.4",
+          "0",
+          "0",
+          "7:13:00"
+        ],
+        [
+          "0.43",
+          "-0.17",
+          "90.6",
+          "39",
+          "-15.4",
+          "0",
+          "0",
+          "7:13:05"
+        ],
+        [
+          "0.45",
+          "-0.19",
+          "90.6",
+          "40.8",
+          "-17.2",
+          "0",
+          "0",
+          "7:13:10"
+        ],
+        [
+          "0.46",
+          "-0.2",
+          "90.6",
+          "41.7",
+          "-18.1",
+          "0",
+          "0",
+          "7:13:15"
+        ],
+        [
+          "0.48",
+          "-0.22",
+          "90.6",
+          "43.5",
+          "-19.9",
+          "0",
+          "0",
+          "7:13:20"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/元データ/ZP_Data0824 1日目.csv",
+      "rows": 7825,
+      "header": [
+        "ZP Download Data",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "preview_rows": [
+        [
+          "2025/8/24 17:51",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "C:\\Users\\aoit0\\OneDrive\\デスクトップ\\BWSC2025ZPデータ\\ZP_Data0824.csv",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ記録=",
+          "5秒間隔",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ数=",
+          "7160",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "No",
+          "Solar[A]",
+          "Battery[A]",
+          "Main_Volt[V]",
+          "Solar_Watt[W]",
+          "Battery_Watt[W]",
+          "Sub_Volt[V]",
+          "Speed[kmh]",
+          "",
+          "SolarW*5/3600",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "MO[W]=BA-SO"
+        ]
+      ],
+      "encoding": "cp932"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/元データ/ZP_Data0825 2日目.csv",
+      "rows": 8859,
+      "header": [
+        "ZP Download Data",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "preview_rows": [
+        [
+          "2025/8/25 17:51",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "C:\\Users\\aoit0\\OneDrive\\デスクトップ\\BWSC2025ZPデータ\\ZP_Data0825.csv",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ記録=",
+          "5秒間隔",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ数=",
+          "8117",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "No",
+          "Solar[A]",
+          "Battery[A]",
+          "Main_Volt[V]",
+          "Solar_Watt[W]",
+          "Battery_Watt[W]",
+          "Sub_Volt[V]",
+          "Speed[kmh]"
+        ]
+      ],
+      "encoding": "cp932"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/元データ/ZP_Data0826 3日目.csv",
+      "rows": 8595,
+      "header": [
+        "ZP Download Data",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "preview_rows": [
+        [
+          "2025/8/26 17:17",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "C:\\Users\\aoit0\\OneDrive\\デスクトップ\\BWSC2025ZPデータ\\ZP_Data0826.csv",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ記録=",
+          "5秒間隔",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ数=",
+          "7868",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "No",
+          "Solar[A]",
+          "Battery[A]",
+          "Main_Volt[V]",
+          "Solar_Watt[W]",
+          "Battery_Watt[W]",
+          "Sub_Volt[V]",
+          "Speed[kmh]"
+        ]
+      ],
+      "encoding": "cp932"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/元データ/ZP_Data0827 4日目.csv",
+      "rows": 8825,
+      "header": [
+        "ZP Download Data",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "preview_rows": [
+        [
+          "2025/8/27 17:51",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "C:\\Users\\aoit0\\OneDrive\\デスクトップ\\BWSC2025ZPデータ\\ZP_Data0827.csv",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ記録=",
+          "5秒間隔",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ数=",
+          "8090",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "No",
+          "Solar[A]",
+          "Battery[A]",
+          "Main_Volt[V]",
+          "Solar_Watt[W]",
+          "Battery_Watt[W]",
+          "Sub_Volt[V]",
+          "Speed[kmh]"
+        ]
+      ],
+      "encoding": "cp932"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/元データ/ZP_Data0828 5日目.csv",
+      "rows": 8342,
+      "header": [
+        "ZP Download Data"
+      ],
+      "preview_rows": [
+        [
+          "2025/08/28 17:22:58 "
+        ],
+        [
+          "C:\\Users\\aoit0\\OneDrive\\デスクトップ\\BWSC2025ZPデータ\\ZP_Data0828.csv"
+        ],
+        [
+          "データ記録=",
+          "5秒間隔"
+        ],
+        [
+          "データ数=",
+          "7642"
+        ],
+        [
+          "No",
+          "Solar[A]",
+          "Battery[A]",
+          "Main_Volt[V]",
+          "Solar_Watt[W]",
+          "Battery_Watt[W]",
+          "Sub_Volt[V]",
+          "Speed[kmh]"
+        ]
+      ],
+      "encoding": "cp932"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/元データ/ZP_Datayosen 6日目.csv",
+      "rows": 1494,
+      "header": [
+        "ZP Download Data",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "preview_rows": [
+        [
+          "2025/8/23 11:12",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "C:\\Users\\aoit0\\OneDrive\\デスクトップ\\BWSC2025ZPデータ\\ZP_Datayosen.csv",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ記録=",
+          "5秒間隔",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "データ数=",
+          "1365",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "No",
+          "Solar[A]",
+          "Battery[A]",
+          "Main_Volt[V]",
+          "Solar_Watt[W]",
+          "Battery_Watt[W]",
+          "Sub_Volt[V]",
+          "Speed[kmh]",
+          ""
+        ]
+      ],
+      "encoding": "cp932"
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/元データ/本戦バッテリー放電実験2024_05_26.csv",
+      "rows": 18668,
+      "header": [
+        "test1_2cessl_0_6.0mAh_10.0",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "preview_rows": [
+        [
+          "DateTime",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "2024-05-26_12:28:02",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "BattType",
+          "Current",
+          "Cells",
+          "Cutoff Voltage",
+          "Graph"
+        ],
+        [
+          "0",
+          "10",
+          "2",
+          "6",
+          "1"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/参考になるデータ/2024_05_26_DischargeTest.csv",
+      "rows": 18660,
+      "header": [
+        "Voltage(V)",
+        "cellVoltage(V)",
+        "Current(A)",
+        "time",
+        "used_A[Ah]",
+        "SOC(%)"
+      ],
+      "preview_rows": [
+        [
+          "8.38",
+          "4.19",
+          "0.028",
+          "0:00:01",
+          "0",
+          "100"
+        ],
+        [
+          "8.38",
+          "4.19",
+          "0.032",
+          "0:00:02",
+          "8.88889E-06",
+          "99.99998261"
+        ],
+        [
+          "8.379",
+          "4.1895",
+          "0.032",
+          "0:00:03",
+          "1.77778E-05",
+          "99.99996522"
+        ],
+        [
+          "8.38",
+          "4.19",
+          "0.035",
+          "0:00:04",
+          "0.0000275",
+          "99.9999462"
+        ],
+        [
+          "8.381",
+          "4.1905",
+          "0.032",
+          "0:00:05",
+          "3.63889E-05",
+          "99.99992881"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/試しの出力データ/csv_output/ERA5_20250829_2560km.csv",
+      "rows": 97,
+      "header": [
+        "valid_time",
+        "AU_time",
+        "latitude",
+        "longitude",
+        "ssrd",
+        "fdir",
+        "number",
+        "expver",
+        "dhi",
+        "ghi_Wm2",
+        "dni_Wm2",
+        "dhi_Wm2",
+        "point"
+      ],
+      "preview_rows": [
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.075",
+          "136.625",
+          "838131.2",
+          "480898.38",
+          "0",
+          "0001",
+          "357232.8",
+          "232.81422",
+          "133.58289",
+          "99.23134",
+          "P01"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.075",
+          "136.875",
+          "910283.2",
+          "519858.38",
+          "0",
+          "0001",
+          "390424.8",
+          "252.85645",
+          "144.4051",
+          "108.45134",
+          "P01"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.325",
+          "136.625",
+          "631675.2",
+          "299794.38",
+          "0",
+          "0001",
+          "331880.8",
+          "175.46533",
+          "83.276215",
+          "92.18912",
+          "P01"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.325",
+          "136.875",
+          "701571.2",
+          "336630.38",
+          "0",
+          "0001",
+          "364940.8",
+          "194.88089",
+          "93.50844",
+          "101.372444",
+          "P01"
+        ],
+        [
+          "2025/8/29 1:00",
+          "2025/8/29 10:30",
+          "-31.075",
+          "136.625",
+          "490072.8",
+          "95088.31",
+          "0",
+          "0001",
+          "394984.5",
+          "136.13133",
+          "26.41342",
+          "109.71792",
+          "P01"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/試しの出力データ/csv_output/ERA5_20250829_2590km.csv",
+      "rows": 97,
+      "header": [
+        "valid_time",
+        "AU_time",
+        "latitude",
+        "longitude",
+        "ssrd",
+        "fdir",
+        "number",
+        "expver",
+        "dhi",
+        "ghi_Wm2",
+        "dni_Wm2",
+        "dhi_Wm2",
+        "point"
+      ],
+      "preview_rows": [
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.095",
+          "136.655",
+          "832096.56",
+          "472961.56",
+          "0",
+          "0001",
+          "359135",
+          "231.13794",
+          "131.3782",
+          "99.75972",
+          "P02"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.095",
+          "136.905",
+          "901528.56",
+          "508045.56",
+          "0",
+          "0001",
+          "393483",
+          "250.4246",
+          "141.12376",
+          "109.300835",
+          "P02"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.345",
+          "136.655",
+          "624024.56",
+          "292029.56",
+          "0",
+          "0001",
+          "331995",
+          "173.34015",
+          "81.11932",
+          "92.22083",
+          "P02"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.345",
+          "136.905",
+          "693264.56",
+          "327197.56",
+          "0",
+          "0001",
+          "366067",
+          "192.57349",
+          "90.888214",
+          "101.68528",
+          "P02"
+        ],
+        [
+          "2025/8/29 1:00",
+          "2025/8/29 10:30",
+          "-31.095",
+          "136.655",
+          "507800.5",
+          "109965.06",
+          "0",
+          "0001",
+          "397835.44",
+          "141.0557",
+          "30.54585",
+          "110.50984",
+          "P02"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/試しの出力データ/csv_output/ERA5_20250829_2620km.csv",
+      "rows": 97,
+      "header": [
+        "valid_time",
+        "AU_time",
+        "latitude",
+        "longitude",
+        "ssrd",
+        "fdir",
+        "number",
+        "expver",
+        "dhi",
+        "ghi_Wm2",
+        "dni_Wm2",
+        "dhi_Wm2",
+        "point"
+      ],
+      "preview_rows": [
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.115",
+          "136.675",
+          "821098",
+          "461103.8",
+          "0",
+          "0001",
+          "359994.2",
+          "228.08278",
+          "128.0844",
+          "99.99838",
+          "P03"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.115",
+          "136.925",
+          "890074",
+          "495063.8",
+          "0",
+          "0001",
+          "395010.2",
+          "247.24278",
+          "137.51773",
+          "109.72505",
+          "P03"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.365",
+          "136.675",
+          "613466",
+          "282511.8",
+          "0",
+          "0001",
+          "330954.2",
+          "170.40723",
+          "78.4755",
+          "91.93172",
+          "P03"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.365",
+          "136.925",
+          "679082",
+          "314755.8",
+          "0",
+          "0001",
+          "364326.2",
+          "188.6339",
+          "87.43217",
+          "101.20172",
+          "P03"
+        ],
+        [
+          "2025/8/29 1:00",
+          "2025/8/29 10:30",
+          "-31.115",
+          "136.675",
+          "495274.25",
+          "99201.19",
+          "0",
+          "0001",
+          "396073.06",
+          "137.57619",
+          "27.555885",
+          "110.020294",
+          "P03"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/試しの出力データ/csv_output/ERA5_20250829_2670km.csv",
+      "rows": 97,
+      "header": [
+        "valid_time",
+        "AU_time",
+        "latitude",
+        "longitude",
+        "ssrd",
+        "fdir",
+        "number",
+        "expver",
+        "dhi",
+        "ghi_Wm2",
+        "dni_Wm2",
+        "dhi_Wm2",
+        "point"
+      ],
+      "preview_rows": [
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.135",
+          "136.695",
+          "810086.4",
+          "449230.62",
+          "0",
+          "0001",
+          "360855.75",
+          "225.02399",
+          "124.786285",
+          "100.23771",
+          "P04"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.135",
+          "136.945",
+          "878614.4",
+          "482074.62",
+          "0",
+          "0001",
+          "396539.75",
+          "244.05956",
+          "133.90962",
+          "110.14993",
+          "P04"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.385",
+          "136.695",
+          "602902.4",
+          "272990.62",
+          "0",
+          "0001",
+          "329911.75",
+          "167.47289",
+          "75.83073",
+          "91.64215",
+          "P04"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.385",
+          "136.945",
+          "664886.4",
+          "302302.62",
+          "0",
+          "0001",
+          "362583.75",
+          "184.69066",
+          "83.97295",
+          "100.717705",
+          "P04"
+        ],
+        [
+          "2025/8/29 1:00",
+          "2025/8/29 10:30",
+          "-31.135",
+          "136.695",
+          "482620.25",
+          "88323.8",
+          "0",
+          "0001",
+          "394296.44",
+          "134.06119",
+          "24.534388",
+          "109.52679",
+          "P04"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/試しの出力データ/csv_output/ERA5_20250829_2720km(CS9).csv",
+      "rows": 97,
+      "header": [
+        "valid_time",
+        "AU_time",
+        "latitude",
+        "longitude",
+        "ssrd",
+        "fdir",
+        "number",
+        "expver",
+        "dhi",
+        "ghi_Wm2",
+        "dni_Wm2",
+        "dhi_Wm2",
+        "point"
+      ],
+      "preview_rows": [
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.155",
+          "136.715",
+          "799061.75",
+          "437353.88",
+          "0",
+          "0001",
+          "361707.88",
+          "221.9616",
+          "121.48719",
+          "100.47441",
+          "P05"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.155",
+          "136.965",
+          "867149.75",
+          "469081.88",
+          "0",
+          "0001",
+          "398067.88",
+          "240.87492",
+          "130.30052",
+          "110.57441",
+          "P05"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.405",
+          "136.715",
+          "592333.75",
+          "263465.88",
+          "0",
+          "0001",
+          "328867.88",
+          "164.53716",
+          "73.18497",
+          "91.35219",
+          "P05"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.405",
+          "136.965",
+          "650685.75",
+          "289841.88",
+          "0",
+          "0001",
+          "360843.88",
+          "180.74605",
+          "80.511635",
+          "100.23441",
+          "P05"
+        ],
+        [
+          "2025/8/29 1:00",
+          "2025/8/29 10:30",
+          "-31.155",
+          "136.715",
+          "469960.44",
+          "77444.91",
+          "0",
+          "0001",
+          "392515.53",
+          "130.54457",
+          "21.512474",
+          "109.03209",
+          "P05"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/試しの出力データ/csv_output/ERA5_20250829_2750km.csv",
+      "rows": 97,
+      "header": [
+        "valid_time",
+        "AU_time",
+        "latitude",
+        "longitude",
+        "ssrd",
+        "fdir",
+        "number",
+        "expver",
+        "dhi",
+        "ghi_Wm2",
+        "dni_Wm2",
+        "dhi_Wm2",
+        "point"
+      ],
+      "preview_rows": [
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.175",
+          "136.735",
+          "788040.1",
+          "425469.62",
+          "0",
+          "0001",
+          "362570.5",
+          "218.90004",
+          "118.186005",
+          "100.71403",
+          "P06"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.175",
+          "136.985",
+          "855680.1",
+          "456089.62",
+          "0",
+          "0001",
+          "399590.5",
+          "237.68892",
+          "126.69156",
+          "110.99736",
+          "P06"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.425",
+          "136.735",
+          "581760.1",
+          "253937.62",
+          "0",
+          "0001",
+          "327822.5",
+          "161.60004",
+          "70.53823",
+          "91.061806",
+          "P06"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.425",
+          "136.985",
+          "636472.1",
+          "277381.62",
+          "0",
+          "0001",
+          "359090.5",
+          "176.7978",
+          "77.05045",
+          "99.74736",
+          "P06"
+        ],
+        [
+          "2025/8/29 1:00",
+          "2025/8/29 10:30",
+          "-31.175",
+          "136.735",
+          "457300.44",
+          "66566.516",
+          "0",
+          "0001",
+          "390733.94",
+          "127.0279",
+          "18.490698",
+          "108.53721",
+          "P06"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/試しの出力データ/csv_output/ERA5_20250829_2800km.csv",
+      "rows": 97,
+      "header": [
+        "valid_time",
+        "AU_time",
+        "latitude",
+        "longitude",
+        "ssrd",
+        "fdir",
+        "number",
+        "expver",
+        "dhi",
+        "ghi_Wm2",
+        "dni_Wm2",
+        "dhi_Wm2",
+        "point"
+      ],
+      "preview_rows": [
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.195",
+          "136.755",
+          "776914.1",
+          "413316.25",
+          "0",
+          "0001",
+          "363597.88",
+          "215.80948",
+          "114.81007",
+          "100.99941",
+          "P07"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.195",
+          "137.005",
+          "843914.1",
+          "443008.25",
+          "0",
+          "0001",
+          "400905.88",
+          "234.4206",
+          "123.057846",
+          "111.36274",
+          "P07"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.445",
+          "136.755",
+          "571082.1",
+          "244136.25",
+          "0",
+          "0001",
+          "326945.88",
+          "158.63393",
+          "67.81563",
+          "90.8183",
+          "P07"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.445",
+          "137.005",
+          "622586.1",
+          "265248.25",
+          "0",
+          "0001",
+          "357337.88",
+          "172.9406",
+          "73.68007",
+          "99.26052",
+          "P07"
+        ],
+        [
+          "2025/8/29 1:00",
+          "2025/8/29 10:30",
+          "-31.195",
+          "136.755",
+          "446232.88",
+          "56959.19",
+          "0",
+          "0001",
+          "389273.7",
+          "123.953575",
+          "15.821998",
+          "108.13158",
+          "P07"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/試しの出力データ/csv_output/ERA5_20250829_2830km.csv",
+      "rows": 97,
+      "header": [
+        "valid_time",
+        "AU_time",
+        "latitude",
+        "longitude",
+        "ssrd",
+        "fdir",
+        "number",
+        "expver",
+        "dhi",
+        "ghi_Wm2",
+        "dni_Wm2",
+        "dhi_Wm2",
+        "point"
+      ],
+      "preview_rows": [
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.215",
+          "136.775",
+          "765477.1",
+          "400350.94",
+          "0",
+          "0001",
+          "365126.2",
+          "212.63254",
+          "111.208595",
+          "101.42394",
+          "P08"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.215",
+          "137.025",
+          "831261.1",
+          "429678.94",
+          "0",
+          "0001",
+          "401582.2",
+          "230.90587",
+          "119.35526",
+          "111.550606",
+          "P08"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.465",
+          "136.775",
+          "560101.1",
+          "233522.94",
+          "0",
+          "0001",
+          "326578.2",
+          "155.58365",
+          "64.867485",
+          "90.71616",
+          "P08"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.465",
+          "137.025",
+          "609669.1",
+          "254090.94",
+          "0",
+          "0001",
+          "355578.2",
+          "169.35254",
+          "70.58082",
+          "98.77172",
+          "P08"
+        ],
+        [
+          "2025/8/29 1:00",
+          "2025/8/29 10:30",
+          "-31.215",
+          "136.775",
+          "439950.06",
+          "51166.055",
+          "0",
+          "0001",
+          "388784",
+          "122.20835",
+          "14.212793",
+          "107.99555",
+          "P08"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/試しの出力データ/csv_output/ERA5_20250829_2850km.csv",
+      "rows": 97,
+      "header": [
+        "valid_time",
+        "AU_time",
+        "latitude",
+        "longitude",
+        "ssrd",
+        "fdir",
+        "number",
+        "expver",
+        "dhi",
+        "ghi_Wm2",
+        "dni_Wm2",
+        "dhi_Wm2",
+        "point"
+      ],
+      "preview_rows": [
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.235",
+          "136.795",
+          "754042.7",
+          "387384.44",
+          "0",
+          "0001",
+          "366658.25",
+          "209.4563",
+          "107.60679",
+          "101.84951",
+          "P09"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.235",
+          "137.045",
+          "820930.7",
+          "417696.44",
+          "0",
+          "0001",
+          "403234.25",
+          "228.0363",
+          "116.02679",
+          "112.009514",
+          "P09"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.485",
+          "136.795",
+          "546730.7",
+          "221544.44",
+          "0",
+          "0001",
+          "325186.25",
+          "151.86963",
+          "61.540123",
+          "90.32951",
+          "P09"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.485",
+          "137.045",
+          "596738.7",
+          "242936.44",
+          "0",
+          "0001",
+          "353802.25",
+          "165.76074",
+          "67.482346",
+          "98.278404",
+          "P09"
+        ],
+        [
+          "2025/8/29 1:00",
+          "2025/8/29 10:30",
+          "-31.235",
+          "136.795",
+          "433662.3",
+          "45370.164",
+          "0",
+          "0001",
+          "388292.16",
+          "120.461754",
+          "12.602823",
+          "107.85893",
+          "P09"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/試しの出力データ/csv_output/ERA5_20250829_2900km.csv",
+      "rows": 97,
+      "header": [
+        "valid_time",
+        "AU_time",
+        "latitude",
+        "longitude",
+        "ssrd",
+        "fdir",
+        "number",
+        "expver",
+        "dhi",
+        "ghi_Wm2",
+        "dni_Wm2",
+        "dhi_Wm2",
+        "point"
+      ],
+      "preview_rows": [
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.255",
+          "136.815",
+          "742711.7",
+          "374995.8",
+          "0",
+          "0001",
+          "367715.88",
+          "206.3088",
+          "104.165504",
+          "102.143295",
+          "P10"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.255",
+          "137.065",
+          "810559.7",
+          "406259.8",
+          "0",
+          "0001",
+          "404299.88",
+          "225.15547",
+          "112.849945",
+          "112.30552",
+          "P10"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.505",
+          "136.815",
+          "532919.7",
+          "209663.81",
+          "0",
+          "0001",
+          "323255.88",
+          "148.03325",
+          "58.23995",
+          "89.7933",
+          "P10"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.505",
+          "137.065",
+          "584175.7",
+          "232335.81",
+          "0",
+          "0001",
+          "351839.88",
+          "162.27103",
+          "64.53773",
+          "97.7333",
+          "P10"
+        ],
+        [
+          "2025/8/29 1:00",
+          "2025/8/29 10:30",
+          "-31.255",
+          "136.815",
+          "432649.12",
+          "43161.414",
+          "0",
+          "0001",
+          "389487.72",
+          "120.18031",
+          "11.989282",
+          "108.19103",
+          "P10"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/試しの出力データ/csv_output/ERA5_20250829_2950km.csv",
+      "rows": 97,
+      "header": [
+        "valid_time",
+        "AU_time",
+        "latitude",
+        "longitude",
+        "ssrd",
+        "fdir",
+        "number",
+        "expver",
+        "dhi",
+        "ghi_Wm2",
+        "dni_Wm2",
+        "dhi_Wm2",
+        "point"
+      ],
+      "preview_rows": [
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.275",
+          "136.835",
+          "731736.75",
+          "364378.06",
+          "0",
+          "0001",
+          "367358.7",
+          "203.26021",
+          "101.216125",
+          "102.04408",
+          "P11"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.275",
+          "137.085",
+          "797640.75",
+          "395102.06",
+          "0",
+          "0001",
+          "402538.7",
+          "221.56688",
+          "109.75057",
+          "111.8163",
+          "P11"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.525",
+          "136.835",
+          "520224.75",
+          "199482.06",
+          "0",
+          "0001",
+          "320742.7",
+          "144.50688",
+          "55.411682",
+          "89.09519",
+          "P11"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.525",
+          "137.085",
+          "572728.75",
+          "223434.06",
+          "0",
+          "0001",
+          "349294.7",
+          "159.09132",
+          "62.065018",
+          "97.0263",
+          "P11"
+        ],
+        [
+          "2025/8/29 1:00",
+          "2025/8/29 10:30",
+          "-31.275",
+          "136.835",
+          "447659.75",
+          "51845.625",
+          "0",
+          "0001",
+          "395814.12",
+          "124.34993",
+          "14.401563",
+          "109.948364",
+          "P11"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/試しの出力データ/csv_output/ERA5_20250829_3000km.csv",
+      "rows": 97,
+      "header": [
+        "valid_time",
+        "AU_time",
+        "latitude",
+        "longitude",
+        "ssrd",
+        "fdir",
+        "number",
+        "expver",
+        "dhi",
+        "ghi_Wm2",
+        "dni_Wm2",
+        "dhi_Wm2",
+        "point"
+      ],
+      "preview_rows": [
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.295",
+          "136.855",
+          "720749.6",
+          "353761.88",
+          "0",
+          "0001",
+          "366987.75",
+          "200.20824",
+          "98.26719",
+          "101.94104",
+          "P12"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.295",
+          "137.105",
+          "784709.6",
+          "383941.88",
+          "0",
+          "0001",
+          "400767.75",
+          "217.9749",
+          "106.65052",
+          "111.32437",
+          "P12"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.545",
+          "136.855",
+          "507525.62",
+          "189297.88",
+          "0",
+          "0001",
+          "318227.75",
+          "140.97934",
+          "52.582745",
+          "88.3966",
+          "P12"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.545",
+          "137.105",
+          "561277.6",
+          "214529.88",
+          "0",
+          "0001",
+          "346747.75",
+          "155.91045",
+          "59.591633",
+          "96.31882",
+          "P12"
+        ],
+        [
+          "2025/8/29 1:00",
+          "2025/8/29 10:30",
+          "-31.295",
+          "136.855",
+          "462669.56",
+          "60528.758",
+          "0",
+          "0001",
+          "402140.8",
+          "128.51932",
+          "16.813543",
+          "111.70578",
+          "P12"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/試しの出力データ/csv_output/ERA5_20250829_3030km.csv",
+      "rows": 97,
+      "header": [
+        "valid_time",
+        "AU_time",
+        "latitude",
+        "longitude",
+        "ssrd",
+        "fdir",
+        "number",
+        "expver",
+        "dhi",
+        "ghi_Wm2",
+        "dni_Wm2",
+        "dhi_Wm2",
+        "point"
+      ],
+      "preview_rows": [
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.315",
+          "136.875",
+          "709758.3",
+          "343139.3",
+          "0",
+          "0001",
+          "366619",
+          "197.15509",
+          "95.316475",
+          "101.83861",
+          "P13"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.315",
+          "137.125",
+          "771782.3",
+          "372779.3",
+          "0",
+          "0001",
+          "399003",
+          "214.38397",
+          "103.54981",
+          "110.83417",
+          "P13"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.565",
+          "136.875",
+          "494822.3",
+          "179111.31",
+          "0",
+          "0001",
+          "315711",
+          "137.45064",
+          "49.753143",
+          "87.6975",
+          "P13"
+        ],
+        [
+          "2025/8/29 0:00",
+          "2025/8/29 9:30",
+          "-31.565",
+          "137.125",
+          "549822.3",
+          "205619.31",
+          "0",
+          "0001",
+          "344203",
+          "152.72842",
+          "57.116474",
+          "95.611946",
+          "P13"
+        ],
+        [
+          "2025/8/29 1:00",
+          "2025/8/29 10:30",
+          "-31.315",
+          "136.875",
+          "477676.44",
+          "69211.81",
+          "0",
+          "0001",
+          "408464.62",
+          "132.6879",
+          "19.225504",
+          "113.462395",
+          "P13"
+        ]
+      ]
+    },
+    {
+      "file": "analysis_zip/BWSC2025データ分析いろいろ/試しの出力データ/Lap_Wh.csv",
+      "rows": 255,
+      "header": [
+        "周回数",
+        "Lap（S）",
+        "消費電力(Wh)/Lap"
+      ],
+      "preview_rows": [
+        [
+          "1",
+          "727",
+          "128.2"
+        ],
+        [
+          "2",
+          "749",
+          "91.3"
+        ],
+        [
+          "3",
+          "646",
+          "101.8"
+        ],
+        [
+          "4",
+          "538",
+          "84.1"
+        ],
+        [
+          "5",
+          "612",
+          "144"
+        ]
+      ]
+    }
+  ]
+}

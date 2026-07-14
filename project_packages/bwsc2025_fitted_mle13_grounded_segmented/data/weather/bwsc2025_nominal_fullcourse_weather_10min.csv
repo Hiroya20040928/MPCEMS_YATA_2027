@@ -1,0 +1,746 @@
+time,GHI,Tamb_C,Tcell_C,headwind_ms,wind_dir_deg,route_heading_deg,route_progress_km,anchor_from,anchor_to,weather_source
+2025-08-23T22:30:00Z,179.0,25.5,36.15364606919685,0.36997643336939334,130.0,145.598884,0.0,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-23T22:40:00Z,219.481481,25.571296,38.634301683336055,0.3942257243628079,130.61396,145.598884,17.888889,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-23T22:50:00Z,260.037037,25.674074,41.150848061903055,0.4191297619497625,130.94075,145.598884,35.777778,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-23T23:00:00Z,300.666667,25.808333,43.70328414538028,0.44461729721063464,130.974738,145.598884,53.666667,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-23T23:10:00Z,341.37037,25.974074,46.29161087425014,0.4705725971177244,130.70803,145.598884,71.555556,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-23T23:20:00Z,382.148148,26.171296,48.915827367547806,0.4968218143071527,130.130821,145.598884,89.444444,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-23T23:30:00Z,423.0,26.4,51.57593456575569,0.5231156395158231,129.232015,145.598884,107.333333,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-23T23:40:00Z,460.166667,26.705556,54.09356048636854,0.5733220890837957,133.7941,145.598884,125.222222,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-23T23:50:00Z,497.333333,27.055556,56.6556303474638,0.6147972623521452,136.961147,145.598884,143.111111,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T00:00:00Z,534.5,27.45,59.26214426807664,0.6486209212088556,138.5,145.598884,161.0,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T00:10:00Z,571.666667,27.888889,61.913103188689476,0.6752074245882189,138.086908,145.598884,178.888889,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T00:20:00Z,608.833333,28.372222,64.60850604978475,0.6929460512621071,135.38071,145.598884,196.777778,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T00:30:00Z,646.0,28.9,67.34835397039758,0.6970326414693274,130.249667,145.598884,214.666667,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T00:40:00Z,674.472222,29.414815,69.55776660163558,0.7618835320209367,122.711397,145.598884,232.555556,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T00:50:00Z,702.888889,29.97037,71.80461273394968,0.8079491182916113,113.508538,145.598884,250.444444,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T01:00:00Z,731.25,30.566667,74.08889430782234,0.8435515219155943,105.498001,145.598884,268.333333,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T01:10:00Z,759.555556,31.203704,76.41060938277113,0.8975860830015132,100.371366,145.598884,286.222222,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T01:20:00Z,787.805556,31.881481,78.76975789927846,0.9924695703300904,98.115472,145.598884,304.111111,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T01:30:00Z,816.0,32.6,81.16634185734432,1.1363531081284748,98.0,145.598884,322.0,Darwin,Katherine,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T01:40:00Z,831.798611,32.804861,82.31149788515953,0.8394910769640964,98.241574,160.12579,334.875,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T01:50:00Z,847.527778,33.011111,83.45390977444046,0.8848923754815597,98.373535,160.12579,347.75,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T02:00:00Z,863.1875,33.21875,84.5935774656696,0.923588469151136,98.395489,160.12579,360.625,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T02:10:00Z,878.777778,33.427778,85.7305010183645,0.9551470319196722,98.306844,160.12579,373.5,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T02:20:00Z,894.298611,33.638194,86.86467937300759,0.9791968259381436,98.106814,160.12579,386.375,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T02:30:00Z,909.75,33.85,87.99611458911642,0.9954264624500085,97.794451,160.12579,399.25,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T02:40:00Z,912.75,33.963194,88.28786131653312,0.9583241141790151,97.511257,160.12579,412.125,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T02:50:00Z,915.666667,34.077778,88.57603826580522,0.9191321280288659,97.155485,160.12579,425.0,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T03:00:00Z,918.5,34.19375,88.86064337741514,0.878036122924073,96.726704,160.12579,437.875,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T03:10:00Z,921.25,34.311111,89.14167771088046,0.8352305154818325,96.224598,160.12579,450.75,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T03:20:00Z,923.916667,34.429861,89.41914126620117,0.7909202547683283,95.649013,160.12579,463.625,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T03:30:00Z,926.5,34.55,89.69303398385969,0.7453223092327067,95.0,160.12579,476.5,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T03:40:00Z,916.013889,34.613889,89.13281507751158,0.7103425592106425,94.473841,160.12579,489.375,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T03:50:00Z,905.472222,34.680556,88.57206761272202,0.6754061780961746,93.933891,160.12579,502.25,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T04:00:00Z,894.875,34.75,88.01079064900858,0.6405935842351033,93.381047,160.12579,515.125,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T04:10:00Z,884.222222,34.822222,87.44898512685367,0.6059859394402156,92.816265,160.12579,528.0,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T04:20:00Z,873.513889,34.897222,86.88665110577489,0.5716645294354638,92.240561,160.12579,540.875,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T04:30:00Z,862.75,34.975,86.32378852625467,0.5377107638559643,91.655002,160.12579,553.75,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T04:40:00Z,840.0625,34.965972,84.96445552516582,0.502338215442242,90.762311,160.12579,566.625,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T04:50:00Z,817.333333,34.955556,83.60125460524588,0.4696644521926571,89.916812,160.12579,579.5,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T05:00:00Z,794.5625,34.94375,82.23418382601244,0.439554287026674,89.118234,160.12579,592.375,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T05:10:00Z,771.75,34.930556,80.86324512794789,0.4118732763307438,88.366212,160.12579,605.25,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T05:20:00Z,748.895833,34.915972,79.48843651105226,0.38648970253693826,87.660302,160.12579,618.125,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T05:30:00Z,726.0,34.9,78.1097600348431,0.36327556541226597,87.0,160.12579,631.0,Katherine,Dunmarra,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T05:40:00Z,693.473684,34.839327,76.11319955663721,0.3619699134712872,87.69616,160.928141,634.131579,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T05:50:00Z,660.947368,34.778363,74.11634807843132,0.3774935041674838,88.39505,160.928141,637.263158,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T06:00:00Z,628.421053,34.717105,72.119202659743,0.3930313446476048,89.096683,160.928141,640.394737,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T06:10:00Z,595.894737,34.655556,70.12176618153711,0.4085743893966375,89.801071,160.928141,643.526316,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T06:20:00Z,563.368421,34.593713,68.12403570333123,0.4241137168107333,90.508226,160.928141,646.657895,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T06:30:00Z,530.842105,34.531579,66.12601422512532,0.43964028137487926,91.21816,160.928141,649.789474,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T06:40:00Z,491.690058,34.355556,63.61975629985963,0.41079116013063294,89.894101,160.928141,652.921053,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T06:50:00Z,452.549708,34.180117,61.11477855167813,0.3827235466012726,88.611328,160.928141,656.052632,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T07:00:00Z,413.421053,34.005263,58.611081861545664,0.35547436631383733,87.370013,160.928141,659.184211,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T07:10:00Z,374.304094,33.830994,56.10866628897983,0.3290741014148092,86.1702,160.928141,662.315789,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T07:20:00Z,335.19883,33.65731,53.60753177446304,0.3035474102259358,85.011828,160.928141,665.447368,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T07:30:00Z,296.105263,33.484211,51.10767843703045,0.27891362288888866,83.894741,160.928141,668.578947,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T07:40:00Z,258.418129,32.823099,48.20351958229081,0.21046150216164433,81.34613,160.928141,671.710526,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T07:50:00Z,220.777778,32.164327,45.30448513830009,0.15019631598810693,78.890609,160.928141,674.842105,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T08:00:00Z,183.184211,31.507895,42.41057516457585,0.09790939796715581,76.523534,160.928141,677.973684,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T08:10:00Z,145.637427,30.853801,39.52178760160052,0.05335391705898552,74.239776,160.928141,681.105263,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T08:20:00Z,108.137427,30.202047,36.638124508891686,0.01625900345786583,72.033827,160.928141,684.236842,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T08:30:00Z,70.684211,29.552632,33.75958488644933,-0.013657860291402243,69.899889,160.928141,687.368421,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T08:40:00Z,58.75,29.244444,32.74110157857718,-0.006849809176929643,70.420239,160.928141,690.5,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T08:50:00Z,46.877193,28.935673,31.72568988792979,0.00029094341438912446,70.949395,160.928141,693.631579,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T09:00:00Z,35.065789,28.626316,30.713346754989587,0.0077708408631112285,71.487405,160.928141,696.763158,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T09:10:00Z,23.315789,28.316374,29.70407323927415,0.0155964504609584,72.034317,160.928141,699.894737,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T09:20:00Z,11.627193,28.005848,28.69787034078348,0.023773967766158685,72.59018,160.928141,703.026316,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T09:30:00Z,0.0,27.694737,27.694737,0.03230996007043382,73.155047,160.928141,706.157895,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T09:40:00Z,0.0,27.403363,27.403363,0.1557689727919068,81.983981,160.928141,709.289474,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T09:50:00Z,0.0,27.111696,27.111696,0.2659293436880398,90.502288,160.928141,712.421053,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T10:00:00Z,0.0,26.819737,26.819737,0.3622945607224369,98.763163,160.928141,715.552632,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T10:10:00Z,0.0,26.527485,26.527485,0.44480043791185575,106.817566,160.928141,718.684211,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T10:20:00Z,0.0,26.234942,26.234942,0.5136493221880243,114.715169,160.928141,721.815789,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T10:30:00Z,0.0,25.942105,25.942105,0.5691875452558902,122.506041,160.928141,724.947368,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T10:40:00Z,0.0,25.59883,25.59883,0.6056113559897478,122.925721,160.928141,728.078947,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T10:50:00Z,0.0,25.25848,25.25848,0.641519076723209,123.30862,160.928141,731.210526,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T11:00:00Z,0.0,24.921053,24.921053,0.6768549474322213,123.654522,160.928141,734.342105,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T11:10:00Z,0.0,24.58655,24.58655,0.7115648189378717,123.963122,160.928141,737.473684,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T11:20:00Z,0.0,24.254971,24.254971,0.7455954094393991,124.234017,160.928141,740.605263,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T11:30:00Z,0.0,23.926316,23.926316,0.7788935610472065,124.466703,160.928141,743.736842,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T11:40:00Z,0.0,23.446491,23.446491,0.7499785190634137,122.936025,160.928141,746.868421,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T11:50:00Z,0.0,22.966667,22.966667,0.722768122970486,121.565349,160.928141,750.0,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T12:00:00Z,0.0,22.486842,22.486842,0.6972396970253087,120.34396,160.928141,753.131579,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T12:10:00Z,0.0,22.007018,22.007018,0.6733483853863109,119.262195,160.928141,756.263158,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T12:20:00Z,0.0,21.527193,21.527193,0.6510349585168321,118.311461,160.928141,759.394737,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T12:30:00Z,0.0,21.047368,21.047368,0.6302316370098578,117.484241,160.928141,762.526316,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T12:40:00Z,0.0,20.830117,20.830117,0.6371866467654997,116.894869,160.928141,765.657895,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T12:50:00Z,0.0,20.61345,20.61345,0.6444399106942398,116.348066,160.928141,768.789474,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T13:00:00Z,0.0,20.397368,20.397368,0.6520215392090665,115.843415,160.928141,771.921053,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T13:10:00Z,0.0,20.181871,20.181871,0.6599622622787908,115.380546,160.928141,775.052632,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T13:20:00Z,0.0,19.966959,19.966959,0.6682931816057175,114.959144,160.928141,778.184211,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T13:30:00Z,0.0,19.752632,19.752632,0.6770461423591388,114.578949,160.928141,781.315789,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T13:40:00Z,0.0,19.591374,19.591374,0.7064528638439096,116.138944,160.928141,784.447368,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T13:50:00Z,0.0,19.432164,19.432164,0.7357536412829805,117.661052,160.928141,787.578947,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T14:00:00Z,0.0,19.275,19.275,0.7649541745899218,119.145295,160.928141,790.710526,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T14:10:00Z,0.0,19.119883,19.119883,0.7940600397671383,120.591644,160.928141,793.842105,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T14:20:00Z,0.0,18.966813,18.966813,0.8230763171723773,122.000013,160.928141,796.973684,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T14:30:00Z,0.0,18.815789,18.815789,0.8520080871633858,123.37026,160.928141,800.105263,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T14:40:00Z,0.0,18.684064,18.684064,0.7869912795624294,117.558496,160.928141,803.236842,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T14:50:00Z,0.0,18.553801,18.553801,0.7158184413949203,111.935585,160.928141,806.368421,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T15:00:00Z,0.0,18.425,18.425,0.6397280647506449,106.5,160.928141,809.5,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T15:10:00Z,0.0,18.297661,18.297661,0.5599849108862771,101.256841,160.928141,812.631579,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T15:20:00Z,0.0,18.171784,18.171784,0.47791297059515087,96.218463,160.928141,815.763158,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T15:30:00Z,0.0,18.047368,18.047368,0.3949372222697169,91.4059,160.928141,818.894737,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T15:40:00Z,0.0,17.995322,17.995322,0.44421086859087466,94.466426,160.928141,822.026316,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T15:50:00Z,0.0,17.94269,17.94269,0.4889803440802417,97.38554,160.928141,825.157895,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T16:00:00Z,0.0,17.889474,17.889474,0.5297966816866205,100.169853,160.928141,828.289474,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T16:10:00Z,0.0,17.835673,17.835673,0.5671376828605584,102.822956,160.928141,831.421053,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T16:20:00Z,0.0,17.781287,17.781287,0.601419069559157,105.345795,160.928141,834.552632,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T16:30:00Z,0.0,17.726316,17.726316,0.6330010515377953,107.736895,160.928141,837.684211,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T16:40:00Z,0.0,17.652047,17.652047,0.645476179763463,107.312875,160.928141,840.815789,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T16:50:00Z,0.0,17.580117,17.580117,0.657403496730607,106.865497,160.928141,843.947368,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T17:00:00Z,0.0,17.510526,17.510526,0.6687344292627191,106.394734,160.928141,847.078947,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T17:10:00Z,0.0,17.443275,17.443275,0.6794179259600002,105.90055,160.928141,850.210526,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T17:20:00Z,0.0,17.378363,17.378363,0.6894013245775118,105.382896,160.928141,853.342105,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T17:30:00Z,0.0,17.315789,17.315789,0.6986294846470245,104.841716,160.928141,856.473684,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T17:40:00Z,0.0,17.229532,17.229532,0.7428414838070317,106.520717,160.928141,859.605263,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T17:50:00Z,0.0,17.144444,17.144444,0.7861667746734409,108.119808,160.928141,862.736842,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T18:00:00Z,0.0,17.060526,17.060526,0.8285199824538694,109.636672,160.928141,865.868421,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T18:10:00Z,0.0,16.977778,16.977778,0.8698169714675802,111.068682,160.928141,869.0,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T18:20:00Z,0.0,16.896199,16.896199,0.9099750929678112,112.412921,160.928141,872.131579,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T18:30:00Z,0.0,16.815789,16.815789,0.9489123177636232,113.666208,160.928141,875.263158,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T18:40:00Z,0.0,16.758333,16.758333,0.9095982791163812,110.826758,160.928141,878.394737,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T18:50:00Z,0.0,16.701754,16.701754,0.8686159005494908,108.087597,160.928141,881.526316,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T19:00:00Z,0.0,16.646053,16.646053,0.8264856089541075,105.457822,160.928141,884.657895,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T19:10:00Z,0.0,16.591228,16.591228,0.7837676067052116,102.947364,160.928141,887.789474,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T19:20:00Z,0.0,16.537281,16.537281,0.741061376016949,100.56705,160.928141,890.921053,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T19:30:00Z,0.0,16.484211,16.484211,0.6990045637421504,98.328636,160.928141,894.052632,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T19:40:00Z,0.0,16.440497,16.440497,0.6746428853224792,96.948815,160.928141,897.184211,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T19:50:00Z,0.0,16.397076,16.397076,0.651048836567263,95.647915,160.928141,900.315789,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T20:00:00Z,0.0,16.353947,16.353947,0.6284072929340269,94.428023,160.928141,903.447368,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T20:10:00Z,0.0,16.311111,16.311111,0.6069013951239919,93.291165,160.928141,906.578947,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T20:20:00Z,0.0,16.268567,16.268567,0.5867096991252905,92.23925,160.928141,909.710526,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T20:30:00Z,0.0,16.226316,16.226316,0.5680044414566623,91.273984,160.928141,912.842105,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T20:40:00Z,4.766082,16.321199,16.604864646730558,0.5768638419004415,91.226675,160.928141,915.973684,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T20:50:00Z,9.538012,16.41462,16.982299352244425,0.5857650004066778,91.167589,160.928141,919.105263,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T21:00:00Z,14.315789,16.506579,17.35862005702403,0.5946887107448641,91.096807,160.928141,922.236842,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T21:10:00Z,19.099415,16.597076,17.733826880104523,0.603614279750519,91.014402,160.928141,925.368421,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T21:20:00Z,23.888889,16.686111,18.107919761968326,0.6125196512363502,90.920445,160.928141,928.5,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T21:30:00Z,28.684211,16.773684,18.480898702615438,0.6213812820810916,90.815001,160.928141,931.631579,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T21:40:00Z,60.109649,17.280409,20.857989591003644,0.6811219522950425,92.172285,160.928141,934.763158,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T21:50:00Z,91.526316,17.781287,23.228711450734462,0.7392588403060809,93.406723,160.928141,937.894737,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T22:00:00Z,122.934211,18.276316,25.593062222290317,0.7937212666432286,94.460343,160.928141,941.026316,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T22:10:00Z,154.333333,18.765497,27.951042846153626,0.8424870011008512,95.281327,160.928141,944.157895,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T22:20:00Z,185.723684,19.24883,30.302653441359546,0.8835999820351889,95.824777,160.928141,947.289474,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T22:30:00Z,217.105263,19.726316,32.6478949483905,0.9152307850126642,96.054869,160.928141,950.421053,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T22:40:00Z,255.709064,20.318421,35.5376046007911,0.882244146072563,95.043117,160.928141,953.552632,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T22:50:00Z,294.292398,20.907018,38.42258810696769,0.8488415373530306,94.032614,160.928141,956.684211,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T23:00:00Z,332.855263,21.492105,41.30284334788511,0.8150414216175867,93.023378,160.928141,959.815789,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T23:10:00Z,371.397661,22.073684,44.17837244257852,0.7808623855409155,92.015428,160.928141,962.947368,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T23:20:00Z,409.919591,22.651754,47.04917433153035,0.7463228918865364,91.008779,160.928141,966.078947,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T23:30:00Z,448.421053,23.226316,49.91525001474058,0.7114417751514627,90.003448,160.928141,969.210526,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T23:40:00Z,482.22076,23.921199,52.62180963831911,0.6509759768025011,88.263329,160.928141,972.342105,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-24T23:50:00Z,516.005848,24.616374,55.32779117445693,0.5903953128039916,86.551635,160.928141,975.473684,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T00:00:00Z,549.776316,25.311842,58.03319556363646,0.5298424049063436,84.868898,160.928141,978.605263,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T00:10:00Z,583.532164,26.007602,60.73802180585773,0.4694564053473593,83.215669,160.928141,981.736842,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T00:20:00Z,617.273392,26.703655,63.44227090112072,0.4093721294740809,81.592512,160.928141,984.868421,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T00:30:00Z,651.0,27.4,66.14594184942543,0.3497204274762848,80.0,160.928141,988.0,Dunmarra,Tennant Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T00:40:00Z,674.777778,27.769444,67.93058155402842,-0.8035993407708636,77.331688,188.593203,1000.461111,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T00:50:00Z,698.555556,28.133333,69.70966625863142,-0.9077321769780934,74.408526,188.593203,1012.922222,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T01:00:00Z,722.333333,28.491667,71.48319590371683,-1.0192564380625486,71.222193,188.593203,1025.383333,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T01:10:00Z,746.111111,28.844444,73.25116860831982,-1.137668549051454,67.762774,188.593203,1037.844444,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T01:20:00Z,769.888889,29.191667,75.01358731292281,-1.2622333450054688,64.019262,188.593203,1050.305556,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T01:30:00Z,793.666667,29.533333,76.7704490175258,-1.391892872401572,59.980343,188.593203,1062.766667,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T01:40:00Z,806.444444,29.715741,77.71335932874996,-1.4776411330340573,55.48761,188.593203,1075.227778,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T01:50:00Z,819.222222,29.896296,78.65441669949169,-1.5549068070741934,50.74401,188.593203,1087.688889,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T02:00:00Z,832.0,30.075,79.59362307023342,-1.6220576127512187,45.75,188.593203,1100.15,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T02:10:00Z,844.777778,30.251852,80.53097744097516,-1.6773643697636849,40.51153,188.593203,1112.611111,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T02:20:00Z,857.555556,30.426852,81.4664798117169,-1.7190909587849283,35.04147,188.593203,1125.072222,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T02:30:00Z,870.333333,30.6,82.40013012294105,-1.7456275259649736,29.360764,188.593203,1137.533333,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T02:40:00Z,870.898148,30.719444,82.55319054251966,-0.9525945858408811,67.324585,188.593203,1149.994444,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T02:50:00Z,871.481481,30.844444,82.71290910856706,0.4367092866883544,112.529655,188.593203,1162.455556,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T03:00:00Z,872.083333,30.975,82.87928588060079,1.719419075548686,171.298073,188.593203,1174.916667,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T03:10:00Z,872.703704,31.111111,83.05231985862088,1.1494323032813774,238.857118,188.593203,1187.377778,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T03:20:00Z,873.342593,31.252778,83.23201198310971,-0.6099063647757597,298.34239,188.593203,1199.838889,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T03:30:00Z,874.0,31.4,83.41836125406732,-1.7456406605484172,352.0,188.593203,1212.3,Tennant Creek,Barrow Creek,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T03:40:00Z,862.836257,31.538012,82.89193433379093,-1.8040745636209081,349.406231,180.116416,1214.788596,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T03:50:00Z,851.678363,31.674854,82.36468553181543,-1.8009503914288327,346.839804,180.116416,1217.277193,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T04:00:00Z,840.526316,31.810526,81.83661472910566,-1.793960934369443,344.301741,180.116416,1219.765789,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T04:10:00Z,829.380117,31.945029,81.30772298517921,-1.7832063126637039,341.792944,180.116416,1222.254386,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T04:20:00Z,818.239766,32.078363,80.77801030003606,-1.768799905027189,339.314193,180.116416,1224.742982,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T04:30:00Z,807.105263,32.210526,80.24747467367622,-1.7508664900026107,336.866151,180.116416,1227.231579,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T04:40:00Z,784.643275,32.260234,78.96029960014243,-1.7406210192720528,335.11604,180.116416,1229.720175,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T04:50:00Z,762.187135,32.309357,77.67288758539198,-1.7285566565569044,333.397645,180.116416,1232.208772,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T05:00:00Z,739.736842,32.357895,76.38523856990723,-1.7147761242125867,331.711326,180.116416,1234.697368,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T05:10:00Z,717.292398,32.405848,75.09735267272339,-1.6993833837061667,330.057351,180.116416,1237.185965,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T05:20:00Z,694.853801,32.453216,73.80922977480526,-1.6824832638828624,328.435913,180.116416,1239.674561,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T05:30:00Z,672.421053,32.5,72.52087099518803,-1.6641803457655637,326.847131,180.116416,1242.163158,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T05:40:00Z,640.660819,32.451901,70.58247986049042,-1.6590584777784365,326.178139,180.116416,1244.651754,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T05:50:00Z,608.906433,32.404094,68.64472878457613,-1.6536721833661363,325.523824,180.116416,1247.140351,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T06:00:00Z,577.157895,32.356579,66.70761776744516,-1.648044014360613,324.884205,180.116416,1249.628947,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T06:10:00Z,545.415205,32.309357,64.77114780909747,-1.642196026949159,324.259296,180.116416,1252.117544,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T06:20:00Z,513.678363,32.262427,62.8353179095331,-1.636150029496736,323.649104,180.116416,1254.60614,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T06:30:00Z,481.947368,32.215789,60.900128009234464,-1.6299270869013205,323.05363,180.116416,1257.094737,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T06:40:00Z,444.416667,32.080556,58.53115866743083,-1.6539043928885235,323.251292,180.116416,1259.583333,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T06:50:00Z,406.894737,31.945029,56.16241735428457,-1.677250867136947,323.440233,180.116416,1262.07193,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T07:00:00Z,369.381579,31.809211,53.79390712931328,-1.6999580836874004,323.620455,180.116416,1264.560526,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T07:10:00Z,331.877193,31.673099,51.42562499251696,-1.7220177404918582,323.791962,180.116416,1267.049123,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T07:20:00Z,294.381579,31.536696,49.057573943895605,-1.7434222789692824,323.954753,180.116416,1269.537719,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T07:30:00Z,256.894737,31.4,46.68975198344921,-1.76416401662747,324.108829,180.116416,1272.026316,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T07:40:00Z,222.359649,30.989035,44.22334226545722,-1.6660986145041319,323.748115,180.116416,1274.514912,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T07:50:00Z,187.842105,30.577193,41.75709972381516,-1.5690191735172052,323.405178,180.116416,1277.003509,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T08:00:00Z,153.342105,30.164474,39.291024358523025,-1.4728841834265625,323.079991,180.116416,1279.492105,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T08:10:00Z,118.859649,29.750877,36.825115169580826,-1.3776491601241256,322.772528,180.116416,1281.980702,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T08:20:00Z,84.394737,29.336404,34.359374156988565,-1.2832676369231848,322.482759,180.116416,1284.469298,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T08:30:00Z,49.947368,28.921053,31.89379926122865,-1.1896902971802448,322.210652,180.116416,1286.957895,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T08:40:00Z,41.593567,28.615351,31.090899276946516,-1.2014141520151795,322.849422,180.116416,1289.446491,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T08:50:00Z,33.251462,28.310526,30.289572410230996,-1.214394094325269,323.520467,180.116416,1291.935088,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T09:00:00Z,24.921053,28.006579,29.4898196610821,-1.2286269024202339,324.223616,180.116416,1294.423684,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T09:10:00Z,16.602339,27.703509,28.691639969982255,-1.2441097263432899,324.958715,180.116416,1296.912281,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T09:20:00Z,8.295322,27.401316,27.895033455966605,-1.2608393444041583,325.72563,180.116416,1299.400877,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T09:30:00Z,0.0,27.1,27.1,-1.278811791445573,326.524243,180.116416,1301.889474,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T09:40:00Z,0.0,26.915789,26.915789,-1.3080623848629966,326.716589,180.116416,1304.37807,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T09:50:00Z,0.0,26.733333,26.733333,-1.3370981163210718,326.888204,180.116416,1306.866667,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T10:00:00Z,0.0,26.552632,26.552632,-1.3659048599470383,327.039145,180.116416,1309.355263,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T10:10:00Z,0.0,26.373684,26.373684,-1.3944678703123135,327.169463,180.116416,1311.84386,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T10:20:00Z,0.0,26.196491,26.196491,-1.4227722780771497,327.279206,180.116416,1314.332456,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T10:30:00Z,0.0,26.021053,26.021053,-1.4508029660794708,327.368418,180.116416,1316.821053,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T10:40:00Z,0.0,25.826316,25.826316,-1.412265602611697,325.298167,180.116416,1319.309649,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T10:50:00Z,0.0,25.631579,25.631579,-1.3729675485046835,323.262815,180.116416,1321.798246,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T11:00:00Z,0.0,25.436842,25.436842,-1.3330313519001813,321.262281,180.116416,1324.286842,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T11:10:00Z,0.0,25.242105,25.242105,-1.292573241470548,319.296522,180.116416,1326.775439,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T11:20:00Z,0.0,25.047368,25.047368,-1.2517038698857372,317.365538,180.116416,1329.264035,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T11:30:00Z,0.0,24.852632,24.852632,-1.210528065990967,315.46937,180.116416,1331.752632,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T11:40:00Z,0.0,24.474708,24.474708,-1.2398167001359108,316.631645,180.116416,1334.241228,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T11:50:00Z,0.0,24.09883,24.09883,-1.2694593484780057,317.80278,180.116416,1336.729825,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T12:00:00Z,0.0,23.725,23.725,-1.2994570023065675,318.982789,180.116416,1339.218421,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T12:10:00Z,0.0,23.353216,23.353216,-1.3298087942434447,320.171684,180.116416,1341.707018,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T12:20:00Z,0.0,22.98348,22.98348,-1.36051236997651,321.369482,180.116416,1344.195614,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T12:30:00Z,0.0,22.615789,22.615789,-1.3915637643484982,322.576197,180.116416,1346.684211,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T12:40:00Z,0.0,22.476023,22.476023,-1.3778757936441077,321.514924,180.116416,1349.172807,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T12:50:00Z,0.0,22.337427,22.337427,-1.3647072585415565,320.489425,180.116416,1351.661404,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T13:00:00Z,0.0,22.2,22.2,-1.3520992975474795,319.5,180.116416,1354.15,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T13:10:00Z,0.0,22.063743,22.063743,-1.340093916546662,318.546992,180.116416,1356.638596,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T13:20:00Z,0.0,21.928655,21.928655,-1.32873336924622,317.630789,180.116416,1359.127193,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T13:30:00Z,0.0,21.794737,21.794737,-1.3180610245537494,316.751822,180.116416,1361.615789,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T13:40:00Z,0.0,21.716228,21.716228,-1.323042129457935,316.218874,180.116416,1364.104386,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T13:50:00Z,0.0,21.636842,21.636842,-1.3282100923982791,315.711154,180.116416,1366.592982,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T14:00:00Z,0.0,21.556579,21.556579,-1.333602954102301,315.228875,180.116416,1369.081579,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T14:10:00Z,0.0,21.475439,21.475439,-1.339259127031015,314.772255,180.116416,1371.570175,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T14:20:00Z,0.0,21.393421,21.393421,-1.3452171475565995,314.341515,180.116416,1374.058772,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T14:30:00Z,0.0,21.310526,21.310526,-1.3515159237847263,313.936877,180.116416,1376.547368,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T14:40:00Z,0.0,21.21886,21.21886,-1.3491875090914613,313.255895,180.116416,1379.035965,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T14:50:00Z,0.0,21.12807,21.12807,-1.347659932254754,312.626921,180.116416,1381.524561,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T15:00:00Z,0.0,21.038158,21.038158,-1.3470417394547596,312.051089,180.116416,1384.013158,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T15:10:00Z,0.0,20.949123,20.949123,-1.3474419725162912,311.529575,180.116416,1386.501754,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T15:20:00Z,0.0,20.860965,20.860965,-1.3489704167311507,311.063587,180.116416,1388.990351,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T15:30:00Z,0.0,20.773684,20.773684,-1.3517368573911386,310.654343,180.116416,1391.478947,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T15:40:00Z,0.0,20.673246,20.673246,-1.33661040197736,309.748505,180.116416,1393.967544,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T15:50:00Z,0.0,20.57193,20.57193,-1.3224208388788266,308.906546,180.116416,1396.45614,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T16:00:00Z,0.0,20.469737,20.469737,-1.3093234287847335,308.129872,180.116416,1398.944737,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T16:10:00Z,0.0,20.366667,20.366667,-1.2974673607372122,307.419814,180.116416,1401.433333,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T16:20:00Z,0.0,20.262719,20.262719,-1.2869943891085203,306.777591,180.116416,1403.92193,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T16:30:00Z,0.0,20.157895,20.157895,-1.2780368510224087,306.204264,180.116416,1406.410526,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T16:40:00Z,0.0,20.104825,20.104825,-1.3198903250761629,307.338097,180.116416,1408.899123,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T16:50:00Z,0.0,20.052632,20.052632,-1.361909716179264,308.483307,180.116416,1411.387719,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T17:00:00Z,0.0,20.001316,20.001316,-1.4040455837770525,309.639463,180.116416,1413.876316,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T17:10:00Z,0.0,19.950877,19.950877,-1.4462470003808938,310.806103,180.116416,1416.364912,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T17:20:00Z,0.0,19.901316,19.901316,-1.488461675479343,311.98274,180.116416,1418.853509,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T17:30:00Z,0.0,19.852632,19.852632,-1.53063607944931,313.168859,180.116416,1421.342105,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T17:40:00Z,0.0,19.800585,19.800585,-1.573462380056032,314.281644,180.116416,1423.830702,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T17:50:00Z,0.0,19.749708,19.749708,-1.6167379825454522,315.392548,180.116416,1426.319298,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T18:00:00Z,0.0,19.7,19.7,-1.6604708172321023,316.501355,180.116416,1428.807895,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T18:10:00Z,0.0,19.651462,19.651462,-1.7046676992300331,317.607851,180.116416,1431.296491,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T18:20:00Z,0.0,19.604094,19.604094,-1.749334452363979,318.711826,180.116416,1433.785088,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T18:30:00Z,0.0,19.557895,19.557895,-1.7944757852581936,319.813077,180.116416,1436.273684,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T18:40:00Z,0.0,19.513012,19.513012,-1.8239066694200536,320.855676,180.116416,1438.762281,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T18:50:00Z,0.0,19.467836,19.467836,-1.8529814328949656,321.870997,180.116416,1441.250877,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T19:00:00Z,0.0,19.422368,19.422368,-1.8817739267370075,322.859214,180.116416,1443.739474,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T19:10:00Z,0.0,19.376608,19.376608,-1.910352673820182,323.820419,180.116416,1446.22807,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T19:20:00Z,0.0,19.330556,19.330556,-1.9387812405719083,324.754632,180.116416,1448.716667,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T19:30:00Z,0.0,19.284211,19.284211,-1.9671183608841887,325.661804,180.116416,1451.205263,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T19:40:00Z,0.0,19.266667,19.266667,-1.998924374248353,326.787904,180.116416,1453.69386,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T19:50:00Z,0.0,19.247368,19.247368,-2.0300420610933814,327.875522,180.116416,1456.182456,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T20:00:00Z,0.0,19.226316,19.226316,-2.0604582868358303,328.920288,180.116416,1458.671053,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T20:10:00Z,0.0,19.203509,19.203509,-2.090168095029117,329.91795,180.116416,1461.159649,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T20:20:00Z,0.0,19.178947,19.178947,-2.119173963896533,330.864366,180.116416,1463.648246,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T20:30:00Z,0.0,19.152632,19.152632,-2.1474838237526095,331.755507,180.116416,1466.136842,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T20:40:00Z,3.881579,19.224561,19.455583172377807,-2.18276666048319,332.479861,180.116416,1468.625439,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T20:50:00Z,7.754386,19.294737,19.756259256580645,-2.2169719657267484,333.133479,180.116416,1471.114035,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T21:00:00Z,11.618421,19.363158,20.05465825260851,-2.2500504228397893,333.711326,180.116416,1473.602632,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T21:10:00Z,15.473684,19.429825,20.350781160461423,-2.2819575477142355,334.208822,180.116416,1476.091228,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T21:20:00Z,19.320175,19.494737,20.64462698013936,-2.312651830109959,334.621947,180.116416,1478.579825,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T21:30:00Z,23.157895,19.557895,20.936196771159906,-2.342094485832452,334.947371,180.116416,1481.068421,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T21:40:00Z,52.530702,20.019298,23.145798038404756,-2.3273843719315983,334.986759,180.116416,1483.557018,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T21:50:00Z,81.877193,20.478947,25.352079041124707,-2.3107303396811116,334.946551,180.116416,1486.045614,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T22:00:00Z,111.197368,20.936842,27.555039779319753,-2.292153453978969,334.826544,180.116416,1488.534211,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T22:10:00Z,140.491228,21.392982,29.75467931250748,-2.27168035572555,334.627445,180.116416,1491.022807,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T22:20:00Z,169.758772,21.847368,31.950998581170307,-2.249346855247412,334.35098,180.116416,1493.511404,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T22:30:00Z,199.0,22.3,34.143997585308234,-2.2252004105205834,334.0,180.116416,1496.0,Barrow Creek,Alice Springs,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T22:40:00Z,234.87963,22.875,36.854466183709,-1.4609946593646095,329.077652,202.300249,1507.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T22:50:00Z,270.518519,23.411111,39.51171746139276,-1.2578634938760622,323.798103,202.300249,1518.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T23:00:00Z,305.916667,23.908333,42.115751418359515,-1.0365186263087,318.11665,202.300249,1529.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T23:10:00Z,341.074074,24.366667,44.666569054609255,-0.794108117298988,311.980714,202.300249,1540.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T23:20:00Z,375.990741,24.786111,47.16416842965957,-0.52786639356509,305.331133,202.300249,1551.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T23:30:00Z,410.666667,25.166667,49.60855148399287,-0.2356354182650127,298.105731,202.300249,1562.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T23:40:00Z,440.75,25.696296,51.928667536304545,0.026331742025025934,291.653963,202.300249,1573.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-25T23:50:00Z,470.777778,26.207407,54.22695908969234,0.29797438168864226,284.93087,202.300249,1584.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T00:00:00Z,500.75,26.7,56.50342608463869,0.5669846525723256,278.0,202.300249,1595.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T00:10:00Z,530.666667,27.174074,58.75806758066115,0.8199238932347821,270.943985,202.300249,1606.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T00:20:00Z,560.527778,27.62963,60.99088451824216,1.0436445095602715,263.858029,202.300249,1617.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T00:30:00Z,590.333333,28.066667,63.201875897381726,1.2268348991583533,256.840407,202.300249,1628.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T00:40:00Z,611.296296,28.15463,64.53750363684355,1.3195033505092388,253.016724,202.300249,1639.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T00:50:00Z,632.185185,28.22963,65.85575967139518,1.373697633086277,249.828837,202.300249,1650.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T01:00:00Z,653.0,28.291667,67.15664400103657,1.3926503413505333,247.19968,202.300249,1661.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T01:10:00Z,673.740741,28.340741,68.44015662576774,1.3795172448410467,245.057984,202.300249,1672.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T01:20:00Z,694.407407,28.376852,69.70629748607112,1.3371387591830477,243.341921,202.300249,1683.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T01:30:00Z,715.0,28.4,70.95506670098185,1.2679892664216543,242.0,202.300249,1694.0,Alice Springs,Erldunda,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T01:40:00Z,704.672222,28.242778,70.18316039096376,-0.027141625396596345,251.183783,160.386982,1710.233333,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T01:50:00Z,693.022222,28.064444,69.31144663282888,-0.3697712364808804,259.895572,160.386982,1726.466667,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T02:00:00Z,680.05,27.865,68.3399274265772,-0.7624216782086248,268.085023,160.386982,1742.7,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T02:10:00Z,665.755556,27.644444,67.26860077220874,-1.1816292563697315,275.73113,160.386982,1758.933333,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T02:20:00Z,650.138889,27.402778,66.09746861020592,-1.6073275491528705,282.833333,160.386982,1775.166667,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T02:30:00Z,633.2,27.14,64.82652900008631,-2.0234729107041822,289.402498,160.386982,1791.4,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T02:40:00Z,609.394444,26.810556,63.08023601626258,-2.095395163594956,289.875058,160.386982,1807.633333,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T02:50:00Z,586.444444,26.475556,61.37930765152477,-2.15248487835429,290.085744,160.386982,1823.866667,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T03:00:00Z,564.35,26.135,59.72374390587288,-2.1939982162613245,290.034436,160.386982,1840.1,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T03:10:00Z,543.111111,25.788889,58.113545719789315,-2.219113522383855,289.719425,160.386982,1856.333333,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T03:20:00Z,522.727778,25.437222,56.54871215279165,-2.2268984891197268,289.137186,160.386982,1872.566667,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T03:30:00Z,503.2,25.08,55.02924414536233,-2.2162866130755616,288.282265,160.386982,1888.8,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T03:40:00Z,477.005556,24.648333,53.0385473389076,-2.095718323912131,286.903422,160.386982,1905.033333,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T03:50:00Z,451.355556,24.213333,51.076921519494746,-1.9894920085796441,285.726824,160.386982,1921.266667,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T04:00:00Z,426.25,23.775,49.14436668712379,-1.8971147484654767,284.75,160.386982,1937.5,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T04:10:00Z,401.688889,23.333333,47.2408819013123,-1.8180182869689525,283.970245,160.386982,1953.733333,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T04:20:00Z,377.672222,22.888333,45.36646810254269,-1.751599672363318,283.384927,160.386982,1969.966667,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T04:30:00Z,354.2,22.44,43.52112535033255,-1.6972514921198953,282.991722,160.386982,1986.2,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T04:40:00Z,329.477778,21.926111,41.535829628365434,-1.6092025728950068,282.048067,160.386982,2002.433333,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T04:50:00Z,304.777778,21.411111,39.55074550596788,-1.528285112924095,281.21623,160.386982,2018.666667,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T05:00:00Z,280.1,20.895,37.56587298313988,-1.4542130013281884,280.495725,160.386982,2034.9,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T05:10:00Z,255.444444,20.377778,35.58121205988143,-1.3866746015284166,279.886204,160.386982,2051.133333,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T05:20:00Z,230.811111,19.859444,33.59676179571011,-1.3253373359590979,279.387453,160.386982,2067.366667,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T05:30:00Z,206.2,19.34,31.61252413110833,-1.2698509077580182,278.999391,160.386982,2083.6,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T05:40:00Z,182.25,18.794444,29.641522190564952,-1.1864687308128243,278.388715,160.386982,2099.833333,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T05:50:00Z,159.133333,18.257778,27.729008210020353,-1.1087853522369535,277.888869,160.386982,2116.066667,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T06:00:00Z,136.85,17.73,25.87498024899212,-1.0362641127766918,277.5,160.386982,2132.3,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T06:10:00Z,115.4,17.211111,24.079439247962664,-0.9683282059610084,277.222235,160.386982,2148.533333,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T06:20:00Z,94.783333,16.701111,22.342385206931993,-0.9043620411243645,277.055612,160.386982,2164.766667,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T06:30:00Z,75.0,16.2,20.663818185417675,-0.8437143411858274,277.0,160.386982,2181.0,Erldunda,Coober Pedy,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T06:40:00Z,74.834877,16.231636,20.685626464747934,-1.1308671891398678,283.057855,156.443009,2183.342593,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T06:50:00Z,74.191358,16.256173,20.67186277388311,-1.2905233790752162,288.99341,156.443009,2185.685185,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T07:00:00Z,73.069444,16.273611,20.62252717234078,-1.4354414511865201,294.812994,156.443009,2188.027778,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T07:10:00Z,71.469136,16.283951,20.537620719638518,-1.5648519171418558,300.525288,156.443009,2190.37037,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T07:20:00Z,69.390432,16.287191,20.417141296741182,-1.6782148959972312,306.140902,156.443009,2192.712963,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T07:30:00Z,66.833333,16.283333,20.261090963166335,-1.7751591499036217,311.67204,156.443009,2195.055556,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T07:40:00Z,59.182099,16.220833,19.743208063565188,-1.6294023231194048,299.956914,156.443009,2197.398148,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T07:50:00Z,51.209877,16.155556,19.203443736341367,-1.4046360204761854,288.542222,156.443009,2199.740741,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T08:00:00Z,42.916667,16.0875,18.64179598149486,-1.1120274878576908,277.417775,156.443009,2202.083333,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T08:10:00Z,34.302469,16.016667,18.058266799025684,-0.7644577864646905,266.554805,156.443009,2204.425926,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T08:20:00Z,25.367284,15.943056,17.4528552484514,-0.3754493416857217,255.909806,156.443009,2206.768519,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T08:30:00Z,16.111111,15.866667,16.825561270254436,0.041460799573260404,245.427413,156.443009,2209.111111,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T08:40:00Z,13.433642,15.77284,16.572377806079878,0.0756965869633006,244.711617,156.443009,2211.453704,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T08:50:00Z,10.753086,15.676543,16.316540611148802,0.11275581414902673,244.020619,156.443009,2213.796296,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T09:00:00Z,8.069444,15.577778,16.058051744978794,0.1522880603570604,243.354361,156.443009,2216.138889,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T09:10:00Z,5.382716,15.476543,15.796909207569849,0.19395232206252994,242.712812,156.443009,2218.481481,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T09:20:00Z,2.692901,15.37284,15.533114939404392,0.23741688907790556,242.09597,156.443009,2220.824074,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T09:30:00Z,0.0,15.266667,15.266667,0.2823587249971769,241.50386,156.443009,2223.166667,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T09:40:00Z,0.0,15.076543,15.076543,0.20982571397628208,242.80225,156.443009,2225.509259,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T09:50:00Z,0.0,14.887654,14.887654,0.13652197551181805,244.092603,156.443009,2227.851852,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T10:00:00Z,0.0,14.7,14.7,0.06251789114525558,245.374758,156.443009,2230.194444,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T10:10:00Z,0.0,14.51358,14.51358,-0.012117148871251317,246.64856,156.443009,2232.537037,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T10:20:00Z,0.0,14.328395,14.328395,-0.08731412601904215,247.913866,156.443009,2234.87963,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T10:30:00Z,0.0,14.144444,14.144444,-0.1630051369799375,249.170541,156.443009,2237.222222,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T10:40:00Z,0.0,13.974537,13.974537,-0.16038441584947327,249.128035,156.443009,2239.564815,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T10:50:00Z,0.0,13.805556,13.805556,-0.15835239666183817,249.095417,156.443009,2241.907407,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T11:00:00Z,0.0,13.6375,13.6375,-0.15691292066313356,249.072759,156.443009,2244.25,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T11:10:00Z,0.0,13.47037,13.47037,-0.15606958127713166,249.060139,156.443009,2246.592593,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T11:20:00Z,0.0,13.304167,13.304167,-0.15582597192760483,249.057631,156.443009,2248.935185,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T11:30:00Z,0.0,13.138889,13.138889,-0.15618556212716073,249.065314,156.443009,2251.277778,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T11:40:00Z,0.0,13.074537,13.074537,-0.1762646228772763,249.310473,156.443009,2253.62037,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T11:50:00Z,0.0,13.011111,13.011111,-0.1956508963063315,249.532014,156.443009,2255.962963,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T12:00:00Z,0.0,12.948611,12.948611,-0.2141794566542958,249.729867,156.443009,2258.305556,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T12:10:00Z,0.0,12.887037,12.887037,-0.23169318456450588,249.903996,156.443009,2260.648148,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T12:20:00Z,0.0,12.826389,12.826389,-0.24804276708366577,250.05439,156.443009,2262.990741,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T12:30:00Z,0.0,12.766667,12.766667,-0.26308644983951773,250.181063,156.443009,2265.333333,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T12:40:00Z,0.0,12.668364,12.668364,-0.31900520409375044,251.059101,156.443009,2267.675926,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T12:50:00Z,0.0,12.569753,12.569753,-0.3724016226821804,251.930829,156.443009,2270.018519,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T13:00:00Z,0.0,12.470833,12.470833,-0.42336665639959525,252.796212,156.443009,2272.361111,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T13:10:00Z,0.0,12.371605,12.371605,-0.47199199950777015,253.655216,156.443009,2274.703704,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T13:20:00Z,0.0,12.272068,12.272068,-0.5183693462684802,254.507812,156.443009,2277.046296,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T13:30:00Z,0.0,12.172222,12.172222,-0.5625907626769941,255.353974,156.443009,2279.388889,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T13:40:00Z,0.0,12.052006,12.052006,-0.577605945864997,255.527011,156.443009,2281.731481,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T13:50:00Z,0.0,11.932099,11.932099,-0.5924301819484116,255.693568,156.443009,2284.074074,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T14:00:00Z,0.0,11.8125,11.8125,-0.6070572753690097,255.853629,156.443009,2286.416667,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T14:10:00Z,0.0,11.69321,11.69321,-0.6214810305685632,256.007177,156.443009,2288.759259,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T14:20:00Z,0.0,11.574228,11.574228,-0.6356947563441858,256.1542,156.443009,2291.101852,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T14:30:00Z,0.0,11.455556,11.455556,-0.6496921332264851,256.294686,156.443009,2293.444444,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T14:40:00Z,0.0,11.303858,11.303858,-0.652909858347804,256.494448,156.443009,2295.787037,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T14:50:00Z,0.0,11.152469,11.152469,-0.6538892521924937,256.660892,156.443009,2298.12963,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T15:00:00Z,0.0,11.001389,11.001389,-0.6527619084173182,256.79436,156.443009,2300.472222,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T15:10:00Z,0.0,10.850617,10.850617,-0.64965124254218,256.895171,156.443009,2302.814815,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T15:20:00Z,0.0,10.700154,10.700154,-0.6446721202166271,256.963625,156.443009,2305.157407,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T15:30:00Z,0.0,10.55,10.55,-0.6379316006868402,257.0,156.443009,2307.5,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T15:40:00Z,0.0,10.400154,10.400154,-0.6781302411378827,257.772013,156.443009,2309.842593,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T15:50:00Z,0.0,10.250617,10.250617,-0.717450351432188,258.547207,156.443009,2312.185185,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T16:00:00Z,0.0,10.101389,10.101389,-0.7558515365301094,259.325579,156.443009,2314.527778,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T16:10:00Z,0.0,9.952469,9.952469,-0.7932935253031643,260.107127,156.443009,2316.87037,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T16:20:00Z,0.0,9.803858,9.803858,-0.8297359227117059,260.891848,156.443009,2319.212963,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T16:30:00Z,0.0,9.655556,9.655556,-0.8651385815384166,261.679738,156.443009,2321.555556,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T16:40:00Z,0.0,9.566975,9.566975,-0.8478389721205679,261.087674,156.443009,2323.898148,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T16:50:00Z,0.0,9.479012,9.479012,-0.8300528874706529,260.508446,156.443009,2326.240741,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T17:00:00Z,0.0,9.391667,9.391667,-0.8118153944482422,259.942082,156.443009,2328.583333,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T17:10:00Z,0.0,9.304938,9.304938,-0.7931620555575651,259.388608,156.443009,2330.925926,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T17:20:00Z,0.0,9.218827,9.218827,-0.7741290528586732,258.848049,156.443009,2333.268519,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T17:30:00Z,0.0,9.133333,9.133333,-0.7547531879674411,258.320424,156.443009,2335.611111,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T17:40:00Z,0.0,9.058796,9.058796,-0.7721204528811401,258.554193,156.443009,2337.953704,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T17:50:00Z,0.0,8.985185,8.985185,-0.7880842999450217,258.76306,156.443009,2340.296296,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T18:00:00Z,0.0,8.9125,8.9125,-0.8026431183139466,258.947161,156.443009,2342.638889,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T18:10:00Z,0.0,8.840741,8.840741,-0.8157933145641426,259.106611,156.443009,2344.981481,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T18:20:00Z,0.0,8.769907,8.769907,-0.8275290648708753,259.241512,156.443009,2347.324074,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T18:30:00Z,0.0,8.7,8.7,-0.8378424389196127,259.351946,156.443009,2349.666667,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T18:40:00Z,0.0,8.658951,8.658951,-0.827648267411183,259.176771,156.443009,2352.009259,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T18:50:00Z,0.0,8.619136,8.619136,-0.8173668624429022,259.001549,156.443009,2354.351852,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T19:00:00Z,0.0,8.580556,8.580556,-0.8070000826822389,258.826279,156.443009,2356.694444,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T19:10:00Z,0.0,8.54321,8.54321,-0.7965500346189908,258.650959,156.443009,2359.037037,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T19:20:00Z,0.0,8.507099,8.507099,-0.7860187008317905,258.475585,156.443009,2361.37963,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T19:30:00Z,0.0,8.472222,8.472222,-0.7754078160769422,258.300156,156.443009,2363.722222,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T19:40:00Z,0.0,8.447531,8.447531,-0.788868781527857,258.62467,156.443009,2366.064815,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T19:50:00Z,0.0,8.423457,8.423457,-0.8017856530551848,258.949123,156.443009,2368.407407,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T20:00:00Z,0.0,8.4,8.4,-0.8141491373215833,259.273513,156.443009,2370.75,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T20:10:00Z,0.0,8.37716,8.37716,-0.825949817078546,259.597839,156.443009,2373.092593,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T20:20:00Z,0.0,8.354938,8.354938,-0.837178275077566,259.922098,156.443009,2375.435185,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T20:30:00Z,0.0,8.333333,8.333333,-0.8478252179813017,260.246287,156.443009,2377.777778,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T20:40:00Z,3.762346,8.408796,8.63272171326178,-0.8562410164559526,260.535628,156.443009,2380.12037,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T20:50:00Z,7.530864,8.485185,8.93340376900143,-0.8642702120971735,260.827994,156.443009,2382.462963,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T21:00:00Z,11.305556,8.5625,9.235379286254105,-0.8718954573419256,261.123374,156.443009,2384.805556,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T21:10:00Z,15.08642,8.640741,9.538648145984652,-0.8790987850713476,261.42176,156.443009,2387.148148,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T21:20:00Z,18.873457,8.719907,9.843209407710646,-0.8858625999000719,261.723141,156.443009,2389.490741,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T21:30:00Z,22.666667,8.8,10.14906507143209,-0.8921685629757435,262.027506,156.443009,2391.833333,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T21:40:00Z,49.561728,9.133642,12.083435903294992,-0.8762307372564198,261.539039,156.443009,2394.175926,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T21:50:00Z,76.432099,9.467901,14.016954246211256,-0.8587920995119336,261.029716,156.443009,2396.518519,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T22:00:00Z,103.277778,9.802778,15.949620981145728,-0.8397438557398007,260.499499,156.443009,2398.861111,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T22:10:00Z,130.098765,10.138272,17.881435108098408,-0.8189725033132831,259.948339,156.443009,2401.203704,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T22:20:00Z,156.895062,10.474383,19.81239674610445,-0.7963595831590606,259.376182,156.443009,2403.546296,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T22:30:00Z,183.666667,10.811111,21.742505776128702,-0.7717820514907241,258.78297,156.443009,2405.888889,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T22:40:00Z,217.430556,11.043673,23.98461259917702,-0.7740996859126722,258.418069,156.443009,2408.231481,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T22:50:00Z,251.166667,11.274691,26.223522143004608,-0.7744856691902795,258.047045,156.443009,2410.574074,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T23:00:00Z,284.875,11.504167,28.459236407611478,-0.7728997301950639,257.669898,156.443009,2412.916667,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T23:10:00Z,318.555556,11.732099,30.691753452515186,-0.7693014738873782,257.286629,156.443009,2415.259259,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T23:20:00Z,352.208333,11.958488,32.9210741586806,-0.7636505052275758,256.897239,156.443009,2417.601852,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T23:30:00Z,385.833333,12.183333,35.14719764514285,-0.7559065530871744,256.501725,156.443009,2419.944444,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T23:40:00Z,404.28858,12.506636,36.568912207475854,-0.7569531067830563,256.433422,156.443009,2422.287037,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-26T23:50:00Z,422.506173,12.828395,37.97493817984836,-0.7576830674534849,256.358994,156.443009,2424.62963,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T00:00:00Z,440.486111,13.148611,39.36527650274279,-0.7580790875354216,256.27844,156.443009,2426.972222,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T00:10:00Z,458.228395,13.467284,40.73992723567672,-0.7581231999100054,256.191758,156.443009,2429.314815,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T00:20:00Z,475.733025,13.784414,42.09889037865016,-0.7577963222578935,256.098946,156.443009,2431.657407,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T00:30:00Z,493.0,14.1,43.442164872145526,-0.757078752703921,256.0,156.443009,2434.0,Coober Pedy,Glendambo,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T00:40:00Z,492.807471,14.241571,43.57227701279326,-2.543160423941262,256.199182,132.189556,2435.646552,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T00:50:00Z,492.770115,14.383525,43.71200767423146,-2.549351893100879,256.394551,132.189556,2437.293103,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T01:00:00Z,492.887931,14.525862,43.86135679694257,-2.555949295235598,256.586103,132.189556,2438.939655,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T01:10:00Z,493.16092,14.668582,44.020324440444156,-2.5629671279516724,256.773836,132.189556,2440.586207,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T01:20:00Z,493.58908,14.811686,44.18891148570107,-2.5704191453883682,256.957746,132.189556,2442.232759,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T01:30:00Z,494.172414,14.955172,44.367116111266036,-2.578318606040294,257.13783,132.189556,2443.87931,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T01:40:00Z,505.490421,15.048372,45.133936450856496,-2.581043040815495,257.267213,132.189556,2445.525862,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T01:50:00Z,516.938697,15.141762,45.908700085529574,-2.5826271211432426,257.379308,132.189556,2447.172414,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T02:00:00Z,528.517241,15.235345,46.69140995576769,-2.5830841055181435,257.474138,132.189556,2448.818966,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T02:10:00Z,540.226054,15.329119,47.48206412108842,-2.5824276241682997,257.551744,132.189556,2450.465517,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T02:20:00Z,552.065134,15.423084,48.28066246245662,-2.5806719268776357,257.612182,132.189556,2452.112069,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T02:30:00Z,564.034483,15.517241,49.08720609890743,-2.577830767785417,257.655524,132.189556,2453.758621,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T02:40:00Z,571.59387,15.6091,49.628981487723564,-2.541808057491244,257.305893,132.189556,2455.405172,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T02:50:00Z,578.89272,15.700766,50.15505734589205,-2.505876421903022,256.958175,132.189556,2457.051724,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T03:00:00Z,585.931034,15.792241,50.66543573293043,-2.470042180490146,256.612371,132.189556,2458.698276,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T03:10:00Z,592.708812,15.883525,51.16011664883875,-2.4343120244555005,256.268481,132.189556,2460.344828,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T03:20:00Z,599.226054,15.974617,51.63909909361699,-2.3986922732684786,255.926506,132.189556,2461.991379,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T03:30:00Z,605.482759,16.065517,52.10238300774758,-2.36318887466498,255.586446,132.189556,2463.637931,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T03:40:00Z,597.321839,16.156226,51.70737383300438,-2.3310279797255133,254.766474,132.189556,2465.284483,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T03:50:00Z,589.287356,16.246743,51.319697881993335,-2.2974953881943563,253.950339,132.189556,2466.931034,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T04:00:00Z,581.37931,16.337069,50.93935615471441,-2.2626218300403207,253.138041,132.189556,2468.577586,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T04:10:00Z,573.597701,16.427203,50.56634765116761,-2.2264384069657117,252.329581,132.189556,2470.224138,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T04:20:00Z,565.942529,16.517146,50.20067337135295,-2.188976840228656,251.524959,132.189556,2471.87069,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T04:30:00Z,558.413793,16.606897,49.84233225575282,-2.1502689749984465,250.724173,132.189556,2473.517241,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T04:40:00Z,526.765326,16.558333,47.91012822195027,-2.1484111749081842,250.75968,132.189556,2475.163793,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T04:50:00Z,495.130268,16.509195,45.9781482593217,-2.1458542680274686,250.785664,132.189556,2476.810345,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T05:00:00Z,463.508621,16.459483,44.04639248690226,-2.1426042020921994,250.802142,132.189556,2478.456897,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T05:10:00Z,431.900383,16.409195,42.11485878565679,-2.1386661813712875,250.809135,132.189556,2480.103448,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T05:20:00Z,400.305556,16.358333,40.183549274620454,-2.134045657955974,250.806658,132.189556,2481.75,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T05:30:00Z,368.724138,16.306897,38.25246383475809,-2.128747960026335,250.794732,132.189556,2483.396552,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T05:40:00Z,348.900383,16.233429,36.99913399379456,-2.036480980848627,250.509935,132.189556,2485.043103,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T05:50:00Z,329.084291,16.160153,35.746452236014434,-1.9465457619656268,250.230926,132.189556,2486.689655,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T06:00:00Z,309.275862,16.087069,34.4944185614177,-1.858891995444523,249.957703,132.189556,2488.336207,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T06:10:00Z,289.475096,16.014176,33.24303197000437,-1.7734690016190104,249.690263,132.189556,2489.982759,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T06:20:00Z,269.681992,15.941475,31.992293402256855,-1.6902264725562768,249.428605,132.189556,2491.62931,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T06:30:00Z,249.896552,15.868966,30.74220297721032,-1.6091141003235103,249.172726,132.189556,2493.275862,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T06:40:00Z,231.162835,15.721839,29.48009055554274,-1.5352841111431559,248.720547,132.189556,2494.922414,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T06:50:00Z,212.295019,15.573563,28.208847886477216,-1.4629570404777614,248.272211,132.189556,2496.568966,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T07:00:00Z,193.293103,15.424138,26.92847491049616,-1.392132516593833,247.827718,132.189556,2498.215517,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T07:10:00Z,174.157088,15.273563,25.63897068711715,-1.322809919935548,247.387065,132.189556,2499.862069,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T07:20:00Z,154.886973,15.121839,24.340336156822623,-1.2549878874800962,246.950253,132.189556,2501.508621,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T07:30:00Z,135.482759,14.968966,23.03257137913014,-1.188664560560009,246.51728,132.189556,2503.155172,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T07:40:00Z,115.235632,14.693582,21.552127463062654,-1.059875137361453,244.670509,132.189556,2504.801724,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T07:50:00Z,95.022989,14.419157,20.074694951079252,-0.9372683856298301,242.831419,132.189556,2506.448276,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T08:00:00Z,74.844828,14.14569,18.600272724144773,-0.8209796163568414,241.0,132.189556,2508.094828,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T08:10:00Z,54.701149,13.87318,17.128859782259227,-0.7111265451488197,239.176244,132.189556,2509.741379,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T08:20:00Z,34.591954,13.601628,15.660457244457756,-0.6078094161378946,237.360142,132.189556,2511.387931,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T08:30:00Z,14.517241,13.331034,14.195064991705216,-0.5111117454489804,235.551688,132.189556,2513.034483,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T08:40:00Z,12.054598,13.11705,13.834510450270662,-0.46475286145179,234.558287,132.189556,2514.681034,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T08:50:00Z,9.609195,12.901533,13.473448991842995,-0.420031339583108,233.578184,132.189556,2516.327586,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T09:00:00Z,7.181034,12.684483,13.111880735457369,-0.3769724577205049,232.611344,132.189556,2517.974138,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T09:10:00Z,4.770115,12.4659,12.74980568111378,-0.33559913942942454,231.657734,132.189556,2519.62069,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T09:20:00Z,2.376437,12.245785,12.387224769294658,-0.29593183005201945,230.717326,132.189556,2521.267241,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T09:30:00Z,0.0,12.024138,12.024138,-0.25798849670715085,229.790093,132.189556,2522.913793,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T09:40:00Z,0.0,11.929981,11.929981,-0.2796591963660519,230.276568,132.189556,2524.560345,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T09:50:00Z,0.0,11.837165,11.837165,-0.30327753170952204,230.799817,132.189556,2526.206897,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T10:00:00Z,0.0,11.74569,11.74569,-0.32888947377961336,231.359063,132.189556,2527.853448,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T10:10:00Z,0.0,11.655556,11.655556,-0.35654210881885906,231.953621,132.189556,2529.5,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T10:20:00Z,0.0,11.566762,11.566762,-0.38628413391493166,232.582902,132.189556,2531.146552,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T10:30:00Z,0.0,11.47931,11.47931,-0.41816536135598453,233.246412,132.189556,2532.793103,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T10:40:00Z,0.0,11.374808,11.374808,-0.4350793592297196,233.588375,132.189556,2534.439655,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T10:50:00Z,0.0,11.270498,11.270498,-0.45239594447711323,233.930423,132.189556,2536.086207,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T11:00:00Z,0.0,11.166379,11.166379,-0.4701284995039379,234.272555,132.189556,2537.732759,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T11:10:00Z,0.0,11.062452,11.062452,-0.4882909023606246,234.614766,132.189556,2539.37931,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T11:20:00Z,0.0,10.958716,10.958716,-0.5068962876306167,234.957053,132.189556,2541.025862,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T11:30:00Z,0.0,10.855172,10.855172,-0.5259584094531804,235.299413,132.189556,2542.672414,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T11:40:00Z,0.0,10.708238,10.708238,-0.525980837373966,235.395272,132.189556,2544.318966,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T11:50:00Z,0.0,10.561686,10.561686,-0.5269837743399224,235.513434,132.189556,2545.965517,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T12:00:00Z,0.0,10.415517,10.415517,-0.5289597856811759,235.654091,132.189556,2547.612069,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T12:10:00Z,0.0,10.269732,10.269732,-0.5319045345069671,235.81747,132.189556,2549.258621,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T12:20:00Z,0.0,10.12433,10.12433,-0.5358156665051691,236.003835,132.189556,2550.905172,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T12:30:00Z,0.0,9.97931,9.97931,-0.5406938012316047,236.21349,132.189556,2552.551724,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T12:40:00Z,0.0,9.835728,9.835728,-0.6041256611266619,238.613443,132.189556,2554.198276,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T12:50:00Z,0.0,9.691188,9.691188,-0.6595640117958919,241.037413,132.189556,2555.844828,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T13:00:00Z,0.0,9.54569,9.54569,-0.7068245973375923,243.485831,132.189556,2557.491379,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T13:10:00Z,0.0,9.399234,9.399234,-0.7457483158164673,245.95917,132.189556,2559.137931,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T13:20:00Z,0.0,9.25182,9.25182,-0.776204069220411,248.457954,132.189556,2560.784483,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T13:30:00Z,0.0,9.103448,9.103448,-0.7980893830163315,250.982759,132.189556,2562.431034,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T13:40:00Z,0.0,8.991954,8.991954,-0.8535542506747774,253.871864,132.189556,2564.077586,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T13:50:00Z,0.0,8.88046,8.88046,-0.9047039120273882,256.768252,132.189556,2565.724138,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T14:00:00Z,0.0,8.768966,8.768966,-0.9515620341065946,259.671962,132.189556,2567.37069,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T14:10:00Z,0.0,8.657471,8.657471,-0.9941636837719677,262.583033,132.189556,2569.017241,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T14:20:00Z,0.0,8.545977,8.545977,-1.0325548320655595,265.5015,132.189556,2570.663793,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T14:30:00Z,0.0,8.434483,8.434483,-1.066791734656081,268.427399,132.189556,2572.310345,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T14:40:00Z,0.0,8.355556,8.355556,-1.081428121414021,269.005201,132.189556,2573.956897,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T14:50:00Z,0.0,8.277395,8.277395,-1.0953411147932544,269.528568,132.189556,2575.603448,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T15:00:00Z,0.0,8.2,8.2,-1.108595272510517,270.0,132.189556,2577.25,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T15:10:00Z,0.0,8.123372,8.123372,-1.1212452393893804,270.421668,132.189556,2578.896552,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T15:20:00Z,0.0,8.04751,8.04751,-1.1333364908272383,270.795441,132.189556,2580.543103,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T15:30:00Z,0.0,7.972414,7.972414,-1.1449066958181175,271.122916,132.189556,2582.189655,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T15:40:00Z,0.0,7.912452,7.912452,-1.1661875709533098,272.672294,132.189556,2583.836207,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T15:50:00Z,0.0,7.852107,7.852107,-1.1861117427477241,274.225882,132.189556,2585.482759,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T16:00:00Z,0.0,7.791379,7.791379,-1.2046429052301442,275.783684,132.189556,2587.12931,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T16:10:00Z,0.0,7.730268,7.730268,-1.2217474784749742,277.345703,132.189556,2588.775862,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T16:20:00Z,0.0,7.668774,7.668774,-1.237393741224086,278.911943,132.189556,2590.422414,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T16:30:00Z,0.0,7.606897,7.606897,-1.2515526982649727,280.482405,132.189556,2592.068966,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T16:40:00Z,0.0,7.563218,7.563218,-1.245845350025295,281.23275,132.189556,2593.715517,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T16:50:00Z,0.0,7.51954,7.51954,-1.2392391501978925,281.972727,132.189556,2595.362069,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T17:00:00Z,0.0,7.475862,7.475862,-1.2317479768331951,282.702406,132.189556,2597.008621,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T17:10:00Z,0.0,7.432184,7.432184,-1.2233862036262928,283.421857,132.189556,2598.655172,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T17:20:00Z,0.0,7.388506,7.388506,-1.214167956449945,284.131145,132.189556,2600.301724,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T17:30:00Z,0.0,7.344828,7.344828,-1.2041074850880764,284.830334,132.189556,2601.948276,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T17:40:00Z,0.0,7.291284,7.291284,-1.2233963643417867,286.68615,132.189556,2603.594828,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T17:50:00Z,0.0,7.237548,7.237548,-1.2410383403073175,288.531985,132.189556,2605.241379,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T18:00:00Z,0.0,7.183621,7.183621,-1.2570259783147948,290.367895,132.189556,2606.887931,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T18:10:00Z,0.0,7.129502,7.129502,-1.2713553132069528,292.193932,132.189556,2608.534483,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T18:20:00Z,0.0,7.075192,7.075192,-1.2840257254279688,294.010146,132.189556,2610.181034,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T18:30:00Z,0.0,7.02069,7.02069,-1.295039693201134,295.816584,132.189556,2611.827586,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T18:40:00Z,0.0,6.945115,6.945115,-1.2791306148719883,298.135964,132.189556,2613.474138,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T18:50:00Z,0.0,6.868966,6.868966,-1.2602273471623917,300.479349,132.189556,2615.12069,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T19:00:00Z,0.0,6.792241,6.792241,-1.2383805697386494,302.847061,132.189556,2616.767241,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T19:10:00Z,0.0,6.714943,6.714943,-1.2136534772946879,305.239429,132.189556,2618.413793,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T19:20:00Z,0.0,6.637069,6.637069,-1.1861223991078766,307.656793,132.189556,2620.060345,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T19:30:00Z,0.0,6.558621,6.558621,-1.1558771707725217,310.099497,132.189556,2621.706897,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T19:40:00Z,0.0,6.551341,6.551341,-1.1812145257019462,312.127813,132.189556,2623.353448,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T19:50:00Z,0.0,6.544444,6.544444,-1.205335320817711,314.187751,132.189556,2625.0,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T20:00:00Z,0.0,6.537931,6.537931,-1.2280709130248488,316.279881,132.189556,2626.646552,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T20:10:00Z,0.0,6.531801,6.531801,-1.249243985446873,318.404774,132.189556,2628.293103,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T20:20:00Z,0.0,6.526054,6.526054,-1.2686682996034484,320.563,132.189556,2629.939655,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T20:30:00Z,0.0,6.52069,6.52069,-1.28614919105505,322.755121,132.189556,2631.586207,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T20:40:00Z,5.20977,6.667146,6.977218880904579,-1.3159801843672774,323.425093,132.189556,2633.232759,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T20:50:00Z,10.436782,6.814559,7.435730963851198,-1.3460758519270066,324.101217,132.189556,2634.87931,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T21:00:00Z,15.681034,6.962931,7.8962281298047055,-1.3764112875901617,324.78344,132.189556,2636.525862,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T21:10:00Z,20.942529,7.112261,8.358709557317827,-1.4069603461010198,325.471705,132.189556,2638.172414,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T21:20:00Z,26.221264,7.262548,8.823174067837838,-1.4376963865592005,326.165947,132.189556,2639.818966,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T21:30:00Z,31.517241,7.413793,9.289622780399888,-1.468591281130348,326.8661,132.189556,2641.465517,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T21:40:00Z,59.523946,7.80067,11.343390968301597,-1.4631150272125766,327.017946,132.189556,2643.112069,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T21:50:00Z,87.532567,8.187739,13.397465191878549,-1.4576862312708319,327.168965,132.189556,2644.758621,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T22:00:00Z,115.543103,8.575,15.451845391613169,-1.4523051411274435,327.31914,132.189556,2646.405172,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T22:10:00Z,143.555556,8.962452,17.506530686540607,-1.4469718806935752,327.468456,132.189556,2648.051724,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T22:20:00Z,171.569923,9.350096,19.56152189810814,-1.4416868217027214,327.616896,132.189556,2649.698276,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T22:30:00Z,199.586207,9.737931,21.616818204868487,-1.4364502119772107,327.764446,132.189556,2651.344828,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T22:40:00Z,231.820881,10.113218,23.910634858231298,-1.4978468309943542,326.729516,132.189556,2652.991379,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T22:50:00Z,264.030651,10.488506,26.202970285886234,-1.5586953909306447,325.679233,132.189556,2654.637931,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T23:00:00Z,296.215517,10.863793,28.493822487833313,-1.618918199485902,324.61361,132.189556,2656.284483,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T23:10:00Z,328.375479,11.23908,30.783192464072535,-1.678435086136656,323.532643,132.189556,2657.931034,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T23:20:00Z,360.510536,11.614368,33.07108115508632,-1.7371632782249793,322.436311,132.189556,2659.577586,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T23:30:00Z,392.62069,11.989655,35.35748667990982,-1.7950171531361605,321.324578,132.189556,2661.224138,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T23:40:00Z,415.713602,12.391571,37.13383682044115,-1.9134824220146625,314.793395,132.189556,2662.87069,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-27T23:50:00Z,438.704981,12.79387,38.90452696294821,-2.0085662736963346,308.242072,132.189556,2664.517241,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T00:00:00Z,461.594828,13.196552,40.66955716694859,-2.0761238797266133,301.654018,132.189556,2666.163793,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T00:10:00Z,484.383142,13.599617,42.428927372924704,-2.112016483297998,295.01364,132.189556,2667.810345,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T00:20:00Z,507.069923,14.003065,44.182637580876545,-2.1121800460352187,288.306096,132.189556,2669.456897,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T00:30:00Z,529.655172,14.406897,45.9306888503217,-2.072713844477896,281.517113,132.189556,2671.103448,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T00:40:00Z,542.0,14.633333,46.89185908661841,-2.0796474176020685,281.861111,132.189556,2672.75,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T00:50:00Z,554.229885,14.858621,47.8450401941993,-2.085376450295545,282.237636,132.189556,2674.396552,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T01:00:00Z,566.344828,15.082759,48.79023023258195,-2.089867486543892,282.647316,132.189556,2676.043103,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T01:10:00Z,578.344828,15.305747,49.72742914224878,-2.0930807508632863,283.090742,132.189556,2677.689655,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T01:20:00Z,590.229885,15.527586,50.65663792319978,-2.0949695287446892,283.568464,132.189556,2679.336207,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T01:30:00Z,602.0,15.748276,51.57785663495255,-2.095480166653845,284.080976,132.189556,2680.982759,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T01:40:00Z,596.788314,15.900192,51.41958571837273,-2.1228282280506,283.704434,132.189556,2682.62931,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T01:50:00Z,591.681992,16.05249,51.26796781165008,-2.149904304441143,283.324116,132.189556,2684.275862,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T02:00:00Z,586.681034,16.205172,51.123004914784616,-2.1766957568866907,282.940021,132.189556,2685.922414,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T02:10:00Z,581.785441,16.358238,50.9846970872939,-2.2031900703596206,282.552149,132.189556,2687.568966,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T02:20:00Z,576.995211,16.511686,50.85304221014279,-2.2293743580988186,282.160501,132.189556,2689.215517,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T02:30:00Z,572.310345,16.665517,50.728041342848854,-2.255235485520842,281.765075,132.189556,2690.862069,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T02:40:00Z,555.574713,16.779885,49.84634509663475,-2.2500242775840666,282.253781,132.189556,2692.508621,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T02:50:00Z,539.08046,16.895402,48.98016414335102,-2.2448045197769364,282.752126,132.189556,2694.155172,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T03:00:00Z,522.827586,17.012069,48.12949948299766,-2.239565679650464,283.260089,132.189556,2695.801724,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T03:10:00Z,506.816092,17.129885,47.29435017509225,-2.2342969769333316,283.777641,132.189556,2697.448276,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T03:20:00Z,491.045977,17.248851,46.474717160117194,-2.228987631354224,284.304751,132.189556,2699.094828,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T03:30:00Z,475.517241,17.368966,45.67059943807253,-2.223627234375317,284.841379,132.189556,2700.741379,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T03:40:00Z,467.05364,17.339368,45.137268423966944,-2.262008841509238,286.064271,132.189556,2702.387931,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T03:50:00Z,458.318008,17.308046,44.58602278419739,-2.299713769773491,287.294665,132.189556,2704.034483,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T04:00:00Z,449.310345,17.275,44.016862518763865,-2.336691711235265,288.53252,132.189556,2705.681034,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T04:10:00Z,440.030651,17.24023,43.429787627666386,-2.372891614494761,289.777791,132.189556,2707.327586,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T04:20:00Z,430.478927,17.203736,42.82479817042251,-2.408262056418686,291.030428,132.189556,2708.974138,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T04:30:00Z,420.655172,17.165517,42.20189308751468,-2.442751118229089,292.290377,132.189556,2710.62069,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T04:40:00Z,390.715517,17.171264,40.42570440145959,-2.4525169288416317,293.873039,132.189556,2712.267241,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T04:50:00Z,360.574713,17.177011,38.63754381454879,-2.460621338559741,295.470269,132.189556,2713.913793,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T05:00:00Z,330.232759,17.182759,36.8374122672647,-2.467028289234529,297.081845,132.189556,2715.560345,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T05:10:00Z,299.689655,17.188506,35.02530775960733,-2.471702837917592,298.707516,132.189556,2717.206897,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T05:20:00Z,268.945402,17.194253,33.201231351094236,-2.47461165250566,300.347003,132.189556,2718.853448,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T05:30:00Z,238.0,17.2,31.365183041725423,-2.4757235073852653,302.0,132.189556,2720.5,Glendambo,Port Augusta,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T05:40:00Z,240.707672,17.003042,31.32937911524204,-1.6760476897290602,298.691501,164.310957,2722.931746,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T05:50:00Z,242.925926,16.80582,31.26418221584305,-1.498355486324877,295.410742,164.310957,2725.363492,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T06:00:00Z,244.654762,16.608333,31.169591343528445,-1.3279330270343208,292.15818,164.310957,2727.795238,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T06:10:00Z,245.89418,16.410582,31.045607498298235,-1.1655320808927825,288.934183,164.310957,2730.226984,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T06:20:00Z,246.64418,16.212566,30.89222968015241,-1.0117904186642575,285.739035,164.310957,2732.65873,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T06:30:00Z,246.904762,16.014286,30.709458889090975,-0.8672344149758007,282.572946,164.310957,2735.090476,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T06:40:00Z,224.111111,15.824074,29.16262403781279,-0.9933803173896135,286.522276,164.310957,2737.522222,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T06:50:00Z,201.333333,15.635979,27.61885090901537,-1.117713771199393,290.431034,164.310957,2739.953968,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T07:00:00Z,178.571429,15.45,26.078138562216285,-1.2396717240733746,294.299882,164.310957,2742.385714,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T07:10:00Z,155.825397,15.266138,24.54048787838039,-1.358711197288452,298.129541,164.310957,2744.81746,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T07:20:00Z,133.095238,15.084392,23.00589791702525,-1.4743102770194945,301.920778,164.310957,2747.249206,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T07:30:00Z,110.380952,14.904762,21.474368678150874,-1.5859694773621567,305.674397,164.310957,2749.680952,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T07:40:00Z,92.986772,14.559392,20.093739251425163,-1.3666547703149612,302.217598,164.310957,2752.112698,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T07:50:00Z,75.62963,14.218519,18.719811236672136,-1.1607099540127281,298.832884,164.310957,2754.544444,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T08:00:00Z,58.309524,13.882143,17.352584514856645,-0.9692996694911663,295.519833,164.310957,2756.97619,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T08:10:00Z,41.026455,13.550265,15.992060145496266,-0.7933205379370385,292.277563,164.310957,2759.407937,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T08:20:00Z,23.780423,13.222884,14.638237128590998,-0.6334250755429228,289.10481,164.310957,2761.839683,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T08:30:00Z,6.571429,12.9,13.291115523658416,-0.49004709529594703,286.0,164.310957,2764.271429,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T08:40:00Z,5.456349,12.69828,13.023028665229141,0.1292276969876083,246.673933,164.310957,2766.703175,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T08:50:00Z,4.349206,12.501058,12.759912197799036,0.7669676071028727,205.090316,164.310957,2769.134921,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T09:00:00Z,3.25,12.308333,12.501765121368098,1.0465276745372758,157.359533,164.310957,2771.566667,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T09:10:00Z,2.15873,12.120106,12.248588376418756,0.4996803209624094,101.417327,164.310957,2773.998413,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T09:20:00Z,1.075397,11.936376,12.00038102246858,-0.5504572575320207,45.437845,164.310957,2776.430159,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T09:30:00Z,0.0,11.757143,11.757143,-1.1495679860065715,358.208951,164.310957,2778.861905,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T09:40:00Z,0.0,11.599339,11.599339,-1.1635723019140864,356.574444,164.310957,2781.293651,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T09:50:00Z,0.0,11.443386,11.443386,-1.1764446893333367,354.966558,164.310957,2783.725397,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T10:00:00Z,0.0,11.289286,11.289286,-1.1882003893375637,353.387133,164.310957,2786.157143,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T10:10:00Z,0.0,11.137037,11.137037,-1.1988614581140593,351.83783,164.310957,2788.588889,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T10:20:00Z,0.0,10.98664,10.98664,-1.2084555278525204,350.320126,164.310957,2791.020635,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T10:30:00Z,0.0,10.838095,10.838095,-1.2170158067450496,348.835318,164.310957,2793.452381,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T10:40:00Z,0.0,10.875529,10.875529,-0.6826713374967126,42.118261,164.310957,2795.884127,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T10:50:00Z,0.0,10.91164,10.91164,0.9226170056209781,117.717445,164.310957,2798.315873,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T11:00:00Z,0.0,10.946429,10.946429,1.2390204469924422,192.413894,164.310957,2800.747619,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T11:10:00Z,0.0,10.979894,10.979894,0.25701232455273965,244.223201,164.310957,2803.179365,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T11:20:00Z,0.0,11.012037,11.012037,-0.8195493097843143,286.681088,164.310957,2805.611111,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T11:30:00Z,0.0,11.042857,11.042857,-1.5252188072458694,327.31037,164.310957,2808.042857,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T11:40:00Z,0.0,11.00172,11.00172,-1.5510173595297896,326.078214,164.310957,2810.474603,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T11:50:00Z,0.0,10.960847,10.960847,-1.5743674272019854,324.866992,164.310957,2812.906349,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T12:00:00Z,0.0,10.920238,10.920238,-1.5953082901016222,323.676752,164.310957,2815.338095,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T12:10:00Z,0.0,10.879894,10.879894,-1.6138840606032843,322.507514,164.310957,2817.769841,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T12:20:00Z,0.0,10.839815,10.839815,-1.6301438075281376,321.359276,164.310957,2820.201587,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T12:30:00Z,0.0,10.8,10.8,-1.644140564854614,320.232015,164.310957,2822.633333,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T12:40:00Z,0.0,10.766534,10.766534,-1.6644223442699513,320.117522,164.310957,2825.065079,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T12:50:00Z,0.0,10.734392,10.734392,-1.6843937262180633,320.043875,164.310957,2827.496825,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T13:00:00Z,0.0,10.703571,10.703571,-1.7040728017289761,320.0105,164.310957,2829.928571,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T13:10:00Z,0.0,10.674074,10.674074,-1.7234736966754496,320.016823,164.310957,2832.360317,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T13:20:00Z,0.0,10.645899,10.645899,-1.7426063239506484,320.062276,164.310957,2834.792063,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T13:30:00Z,0.0,10.619048,10.619048,-1.7614762595569782,320.146303,164.310957,2837.22381,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T13:40:00Z,0.0,10.586111,10.586111,-1.824506895101187,321.401697,164.310957,2839.655556,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T13:50:00Z,0.0,10.555556,10.555556,-1.8882928931045595,322.628003,164.310957,2842.087302,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T14:00:00Z,0.0,10.527381,10.527381,-1.952819384227348,323.824965,164.310957,2844.519048,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T14:10:00Z,0.0,10.501587,10.501587,-2.0180726143302867,324.992285,164.310957,2846.950794,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T14:20:00Z,0.0,10.478175,10.478175,-2.084039448829932,326.129628,164.310957,2849.38254,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T14:30:00Z,0.0,10.457143,10.457143,-2.1507087357214734,327.236617,164.310957,2851.814286,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T14:40:00Z,0.0,10.411508,10.411508,-2.203403941029653,328.027266,164.310957,2854.246032,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T14:50:00Z,0.0,10.366667,10.366667,-2.2561290089284913,328.794929,164.310957,2856.677778,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T15:00:00Z,0.0,10.322619,10.322619,-2.3088803459942167,329.53933,164.310957,2859.109524,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T15:10:00Z,0.0,10.279365,10.279365,-2.361656093559361,330.260178,164.310957,2861.54127,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T15:20:00Z,0.0,10.236905,10.236905,-2.4144555081569363,330.957168,164.310957,2863.973016,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T15:30:00Z,0.0,10.195238,10.195238,-2.467279952809753,331.629982,164.310957,2866.404762,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T15:40:00Z,0.0,10.147354,10.147354,-2.5574927327013697,331.247185,164.310957,2868.836508,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T15:50:00Z,0.0,10.098942,10.098942,-2.6475589256853107,330.87052,164.310957,2871.268254,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T16:00:00Z,0.0,10.05,10.05,-2.7374785317615755,330.5,164.310957,2873.7,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T16:10:00Z,0.0,10.000529,10.000529,-2.827251922663659,330.135634,164.310957,2876.131746,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T16:20:00Z,0.0,9.950529,9.950529,-2.916880337503206,329.77743,164.310957,2878.563492,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T16:30:00Z,0.0,9.9,9.9,-3.00636575885885,329.425392,164.310957,2880.995238,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T16:40:00Z,0.0,9.855688,9.855688,-3.015254897982124,329.693242,164.310957,2883.426984,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T16:50:00Z,0.0,9.810053,9.810053,-3.022372603096834,329.982053,164.310957,2885.85873,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T17:00:00Z,0.0,9.763095,9.763095,-3.027691861569107,330.291593,164.310957,2888.290476,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T17:10:00Z,0.0,9.714815,9.714815,-3.0311841738310927,330.62164,164.310957,2890.722222,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T17:20:00Z,0.0,9.665212,9.665212,-3.0328191816474748,330.971979,164.310957,2893.153968,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T17:30:00Z,0.0,9.614286,9.614286,-3.0325652876712894,331.342404,164.310957,2895.585714,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T17:40:00Z,0.0,9.643651,9.643651,-3.076567257407366,331.468218,164.310957,2898.01746,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T17:50:00Z,0.0,9.673016,9.673016,-3.1208057735565893,331.61103,164.310957,2900.449206,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T18:00:00Z,0.0,9.702381,9.702381,-3.165279844829643,331.770703,164.310957,2902.880952,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T18:10:00Z,0.0,9.731746,9.731746,-3.2099877364702234,331.947108,164.310957,2905.312698,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T18:20:00Z,0.0,9.761111,9.761111,-3.2549262267880517,332.140121,164.310957,2907.744444,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T18:30:00Z,0.0,9.790476,9.790476,-3.3000911028035325,332.349624,164.310957,2910.17619,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T18:40:00Z,0.0,9.813624,9.813624,-3.3002503286499936,331.722099,164.310957,2912.607937,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T18:50:00Z,0.0,9.837037,9.837037,-3.300740769039326,331.144239,164.310957,2915.039683,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T19:00:00Z,0.0,9.860714,9.860714,-3.3016499052537096,330.615926,164.310957,2917.471429,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T19:10:00Z,0.0,9.884656,9.884656,-3.3030602621287426,330.137211,164.310957,2919.903175,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T19:20:00Z,0.0,9.908862,9.908862,-3.305050027609262,329.708303,164.310957,2922.334921,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T19:30:00Z,0.0,9.933333,9.933333,-3.307693424482841,329.329563,164.310957,2924.766667,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T19:40:00Z,0.0,9.983995,9.983995,-3.3905448899102204,326.942136,164.310957,2927.198413,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T19:50:00Z,0.0,10.031217,10.031217,-3.4642866543414073,324.500904,164.310957,2929.630159,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T20:00:00Z,0.0,10.075,10.075,-3.527734498776693,322.004785,164.310957,2932.061905,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T20:10:00Z,0.0,10.115344,10.115344,-3.5796418769005935,319.45263,164.310957,2934.493651,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T20:20:00Z,0.0,10.152249,10.152249,-3.618702145482815,316.843238,164.310957,2936.925397,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T20:30:00Z,0.0,10.185714,10.185714,-3.64355240562435,314.175373,164.310957,2939.357143,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T20:40:00Z,2.898148,10.209259,10.381749743285758,-3.3669885101490307,308.860001,164.310957,2941.788889,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T20:50:00Z,5.73545,10.230688,10.572048080154051,-3.065206090551101,303.49111,164.310957,2944.220635,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T21:00:00Z,8.511905,10.25,10.756607951087302,-2.7417927467780947,298.067854,164.310957,2946.652381,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T21:10:00Z,11.227513,10.267196,10.935430356085512,-2.400711653517329,292.589453,164.310957,2949.084127,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T21:20:00Z,13.882275,10.282275,11.108514354666255,-2.0462642629353724,287.055211,164.310957,2951.515873,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T21:30:00Z,16.47619,10.295238,11.275860887311957,-1.6830430945243489,281.464546,164.310957,2953.947619,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T21:40:00Z,20.473545,10.330423,11.548958766546228,-1.6076077122959427,279.72811,164.310957,2956.379365,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T21:50:00Z,24.481481,10.362963,11.820041401250098,-1.5304232000685942,278.036771,164.310957,2958.811111,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T22:00:00Z,28.5,10.392857,12.089107910458717,-1.451867239071885,276.392897,164.310957,2961.242857,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T22:10:00Z,32.529101,10.420106,12.35615923465451,-1.3723342385426127,274.798913,164.310957,2963.674603,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T22:20:00Z,36.568783,10.444709,12.621194314319904,-1.2922329814126639,273.257293,164.310957,2966.106349,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T22:30:00Z,40.619048,10.466667,12.884214268490046,-1.2119852612862037,271.770553,164.310957,2968.538095,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T22:40:00Z,83.309524,10.529762,15.488142909995872,-1.147346754470652,271.01307,164.310957,2970.969841,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T22:50:00Z,126.825397,10.593651,18.141991180018884,-1.0850436013735805,270.278118,164.310957,2973.401587,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T23:00:00Z,171.166667,10.658333,20.845758078559086,-1.0250793954187618,269.565785,164.310957,2975.833333,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T23:10:00Z,216.333333,10.72381,23.599445546098906,-0.96745426051736,268.876169,164.310957,2978.265079,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T23:20:00Z,262.325397,10.790079,26.403050701673486,-0.9121642315121096,268.209374,164.310957,2980.696825,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T23:30:00Z,309.142857,10.857143,29.256576426247683,-0.8592019976443013,267.565513,164.310957,2983.128571,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T23:40:00Z,338.181217,11.08082,31.208546218817084,-0.826436911866435,266.778034,164.310957,2985.560317,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-28T23:50:00Z,366.645503,11.302646,33.124497518573484,-0.7928478168442386,266.013723,164.310957,2987.992063,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T00:00:00Z,394.535714,11.522619,35.004428265999294,-0.7585604824097409,265.272695,164.310957,2990.42381,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T00:10:00Z,421.851852,11.740741,36.84834058012969,-0.7237001827503136,264.555068,164.310957,2992.855556,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T00:20:00Z,448.593915,11.957011,38.656233341929486,-0.688392315964492,263.860951,164.310957,2995.287302,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T00:30:00Z,474.761905,12.171429,40.428106670433856,-0.6527609171280017,263.190448,164.310957,2997.719048,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T00:40:00Z,493.626984,12.084788,41.46426943989441,-0.6106845268892025,262.50791,164.310957,3000.150794,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T00:50:00Z,512.111111,11.993122,42.47273386981667,-0.5672195881403332,261.825372,164.310957,3002.58254,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T01:00:00Z,530.214286,11.896429,43.45349796020065,-0.5223760137745587,261.142834,164.310957,3005.014286,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T01:10:00Z,547.936508,11.794709,44.40656165152877,-0.47616396450737297,260.460296,164.310957,3007.446032,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T01:20:00Z,565.277778,11.687963,45.331926003318614,-0.4285940966989283,259.777759,164.310957,3009.877778,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T01:30:00Z,582.238095,11.57619,46.22958995605259,-0.3796774384428706,259.095221,164.310957,3012.309524,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T01:40:00Z,573.386243,11.340741,45.46730018362292,-0.3785398100410365,259.066129,164.310957,3014.74127,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T01:50:00Z,564.259259,11.101058,44.684401221526706,-0.37772806800199765,259.042325,164.310957,3017.173016,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T02:00:00Z,554.857143,10.857143,43.880895069763945,-0.37724692095000745,259.023808,164.310957,3019.604762,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T02:10:00Z,545.179894,10.608995,43.05678066881708,-0.37710107750931926,259.010582,164.310957,3022.036508,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T02:20:00Z,535.227513,10.356614,42.21205807820368,-0.37729425501486974,259.002645,164.310957,3024.468254,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind
+2025-08-29T02:30:00Z,525.0,10.1,41.346727297923735,-0.37782955124577305,259.0,164.310957,3026.9,Port Augusta,Adelaide,public_route_history_corrected_by_fitted_tcell_and_headwind

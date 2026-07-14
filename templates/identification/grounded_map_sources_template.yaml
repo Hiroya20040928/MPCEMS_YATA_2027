@@ -1,0 +1,27 @@
+maps:
+  drive_eff_map:
+    base_csv: maps/drive_eff_map.csv
+    source_documents: []
+    derivation: Replace with the measured or theory-grounded drive-efficiency source.
+  regen_eff_map:
+    base_csv: maps/regen_eff_map.csv
+    source_documents: []
+    derivation: Replace with the measured or theory-grounded regen-efficiency source.
+  rint_map:
+    base_csv: maps/rint_map.csv
+    source_documents: []
+    derivation: Replace with the battery internal-resistance source and method.
+  ocv_soc_map:
+    base_csv: maps/ocv_soc_curve.csv
+    source_documents: []
+    derivation: Replace with the SoC-voltage source and method.
+  panel_eff_map:
+    base_csv: maps/panel_eff_map.csv
+    source_documents: []
+    derivation: Replace with the panel source and method.
+  mppt_eff_map:
+    base_csv: maps/mppt_eff_map.csv
+    source_documents: []
+    derivation: Replace with the MPPT source and method.
+notes:
+  - Keep this file as the provenance record for the grounded base maps used by run_vehicle_identification.py.

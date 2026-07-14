@@ -1,0 +1,25 @@
+terminal_anchor:
+  s_km: 2831.0
+  time_utc: '2025-08-29T05:16:00Z'
+  voltage_v: 88.3
+  current_a: 6.3
+  temp_c: 11.266667
+  soc_target: 0.4347590883866299
+  soc_sigma: 0.0982157863448273
+  soc_evidence_min: 0.3322356991079173
+  soc_evidence_max: 0.5286672717975719
+  voltage_sigma_v: 1.5
+  soc_target_basis: Unweighted center of loaded-voltage, team remaining-energy, and
+    Day6 net-energy channels; the interval, not the center alone, is authoritative.
+  method: Uncertainty-aware fusion of the BWSC2025 battery analysis, observed end-state
+    voltage/current/temperature, and Day6 signed net-energy integration.
+  source_documents:
+  - data/identification/evidence/source_documents/terminal_source_00__BWSC2025バッテリーSoC推測.txt
+  - data/identification/evidence/source_documents/terminal_source_01__報告会資料_2025_山下将矢_slides.txt
+  notes:
+  - The three channels disagree by 19.64 percentage points, so 0.3356 must not be
+    forced as an exact terminal truth.
+  - The broad soc_sigma prevents the fit from hiding OCV/Rint or current-integration
+    error inside a falsely precise endpoint constraint.
+  - A rested multi-SoC pulse test and calibrated pack current integral are required
+    before this evidence interval can be narrowed.

@@ -1,0 +1,24 @@
+\usepackage[top=15mm,bottom=18mm,left=15mm,right=15mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Times New Roman}
+\setCJKmainfont{Yu Gothic}
+\setmonofont{Consolas}
+\usepackage{amsmath,amssymb,booktabs,longtable,array,enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[unicode,colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\definecolor{navy}{RGB}{19,58,74}
+\definecolor{answerblue}{RGB}{0,82,155}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.35em}
+\renewcommand{\arraystretch}{1.15}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,backgroundcolor=\color{gray!5}}
+\newcounter{questioncounter}
+\newcommand{\question}[2]{\refstepcounter{questioncounter}\begin{tcolorbox}[title={#1},colback=orange!4,colframe=orange!65!black]#2\end{tcolorbox}}
+\ifsolutions
+  \newcommand{\answer}[1]{\begin{tcolorbox}[title=解答・検算,colback=blue!3,colframe=answerblue]\color{answerblue}#1\end{tcolorbox}}
+\else
+  \newcommand{\answer}[1]{\vspace{12mm}}
+\fi

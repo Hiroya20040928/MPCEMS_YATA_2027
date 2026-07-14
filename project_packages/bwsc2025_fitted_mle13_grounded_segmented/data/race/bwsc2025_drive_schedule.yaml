@@ -1,0 +1,7 @@
+deny_by_default: true
+daily_windows:
+- start_local: 08:00
+  end_local: '17:00'
+  tz: Australia/Darwin
+  v_min_kmh: 0.0
+  v_max_kmh: 110.0

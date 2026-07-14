@@ -1,0 +1,103 @@
+profile: profile_mle15_fastest_certified.yaml
+fit_summary: outputs/identification/runs/mle15_dcir_uncertain_terminal/bwsc2025_fitted_mle13_grounded_segmented_generic_fit_summary.yaml
+conditional_replay:
+  power_rmse_w: 277.37006626641596
+  power_rmse_day_block_bootstrap_ci95_w:
+  - 216.43843801524955
+  - 356.61310703405996
+  power_nrmse_by_observed_rms: 0.6027304517635305
+  voltage_rmse_v: 0.9373296721481547
+  voltage_rmse_day_block_bootstrap_ci95_v:
+  - 0.6430968928245985
+  - 1.282717154385587
+  day_blocks: 6
+  bootstrap_draws: 10000
+terminal_evidence:
+  evidence_interval_min: 0.3143153303796312
+  evidence_interval_max: 0.4607600640038803
+  unweighted_central_estimate: 0.40614989621263736
+  spread_percentage_points: 14.64447336242491
+  high_precision_gate_pass: false
+  fusion_channel_count: 3
+  random_effects_soc: 0.40435791423280926
+  random_effects_standard_error: 0.04601479698382013
+  random_effects_ci95_min: 0.3141689121445218
+  random_effects_ci95_max: 0.4945469163210967
+  between_channel_variance_tau2: 0.0
+  heterogeneity_q: 1.9138098815386446
+  heterogeneity_i2_pct: 0.0
+  profile_yaml: profile_mle15_dcir_uncertain_terminal.yaml
+  observed_log_csv: data/observed/bwsc2025_observed_log_5s.csv
+  terminal_distance_km: 2831.0
+  voltage_loaded_state_soc: 0.3143153303796312
+  terminal_observation:
+    sample_count: 6
+    time_utc: '2025-08-29T05:16:15Z'
+    distance_km: 2831.0
+    voltage_v: 88.3
+    current_a: 6.4399999999999995
+    temperature_c: 11.261157362503141
+  team_report_remaining_energy_wh: 1335.0
+  team_report_nominal_energy_wh: 3011.0
+  team_report_energy_soc: 0.44337429425440056
+  team_report_energy_soc_sigma: 0.06803572817572
+  integrated_day: 6
+  day_start_soc_from_stationary_voltage: 0.3361330265670745
+  day_signed_net_pack_energy_wh: -375.25200972222234
+  day_integrated_end_soc: 0.4607600640038803
+  positive_power_convention: battery discharge
+  channel_estimates:
+  - name: loaded_voltage
+    soc: 0.3143153303796312
+    sigma: 0.08
+  - name: team_remaining_energy
+    soc: 0.44337429425440056
+    sigma: 0.06803572817572
+  - name: day6_signed_energy_integration
+    soc: 0.4607600640038803
+    sigma: 0.1
+  fusion_method: DerSimonian-Laird method-of-moments random-effects fusion
+  fusion_caution: The random-effects center summarizes conflicting channels; it does
+    not override the evidence-spread high-precision gate.
+  interpretation: Independent evidence conflicts; do not claim a high-precision terminal
+    SoC or force one channel as exact truth.
+  required_follow_up:
+  - rested multi-SoC and multi-temperature current-pulse DCIR test
+  - calibrated pack current integration with an independent energy meter
+  - rested terminal OCV measurement after the final drive
+physical_constraints:
+  E_nom_Wh:
+  - 2400.0
+  - 3011.0
+  rint_scale:
+  - 0.9
+  - 0.96
+  eta_charge:
+  - 0.97
+  - 0.999
+  gate_pass: true
+  boundary_flags:
+    e_nom_at_min: false
+    e_nom_at_max: true
+    rint_scale_at_min: false
+    rint_scale_at_max: false
+    eta_charge_at_min: true
+    eta_charge_at_max: false
+  boundary_warning: true
+battery_dynamic_model:
+  adopted: true
+  reason: bounded_1rc_improves_conditioned_voltage_rmse
+  sample_count: 43687
+  r_polarization_ohm: 0.0817480454058548
+  tau_sec: 59.970983623160755
+  rmse_before_v: 1.0339843953956975
+  rmse_after_v: 0.9641810665892218
+  rmse_improvement_v: 0.06980332880647577
+  method: bounded deterministic tau grid with closed-form least-squares Rp on observed-current
+    replay
+residual_precision_gate:
+  power_nrmse_max: 0.15
+  voltage_rmse_max_v: 1.0
+  gate_pass: false
+fullsim_adoption_gate_pass: true
+high_precision_claim_allowed: false

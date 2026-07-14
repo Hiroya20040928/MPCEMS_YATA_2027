@@ -1,0 +1,257 @@
+{
+  "generated_utc": "2026-07-14T23:08:42.180545+00:00",
+  "python_files_parsed": 69,
+  "counts": {
+    "PASS": 41,
+    "WARN": 0,
+    "ERROR": 0
+  },
+  "findings": [
+    {
+      "severity": "PASS",
+      "check": "python_parse",
+      "path": ".",
+      "detail": "69 Python files parsed"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/dashboard_node.py",
+      "detail": "dashboard_node -> mpc_solarcar.dashboard_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/distance_node.py",
+      "detail": "distance_node -> mpc_solarcar.distance_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/gps_sim_node.py",
+      "detail": "gps_sim_node -> mpc_solarcar.gps_sim_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/grade_node.py",
+      "detail": "grade_node -> mpc_solarcar.grade_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/mpc_node.py",
+      "detail": "mpc_node -> mpc_solarcar.mpc_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/solar_autocal_node.py",
+      "detail": "solar_autocal_node -> mpc_solarcar.solar_autocal_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/solar_logger_node.py",
+      "detail": "solar_logger_node -> mpc_solarcar.solar_logger_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/solar_preflight_node.py",
+      "detail": "solar_preflight_node -> mpc_solarcar.solar_preflight_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/solar_state_node.py",
+      "detail": "solar_state_node -> mpc_solarcar.solar_state_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/speed_command_bridge_node.py",
+      "detail": "speed_command_bridge_node -> mpc_solarcar.speed_command_bridge_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/telemetry_text_bridge_node.py",
+      "detail": "telemetry_text_bridge_node -> mpc_solarcar.telemetry_text_bridge_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/weather_fetch_node.py",
+      "detail": "weather_fetch_node -> mpc_solarcar.weather_fetch_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/wind_correction_node.py",
+      "detail": "wind_correction_node -> mpc_solarcar.wind_correction_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "solar_scope",
+      "path": ".",
+      "detail": "solar launch/runtime sources contain no PASSO, magnetic, OBD, MAF, or fuel dependency"
+    },
+    {
+      "severity": "PASS",
+      "check": "soc_contract",
+      "path": "config/solar/bwsc_2027_demo.yaml",
+      "detail": "soc0=0.95 <= soc_max=1.0"
+    },
+    {
+      "severity": "PASS",
+      "check": "aux_contract",
+      "path": "config/solar/bwsc_2027_demo.yaml",
+      "detail": "driving/day-stop=0.0 W, night=0 W"
+    },
+    {
+      "severity": "PASS",
+      "check": "wifi_time_contract",
+      "path": "config/solar/bwsc_2027_demo.yaml",
+      "detail": "UTC required; age/future/order gates enabled"
+    },
+    {
+      "severity": "PASS",
+      "check": "soc_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml",
+      "detail": "soc0=0.98 <= soc_max=0.98"
+    },
+    {
+      "severity": "PASS",
+      "check": "aux_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml",
+      "detail": "driving/day-stop=20.896 W, night=0 W"
+    },
+    {
+      "severity": "PASS",
+      "check": "wifi_time_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml",
+      "detail": "UTC required; age/future/order gates enabled"
+    },
+    {
+      "severity": "PASS",
+      "check": "soc_state_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml",
+      "detail": "charge SoC with Q_nom_Ah=33.0"
+    },
+    {
+      "severity": "PASS",
+      "check": "full_course_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml",
+      "detail": "full course=3026.9 km"
+    },
+    {
+      "severity": "PASS",
+      "check": "soc_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml",
+      "detail": "soc0=0.98 <= soc_max=0.98"
+    },
+    {
+      "severity": "PASS",
+      "check": "aux_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml",
+      "detail": "driving/day-stop=20.896 W, night=0 W"
+    },
+    {
+      "severity": "PASS",
+      "check": "wifi_time_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml",
+      "detail": "UTC required; age/future/order gates enabled"
+    },
+    {
+      "severity": "PASS",
+      "check": "soc_state_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml",
+      "detail": "charge SoC with Q_nom_Ah=33.0"
+    },
+    {
+      "severity": "PASS",
+      "check": "full_course_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml",
+      "detail": "full course=3026.9 km"
+    },
+    {
+      "severity": "PASS",
+      "check": "soc_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml",
+      "detail": "soc0=0.98 <= soc_max=0.98"
+    },
+    {
+      "severity": "PASS",
+      "check": "aux_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml",
+      "detail": "driving/day-stop=20.896 W, night=0 W"
+    },
+    {
+      "severity": "PASS",
+      "check": "wifi_time_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml",
+      "detail": "UTC required; age/future/order gates enabled"
+    },
+    {
+      "severity": "PASS",
+      "check": "soc_state_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml",
+      "detail": "charge SoC with Q_nom_Ah=33.0"
+    },
+    {
+      "severity": "PASS",
+      "check": "full_course_contract",
+      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml",
+      "detail": "full course=3026.9 km"
+    },
+    {
+      "severity": "PASS",
+      "check": "soc_contract",
+      "path": "project_packages/bwsc2027_template/profile.yaml",
+      "detail": "soc0=0.95 <= soc_max=1.0"
+    },
+    {
+      "severity": "PASS",
+      "check": "aux_contract",
+      "path": "project_packages/bwsc2027_template/profile.yaml",
+      "detail": "driving/day-stop=0.0 W, night=0 W"
+    },
+    {
+      "severity": "PASS",
+      "check": "wifi_time_contract",
+      "path": "project_packages/bwsc2027_template/profile.yaml",
+      "detail": "UTC required; age/future/order gates enabled"
+    },
+    {
+      "severity": "PASS",
+      "check": "soc_contract",
+      "path": "project_packages/other_template/profile.yaml",
+      "detail": "soc0=0.95 <= soc_max=1.0"
+    },
+    {
+      "severity": "PASS",
+      "check": "aux_contract",
+      "path": "project_packages/other_template/profile.yaml",
+      "detail": "driving/day-stop=0.0 W, night=0 W"
+    },
+    {
+      "severity": "PASS",
+      "check": "wifi_time_contract",
+      "path": "project_packages/other_template/profile.yaml",
+      "detail": "UTC required; age/future/order gates enabled"
+    },
+    {
+      "severity": "PASS",
+      "check": "blank_template",
+      "path": "project_packages/bwsc2027_template",
+      "detail": "14 route/weather/map/replay files are schema-only"
+    },
+    {
+      "severity": "PASS",
+      "check": "blank_template",
+      "path": "project_packages/other_template",
+      "detail": "14 route/weather/map/replay files are schema-only"
+    }
+  ]
+}

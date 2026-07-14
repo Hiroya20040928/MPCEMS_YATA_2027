@@ -1,0 +1,20 @@
+scenario:
+  name: bwsc2025_no_trouble_counterfactual
+  assumptions:
+  - Day2 前系統配線脱落を除去し、発電量低下 200W / 総損失 880Wh を発生させない。
+  - Day4 15:30-16:20 の低 SoC 停車は不要とする。
+  - Day5 朝の追加 35 分充電遅延を除去する。
+  - Day6 09:08-10:18 の電装系トラブル停止を除去する。
+  - 実際のコースアウト/破損トラブルは発生しないものとし、3027km まで走行継続を評価する。
+  derived_team_analysis:
+    retire_distance_actual_km: 2831.0
+    retire_distance_official_km: 2717.6
+    remaining_energy_estimate_wh: 1335.0
+    extra_generation_assumption_wh: 450.0
+    simple_post_retire_reach_estimate_km: 2961.0
+    control_stop_tilt_generation_gap_wh: 1211.511
+    day5_counterfactual_reach_km: 2692.0
+    course_distance_counterfactual_km: 3027.0
+  notes:
+  - 数字は主に 報告会資料_2025_山下将矢.pptx の分析スライドから整理。
+  - このシナリオは fit 用の ground truth ではなく、fit 後の counterfactual simulation 用仮説として扱う。

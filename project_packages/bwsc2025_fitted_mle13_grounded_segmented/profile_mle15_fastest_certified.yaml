@@ -1,0 +1,376 @@
+meta:
+  name: profile_mle15_fastest_certified
+  purpose: No-trouble full-course minimum-time capability run with a terminal usable-energy
+    band, an exact finite-grid certificate without an unproved continuous-search claim.
+  notes:
+  - This profile duplicates bwsc2025_public and replaces the route, weather, and model
+    with a log-fitted version.
+  - Observed weather is kept separately for replay/validation, while forecast_csv
+    points to a full-course nominal planning weather file.
+  - The planning profile uses full-race daily drive windows and control stops only;
+    actual trouble stops are not injected into nominal optimization.
+  - PV reproduction uses a fitted effective-irradiance reconstruction, a fitted panel
+    scalar gain, and low-dimensional panel/MPPT map shape corrections.
+  - Headwind is attenuated by a fitted exposure gain before it is written to the planning/replay
+    weather CSVs.
+  - Drive, regen, and internal-resistance maps are corrected by smooth separable row/column
+    warps before the final scalar refit pass.
+  - Vehicle mass is fixed to the user-specified value during the motion fit instead
+    of being absorbed into CdA/Crr.
+  - simulation.soc0 is clipped to model.soc_max, live.autocal.aux_power_w_init is
+    synchronized to model.P_aux, and the nominal planner does not mix uncertainty
+    reserve into the base plan.
+  - Planning forecast upgraded from a 1D route-history trace to a spatiotemporal weather
+    grid over time and distance.
+  - Vehicle-side motion coefficients were refitted with measured PV as a conditional
+    input.
+  - Weather/PV-model replay remains a separate end-to-end validation and is not absorbed
+    into CdA/Crr/efficiency.
+  - Restart SoC uses a robust stationary valid-voltage window; stale zero-voltage
+    rows are ignored.
+  - The historical 2831 km terminal SoC evidence is internally inconsistent and is
+    reported as an uncertainty interval, not an exact training label.
+  - Battery map generation separates the product-sheet 1 kHz AC impedance from the
+    40 mOhm/cell DC/pulse engineering prior used by the vehicle model.
+  - The 2831 km anchor uses the center and full spread of three independent SoC channels;
+    it no longer forces the loaded-voltage estimate as exact truth.
+  - The historical 2831 km retirement event is not applied; optimization continues
+    to the official course finish.
+  - Nominal weather is used without a growing risk reserve; upper/lower weather risks
+    are separate scenarios.
+  - Discrete global proof applies only to the declared finite speed grid. SHGO does
+    not claim an unconditional finite-run continuous proof.
+  - A nonzero upper_max_iter or SHGO setting adds off-grid candidates and therefore
+    cannot be labeled a finite-library global proof.
+  - Terminal dispatchable energy is measured above the execution safety floor soc_min
+    + soc_guard_margin.
+paths:
+  route_waypoints_csv: data/route/bwsc2025_fitted_mle8_mass235_mapfit_route_waypoints.csv
+  route_profile_csv: data/route/bwsc2025_fitted_mle8_mass235_mapfit_route_profile.csv
+  speed_profile_csv: data/route/bwsc2025_fitted_mle8_mass235_mapfit_speed_profile.csv
+  forecast_csv: data/weather/bwsc2025_nominal_fullcourse_weather_grid.csv
+  stop_yaml: data/race/bwsc2025_control_stops.yaml
+  drive_schedule_yaml: data/race/bwsc2025_drive_schedule.yaml
+  drive_eff_map: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/drive_eff_map.csv
+  regen_eff_map: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/regen_eff_map.csv
+  rint_map: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/Rint_T_by_soc_fitted_grounded.csv
+  panel_eff_map: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/panel_eff_map.csv
+  mppt_eff_map: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/mppt_eff_map.csv
+  drive_map_eco: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/drive_eff_map_eco.csv
+  drive_map_power: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/drive_eff_map_power.csv
+  regen_map_eco: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/regen_eff_map_eco.csv
+  regen_map_power: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/regen_eff_map_power.csv
+  ocv_soc_map: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/ocv_soc_curve.csv
+  observed_weather_csv: data/weather/bwsc2025_observed_weather_10min.csv
+  progress_reference_csv: data/observed/bwsc2025_observed_log_5s.csv
+  actual_stop_yaml: data/race/bwsc2025_actual_stops.yaml
+  actual_drive_schedule_yaml: data/race/bwsc2025_actual_drive_schedule.yaml
+runtime:
+  dashboard_host: 0.0.0.0
+  dashboard_port: 8080
+  forecast_time_mode: absolute
+  forecast_time_tz: Australia/Darwin
+logging:
+  log_dir: outputs/logs
+  log_rate_hz: 2.0
+simulation:
+  gps_rate_hz: 1.0
+  gps_init_speed_kmh: 45.0
+  output_dir: project_packages/bwsc2025_fitted_mle13_grounded_segmented/outputs/profile_mle15_fastest_certified
+  output_prefix: profile_mle15_fastest_certified_fullcourse
+  auto_version_outputs: true
+  latest_manifest_json: project_packages/bwsc2025_fitted_mle13_grounded_segmented/outputs/profile_mle15_fastest_certified/latest_simulation_run.json
+  start_utc: '2025-08-23T22:51:00Z'
+  start_s_km: 0.0
+  soc0: 0.98
+  Tb0: 25.0
+  v0_kmh: 45.0
+  energy_budget: false
+  logging:
+    file_prefix: solar_prerace
+  forecast_start_time_utc: '2025-08-23T22:51:00Z'
+measurement:
+  use_distance_node: true
+  distance:
+    publish_rate_hz: 2.0
+    max_dt_sec: 2.5
+  use_grade_node: true
+  grade:
+    gps_topic: /vehicle/gps
+    altitude_topic: /vehicle/altitude_m
+    min_speed_kmh: 5.0
+    altitude_alpha: 0.2
+    min_delta_s_km: 0.01
+  logging:
+    file_prefix: solar_measurement
+identification:
+  input_dir: data/identification/raw
+  output_dir: outputs/identification
+  output_tag: mle15_dcir_uncertain_terminal
+  fit_quality: ultra
+  rebuild_grounded_base_maps: true
+  allow_map_shape_fit: true
+  sync_canonical_fullsim_profile: false
+  fitted_replay_soc0: 0.966219
+live:
+  use_distance_node: true
+  distance:
+    publish_rate_hz: 2.0
+    max_dt_sec: 2.5
+  use_grade_node: true
+  forecast_time_mode: absolute
+  forecast_time_tz: Australia/Darwin
+  grade:
+    gps_topic: /vehicle/gps
+    altitude_topic: /vehicle/altitude_m
+    min_speed_kmh: 5.0
+    altitude_alpha: 0.2
+    min_delta_s_km: 0.01
+  weather:
+    enabled: true
+    provider: openmeteo
+    gps_topic: /chase/gps
+    fetch_period_sec: 3600.0
+    forecast_days: 3
+    step_minutes: 10
+    timezone_name: Australia/Darwin
+    fallback_latitude: -12.4634
+    fallback_longitude: 130.8456
+    tcell_gain: 0.057093
+    raw_forecast_csv: outputs/runtime/live_forecast_raw.csv
+  autocal:
+    enabled: true
+    publish_period_sec: 30.0
+    stationary_speed_kmh: 2.0
+    drive_speed_kmh: 25.0
+    night_ghi_threshold: 50.0
+    day_ghi_threshold: 150.0
+    alpha: 0.2
+    solar_gain_init: 1.0
+    drive_power_gain_init: 1.0
+    aux_power_w_init: 20.896
+    solar_gain_min: 0.5
+    solar_gain_max: 1.5
+    drive_power_gain_min: 0.7
+    drive_power_gain_max: 1.4
+    aux_power_w_min: 0.0
+    aux_power_w_max: 300.0
+  command_bridge:
+    enabled: true
+    output_speed_topic: /vehicle/speed_cmd_kmh
+    output_drive_mode_topic: /vehicle/drive_mode_cmd
+    udp_enabled: false
+    udp_host: 127.0.0.1
+    udp_port: 50050
+    publish_rate_hz: 5.0
+    input_timeout_sec: 3.0
+    safe_speed_kmh: 0.0
+    startup_hold_sec: 2.0
+    filter_tau_sec: 1.0
+    accel_limit_kmhps: 1.2
+    decel_limit_kmhps: 3.5
+    speed_deadband_kmh: 0.1
+    speed_quantize_step_kmh: 0.1
+    max_output_speed_kmh: 120.0
+    drive_mode_min_hold_sec: 5.0
+  wifi_bridge:
+    enabled: true
+    enable_inbound: true
+    enable_outbound: true
+    bind_host: 0.0.0.0
+    bind_port: 52001
+    timestamp_required: true
+    max_packet_age_sec: 5.0
+    max_future_skew_sec: 2.0
+    max_out_of_order_sec: 0.0
+    publish_period_sec: 1.0
+    solar_remote_host: 192.168.50.21
+    solar_remote_port: 52002
+    chase_remote_host: 192.168.50.22
+    chase_remote_port: 52003
+    send_to_solar: true
+    send_to_chase: true
+    speed_filter_tau_sec: 0.6
+    speed_max_kmh: 130.0
+    speed_max_accel_kmhps: 12.0
+    speed_max_decel_kmhps: 20.0
+    distance_max_rate_kmps: 0.06
+    distance_max_backtrack_km: 0.02
+    battery_filter_tau_sec: 1.0
+    wind_filter_tau_sec: 1.0
+    headwind_filter_tau_sec: 0.8
+    max_abs_headwind_ms: 25.0
+  wind_model:
+    enabled: true
+    corrected_forecast_csv: outputs/runtime/live_forecast_corrected.csv
+    publish_period_sec: 30.0
+    measurement_sigma_ms: 1.0
+    correlation_distance_km: 300.0
+    fallback_correlation_time_h: 3.0
+    forecast_sigma0_ms: 1.5
+    forecast_variance_growth_per_hour: 0.05
+    planning_quantile: 0.5
+    confidence_z: 1.96
+    min_sigma_ms: 0.2
+    preferred_source: auto
+    use_exp_distance_decay: true
+  logging:
+    file_prefix: solar_live
+model:
+  m: 235.0
+  CdA: 0.105868
+  Crr: 0.007171
+  Crr_per_wheel: 0.0
+  P_aux: 20.896
+  gear_eta: 1.0
+  gear_ratio: 1.0
+  wheel_radius: 0.2786
+  wheel_count: 3
+  motor_count: 1
+  driven_wheel_count: 1
+  motor_type: inwheel
+  inverter_eta: 0.98
+  pv_area: 6.0
+  pv_eta_ref: 0.24
+  pv_mu_p: -0.0045
+  mppt_eta: 0.95
+  E_nom_Wh: 3011.0
+  V_min: 77.744
+  V_max: 103.231
+  I_max: 40.0
+  I_chg_min: -16.5
+  rho: 1.18
+  soc_min: 0.1
+  soc_max: 0.98
+  T_min: -20.0
+  T_max: 60.0
+  drive_mode: auto
+  drive_mode_tau_margin: 0.5
+  panel_gain: 1.019917
+  grade_scale: 0.747521
+  drive_eff_scale: 1.062714
+  regen_eff_scale: 1.062714
+  rint_scale: 0.916355
+  r_line_ohm: 0.009273
+  eta_charge: 0.97
+  headwind_gain: 0.129509
+  P_aux_stopped: 20.896
+  P_aux_night: 0.0
+  aux_night_ghi_threshold_wm2: 20.0
+  Q_nom_Ah: 33.0
+  r_polarization_ohm: 0.081748
+  polarization_tau_sec: 59.970984
+mpc:
+  dt: 600.0
+  horizon_steps: 6
+  v_max_kmh: 110.0
+  terminal_soc_min: 0.10500000000000001
+  use_measured_s: true
+  use_measured_speed: true
+  w_dv: 30.0
+  w_dv_limit: 2.0
+  dv_max_kmhps: 0.0
+  w_current: 0.01
+  soc_finish_target: 0.10500000000000001
+  soc_finish_tol: 0.005
+  w_soc_progress: 0.0
+  w_soc_terminal: 1000000000000.0
+  race_km: 3026.9
+  upper_mode: distance
+  upper_ds_km: 10.0
+  upper_horizon_km: 3026.9
+  upper_max_steps: 24
+  upper_replan_sec: 0.0
+  upper_day_end_soc_min: 0.1
+  soc_guard_margin: 0.005
+  soc_guard_mode: stop
+  hierarchical: true
+  lower_dt: 1.0
+  lower_horizon_steps: 8
+  lower_rate_hz: 1.0
+  w_track: 4.0
+  w_throttle: 0.1
+  w_throttle_rate: 0.4
+  throttle_rate_limit: 20.0
+  lower_ref_accel_limit_kmhps: 1.2
+  lower_ref_decel_limit_kmhps: 3.5
+  lower_ref_deadband_kmh: 0.1
+  speed_meas_timeout_sec: 3.0
+  distance_meas_timeout_sec: 5.0
+  battery_meas_timeout_sec: 15.0
+  speed_meas_filter_tau_sec: 0.6
+  speed_meas_max_accel_kmhps: 12.0
+  speed_meas_max_decel_kmhps: 20.0
+  distance_meas_max_rate_kmps: 0.06
+  distance_meas_max_backtrack_km: 0.02
+  battery_meas_filter_tau_sec: 1.0
+  drive_mode_min_hold_sec: 5.0
+  mhe_enabled: false
+  forecast_reload_sec: 60.0
+  replan_on_forecast_reload: false
+  upper_horizon_mode: adaptive_full_race
+  upper_adaptive_min_ds_km: 10.0
+  upper_adaptive_max_ds_km: 240.0
+  upper_adaptive_growth: 1.18
+  upper_ctrl_km: 1000.0
+  upper_max_iter: 0
+  upper_global_search_enabled: true
+  upper_global_search_mode: certify
+  upper_cem_generations: 4
+  upper_cem_population: 16
+  upper_cem_elite: 4
+  upper_local_refine_topk: 4
+  upper_cost:
+    w_wait: 1.0
+    w_travel_time: 1.0
+    w_terminal_soc_min: 30.0
+    w_day_end_soc_min: 100000.0
+    w_soc_day_max: 10000.0
+    w_soc_day_track: 0.0
+    w_speed_smooth: 30.0
+    w_dv_limit: 2.0
+    w_speed_limit: 50.0
+    w_drive_window: 100000.0
+    w_current_sq: 0.01
+    w_pack_energy: 1.0
+    w_joule_loss: 4.0
+    w_aero_energy: 0.8
+    w_mech_energy: 0.1
+    w_kinetic_pos: 2.0
+    w_pack_power_slew: 60.0
+    w_speed_quartic: 0.03
+    w_solar_headroom: 0.0
+    w_temp: 5.0
+    w_soc_terminal: 1000000000000.0
+    w_soc_floor_barrier: 0.01
+    w_uncertainty_reserve: 0.0
+    speed_quartic_scale_kmh: 80.0
+    soc_solar_headroom_max: 0.92
+    solar_headroom_power_scale_w: 1000.0
+    soc_floor_barrier_eps: 0.01
+    reserve_soc_per_hour: 0.0
+    reserve_soc_max_extra: 0.0
+    constraint_penalty: 1000000000000.0
+    objective_mode: fastest_feasible
+    w_progress_lag: 0.0
+    w_progress_terminal_lag: 0.0
+  upper_replan_km: 0.0
+  execution_soc_trajectory_guard_enabled: false
+  prediction_execution_soc_tolerance: 0.005
+  upper_shgo_samples: 0
+  upper_shgo_iters: 2
+  upper_cert_grid_levels: 10
+  upper_cert_grid_values_kmh:
+  - 55.0
+  - 60.0
+  - 64.0
+  - 66.0
+  - 67.0
+  - 68.0
+  - 69.0
+  - 70.0
+  - 75.0
+  - 80.0
+  upper_cert_max_evaluations: 11000
+  upper_cert_workers: 4
+  upper_cert_progress_interval: 25

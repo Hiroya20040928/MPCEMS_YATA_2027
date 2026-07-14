@@ -1,0 +1,276 @@
+\begin{document}
+\begin{titlepage}
+\centering
+{\Huge\bfseries 車両同定MLE 完全手計算体験書\par}
+\vspace{7mm}
+{\Large \editionlabel\par}
+\vspace{10mm}
+\begin{tcolorbox}[colback=navy!4,colframe=navy,width=0.92\textwidth]
+実走ログを入力してから、grounded base map、センサ品質判定、PV fit、battery fit、
+motion fit、11次元joint refinement、map shape correction、2831 km終端anchor、
+hold-out検証、採用map/profile出力までを、実装と同じ順序で数値計算する。
+\end{tcolorbox}
+\vfill
+対象: \texttt{scripts/run\_vehicle\_identification.py}\\
+数値核: \texttt{scripts/build\_bwsc2025\_fitted\_package.py}
+\end{titlepage}
+\tableofcontents
+\newpage
+
+\section{同定は何を最小化しているか}
+観測 $y_i$、予測 $\hat y_i(\theta)$、標準偏差 $\sigma_i$ に対し、
+独立Gaussian誤差なら負対数尤度は
+\[
+-\log L(\theta)=\frac12\sum_i
+\left(\frac{y_i-\hat y_i(\theta)}{\sigma_i}\right)^2
++\sum_i\log\sigma_i+\mathrm{const}.
+\]
+実装は外れ値に対して二乗誤差が過大支配しないようHuber損失
+\[
+\rho_\delta(r)=
+\begin{cases}\tfrac12r^2,&|r|\le\delta,\\
+\delta(|r|-\tfrac12\delta),&|r|>\delta
+\end{cases}
+\]
+と、仕様値近傍を表すprior、rest/stage/terminal anchorを組み合わせる。
+
+\question{M1}{残差 $r=[2,-1,3]$ V、$\sigma=2$ VのGaussian二乗項を求めよ。}
+\answer{$\frac12\sum(r_i/2)^2=\frac12(1+0.25+2.25)=1.75$。}
+
+\question{M2}{$\delta=3$、残差 $r=8$ のHuber損失を求め、二乗損失と比較せよ。}
+\answer{$\rho_3(8)=3(8-1.5)=19.5$。単純な$\tfrac12r^2=32$より影響を抑える。}
+
+\section{入力CSVからfit対象を作る}
+最低限の列は時刻、距離、速度、pack電圧・電流、PV電力、battery温度、位置である。
+実装はactual event YAML、control stop、トラブル、欠測、範囲外、Hampel spikeを
+列ごとの除外flagへ変換する。ある点をpower fitから除外しても、根拠があれば
+voltage fitには残せる。
+
+Hampel判定はwindow中央値 $m$、MADから
+\[
+s=1.4826\,\mathrm{median}|x_i-m|,
+\qquad |x_k-m|>n_\sigma s
+\]
+を用いる。
+
+\question{M3}{window $[9.8,10.0,10.1,9.9,25.0]$ Aで中央値、MAD、
+$n_\sigma=4$の閾値を求め、25 Aを判定せよ。}
+\answer{中央値10.0、絶対偏差$[0.2,0,0.1,0.1,15]$の中央値0.1、
+$s=0.14826$、閾値0.59304 A。$|25-10|=15$なのでspike。}
+
+\section{grounded base mapを先に固定する}
+MLEの初期mapは任意の滑らかな表ではない。motor公式試験、panel仕様、battery放電曲線、
+MPPT仕様、実測OCVから軸と値を作る。fit後mapは例として
+\[
+M_{fit}(x,y)=\mathrm{clip}\{M_{base}(x,y)
+\exp(b+a(x)+c(y))\}
+\]
+とし、全体scale $b$ と軸方向の小さなshape補正だけを許す。
+
+\question{M4}{$M_{base}=0.90,b=0.02,a=-0.01,c=0.015$の補正値を求めよ。}
+\answer{$0.90\exp(0.025)=0.92278$。効率上限が0.99ならclip不要。}
+
+\section{PV二変数fitを手で解く}
+cell温度を
+\[
+T_{cell}=T_{amb}+k_TG
+\]
+とし、base map出力 $p_i$ にpanel gain $g_p$を掛ける。
+$k_T$を固定したとき、Gaussian MLEの$g_p$は
+\[
+g_p^*=\frac{\sum_i p_i y_i}{\sum_i p_i^2}.
+\]
+演習データを $p=[400,600,800]$ W、$y=[420,610,850]$ Wとする。
+
+\question{M5}{$g_p^*$、3残差、RMSEを求めよ。}
+\answer{$g_p=1.0465517$、残差$[1.3793,-17.9310,12.7586]$ W、
+RMSE $=12.7306$ W。}
+
+実装では $(g_p,k_T)$ をbound
+$g_p\in[0.8,1.25],k_T\in[0,0.08]$ 内でL-BFGS-B最適化する。
+夜間、トラブルPV、weather不整合点はfit対象から除く。
+
+\section{一行のmotion powerを再現する}
+速度60 km/h、headwind 2 m/s、勾配1\%、
+$m=235$ kg、$C_dA=0.107523$ m$^2$、$C_{rr}=0.007638$、
+$P_{aux}=21.178$ W、$P_{pv}=500$ W、$\eta_d=0.92$、$\eta_{inv}=0.98$ とする。
+\[
+P_{pack}^{pred}=\frac{(F_{aero}+F_{roll}+F_{grade})v}
+{\eta_d\eta_{inv}}+P_{aux}-P_{pv}.
+\]
+
+\question{M6}{$F_{aero},F_{roll},F_{grade},P_{wheel},P_{pack}^{pred}$を求めよ。}
+\answer{$22.1048$ N、$17.6014$ N、$23.0445$ N、
+$1045.8444$ W、$681.1651$ W。}
+
+motion fitの6変数は
+\[
+\theta_M=[C_dA,C_{rr},P_{aux},k_{grade},k_{\eta d},k_{wind}]
+\]
+で、実装boundは概ね
+\[
+[0.07,0.15]\times[0.002,0.02]\times[10,40]\times
+[0.65,1.15]\times[0.85,1.12]\times[0,0.40].
+\]
+
+\question{M7}{$C_dA$とheadwind gain、$C_{rr}$とgrade scaleが相殺し得る理由を述べよ。}
+\answer{いずれも同じpack power残差へ寄与し、速度・風・勾配の励起が不足すると
+説明変数が共線になるため。仕様prior、広い運転領域、独立coast-down/風観測が必要。}
+
+\section{battery 5変数fit}
+電池変数は
+\[
+\theta_B=[z_0,Q_{nom},k_R,R_{line},\eta_{chg}].
+\]
+各行で観測pack電力を積分し、
+\[
+z_{k+1}=z_k-\eta(I_k)\frac{I_k\Delta t_k}{3600Q_{nom}},
+\]
+\[
+R_k=k_RR_{map}(T_k,z_k)+R_{line},\quad
+I_k=\frac{OCV(z_k)-\sqrt{OCV(z_k)^2-4R_kP_k}}{2R_k},
+\]
+\[
+V_k^{pred}=OCV(z_k)-I_kR_k
+\]
+を計算する。
+
+$OCV=96$ V、$R=0.20\,\Omega$、$P=681.165$ W、
+$z_0=0.8,Q_{nom}=33.0$ Ah、$\Delta t=600$ sとする。
+
+\question{M8}{判別式、電流、端子電圧、$z_1$を求めよ。}
+\answer{$D=8671.068$ V$^2$、$I=7.20358$ A、$V=94.5593$ V、
+$z_1=0.7636183$。}
+
+\question{M9}{観測電圧95.10 Vなら、この一点の電圧残差と$\sigma_V=1$ Vの二乗正規化残差を求めよ。}
+\answer{$r_V=95.10-94.5593=0.5407$ V、$(r_V/1)^2=0.29236$。}
+
+\section{battery 1-RC分極枝}
+静的DCIRで説明できない電圧遅れは
+\[
+\alpha=\exp(-\Delta t/\tau_p),\qquad
+V_{p,k+1}=\alpha V_{p,k}+(1-\alpha)R_pI_k,
+\]
+\[
+V_k=OCV(z_k)-I_kR_0-V_{p,k}
+\]
+で分離する。$R_p=0.060\,\Omega$、$\tau_p=60$ s、$\Delta t=5$ s、
+$V_{p,0}=0$ V、$I_0=10$ Aとする。
+
+\question{M9A}{$\alpha$、$V_{p,1}$、分極による端子電圧低下を求めよ。}
+\answer{$\alpha=e^{-5/60}=0.920044$、
+$V_{p,1}=(1-0.920044)\times0.060\times10=0.04797$ V。
+同じ電流が続けば$V_p$は定常値$R_pI=0.600$ Vへ滑らかに収束する。}
+
+\section{2831 km終端anchor}
+事故地点は全コース終端ではないが、実ログreplayの強い同定anchorである。
+終端観測 $V=88.3$ V、$I=6.3$ A、$T=11^\circ$Cと、grounded OCV/Rintから
+\[
+OCV(z)=V+I\{k_RR_{map}(T,z)+R_{line}\}
+\]
+を満たす$z$を逆算する。電圧だけのinverse OCVでは負荷電圧降下をSoC低下と誤認する。
+
+\question{M10}{$R_{total}=0.25\,\Omega$と仮定したとき、推定OCVを求めよ。}
+\answer{$OCV=88.3+6.3\times0.25=89.875$ V。この値をOCV--SoC mapへ逆補間する。}
+
+\section{11次元joint refinement}
+\[
+\theta=[z_0,Q_{nom},k_R,R_{line},\eta_{chg},
+C_dA,C_{rr},P_{aux},k_{grade},k_{\eta d},k_{wind}].
+\]
+実装のjoint objectiveは、scaleを揃えたpower RMSE、voltage RMSE、power bias、
+rest/stage/terminal anchor、prior、SoC boundを加える。
+\[
+J= w_P(RMSE_P/180)^2+w_V(RMSE_V/4)^2
++w_b(\bar r_P/75)^2+J_{anchor}+J_{prior}+J_{bound}.
+\]
+例として$RMSE_P=300$ W、$RMSE_V=5$ V、$\bar r_P=60$ W、
+$w_P=w_V=w_b=1$、追加項0なら計算する。
+
+\question{M11}{この$J$を求めよ。}
+\answer{$J=(300/180)^2+(5/4)^2+(60/75)^2
+=2.77778+1.5625+0.64=4.98028$。}
+
+\section{有限差分とparameter update}
+一変数$C_dA$について、$J(0.107)=5.20$、$J(0.108)=5.05$、
+$J(0.106)=5.41$とする。中心差分は
+\[
+\frac{\partial J}{\partial C_dA}\simeq
+\frac{J(0.108)-J(0.106)}{0.002}.
+\]
+
+\question{M12}{勾配と、学習率$10^{-4}$の単純gradient stepを求めよ。}
+\answer{勾配$-180$、更新$0.107-10^{-4}(-180)=0.125$。
+実装はこのような単純stepではなく、scale、bound、L-BFGS memory、line searchを使う。}
+
+\section{multi-startと採否}
+11次元非凸問題なので、仕様seed、段階fit seed、摂動seedを先に評価し、
+上位だけをL-BFGS-Bへ渡す。fit後map/scalarは、同じデータの目的関数だけでなく
+full replay scoreとday別検証が悪化しない場合だけ採用する。
+
+\question{M13}{seed Aの目的4.2、seed Bの3.8、seed Cの5.1でlocal topk=2なら、どれを局所最適化へ渡すか。}
+\answer{BとA。seed Cはこの段階では渡さない。}
+
+\question{M14}{map shape補正後のtraining RMSEだけ改善し、day6 hold-outと2831 km anchorが悪化した場合の採否を書け。}
+\answer{棄却。base map/scalar cycleへ戻し、summaryへrejectedと両scoreを保存する。}
+
+\section{profileへの投入経路}
+成功時は次を出力する。
+\begin{longtable}{p{0.37\linewidth}p{0.56\linewidth}}
+\toprule
+成果物&用途\\\midrule\endhead
+\nolinkurl{outputs/identification/}\newline
+\nolinkurl{adopted_maps/*.csv}&fit後drive/regen/Rint/panel/MPPT/OCV\\
+\texttt{replay\_validation.csv}&各時刻の観測/予測/残差/flag\\
+\texttt{*\_generic\_fit\_summary.yaml}&変数、bound、RMSE、anchor、day別結果\\
+\texttt{profile.yaml}&live/simが読む採用scalarとmap path\\
+\texttt{profile\_fullsim\_selflearned.yaml}&同じ車両modelを使うfullsim profile\\
+\texttt{current\_maps\_and\_coefficients.md}&人が確認する出典・係数一覧\\
+\bottomrule
+\end{longtable}
+
+\question{M15}{MLE成功後、simだけ新mapを使いliveが旧mapを使う状態が危険な理由を述べよ。}
+\answer{事前計画と実運用の予測モデルが別物になり、SoC予測・速度指令・autocalの基準が再現不能になるため。
+canonical profileを一箇所で更新し、resolved profileとhashを保存する。}
+
+\section{実行コマンドと検証順}
+\begin{lstlisting}
+powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 `
+  -Action fit `
+  -Profile project_packages\<vehicle>\profile.yaml
+
+powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 `
+  -Action simulate `
+  -Profile project_packages\<vehicle>\profile.yaml
+\end{lstlisting}
+順序はmanifest確認、入力QA、fit、replay、day別hold-out、terminal anchor、
+fullsim、shadow live、採用である。
+
+\question{M16}{fit summaryで最低限確認する5項目を書け。}
+\answer{power RMSE/bias、voltage RMSE/bias、day別残差、終端SoC/電圧anchor誤差、
+parameterがboundへ張り付いていないか。加えて残差自己相関と除外率も確認する。}
+
+\question{M17}{RMSEが小さくてもモデルが高精度と言えない三つの例を書け。}
+\answer{時刻同期ずれを別係数が吸収、$C_dA$と風gainの相殺、同一日への過適合、
+トラブル点の誤分類、非物理mapへのscale補正のうち三つ。}
+
+\question{M18}{入力から運用までを一行で書け。}
+\answer{仕様・試験からbase map作成 $\rightarrow$ 実走CSV/event/weather QA
+$\rightarrow$ PV/battery/motion段階fit $\rightarrow$ 11D joint fit
+$\rightarrow$ map shape再fit $\rightarrow$ replay/anchor/hold-out gate
+$\rightarrow$ canonical profile/map更新 $\rightarrow$ fullsim/shadow/live。}
+
+\section{根拠文献}
+\begin{thebibliography}{9}
+\bibitem{huber} P. J. Huber, Robust Estimation of a Location Parameter,
+\textit{Annals of Mathematical Statistics}, 1964.
+\bibitem{lbfgsb} R. H. Byrd, P. Lu, J. Nocedal, C. Zhu,
+A Limited Memory Algorithm for Bound Constrained Optimization,
+\textit{SIAM Journal on Scientific Computing}, 1995.
+\bibitem{plett} G. L. Plett, \textit{Battery Management Systems, Vol. I}, 2015.
+\bibitem{ljung} L. Ljung, \textit{System Identification: Theory for the User}, 2nd ed., 1999.
+\end{thebibliography}
+
+\section*{修了条件}
+M1--M18の80\%以上、かつM3、M6、M8、M10、M14、M15を正答すること。
+\end{document}

@@ -1,0 +1,188 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[top=18mm,bottom=22mm,left=18mm,right=18mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Times New Roman}
+\setCJKmainfont{Yu Gothic}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage[unicode]{hyperref}
+\title{Generic Vehicle Identification Report}
+\author{solar\_ws0129-main}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Inputs}
+\begin{itemize}
+  \item profile: \path{project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml}
+  \item manifest: \path{../../../../../data/identification/identification_manifest.yaml}
+  \item normalized replay log: \path{../../../../../data/observed/bwsc2025_observed_log_5s.csv}
+\end{itemize}
+
+\section{Adopted coefficients}
+\begin{longtable}{p{0.48\linewidth}p{0.22\linewidth}}
+\toprule
+項目 & 値 \\
+\midrule
+\endhead
+panel gain & 1.019917 \\
+tcell gain [C/(W/m^2)] & 0.057093 \\
+soc0 & 0.966219 \\
+$E_{nom}$ [Wh] & 3011.000 \\
+$Q_{nom}$ [Ah] & 33.000000 \\
+$k_{Rint}$ & 0.916355 \\
+$R_{line}$ [ohm] & 0.009273 \\
+$R_{p}$ [ohm] & 0.081748 \\
+$\tau_{p}$ [s] & 59.971 \\
+$\eta_{charge}$ & 0.970000 \\
+CdA & 0.105868 \\
+Crr & 0.007171 \\
+$P_{aux}$ [W] & 20.896 \\
+grade scale & 0.747521 \\
+drive efficiency scale & 1.062714 \\
+headwind gain & 0.129509 \\
+\bottomrule
+\end{longtable}
+
+\section{Validation}
+Unprefixed values are vehicle-model validation conditioned on measured array
+power. The end-to-end values use weather and the PV model. This separation
+prevents irradiance forecast error from being fitted as vehicle resistance.
+
+\begin{longtable}{p{0.48\linewidth}p{0.22\linewidth}}
+\toprule
+指標 & 値 \\
+\midrule
+\endhead
+power RMSE (clean) [W] & 277.370 \\
+voltage RMSE (clean) [V] & 2.169 \\
+final SoC prediction [-] & 0.535592 \\
+terminal SoC observed [-] & 0.434759 \\
+terminal SoC predicted [-] & 0.536443 \\
+terminal SoC error [-] & 0.101684 \\
+end-to-end power RMSE [W] & 335.081 \\
+end-to-end voltage RMSE [V] & 5.564 \\
+end-to-end final SoC [-] & 0.266200 \\
+\bottomrule
+\end{longtable}
+
+\section{Terminal anchor}
+\begin{longtable}{p{0.48\linewidth}p{0.32\linewidth}}
+\toprule
+項目 & 値 \\
+\midrule
+\endhead
+anchor distance [km] & 2831.000 \\
+anchor time UTC & \path{2025-08-29T05:16:00Z} \\
+anchor voltage [V] & 88.300 \\
+anchor current [A] & 6.300 \\
+anchor temperature [C] & 11.267 \\
+anchor SoC target [-] & 0.434759 \\
+\bottomrule
+\end{longtable}
+
+\section{Fit plan}
+\begin{itemize}
+  \item quality: ultra
+  \item battery restart count: 8
+  \item battery maxiter: 220
+  \item motion restart count: 10
+  \item motion maxiter: 260
+  \item joint restart count: 8
+  \item joint random start count: 28
+  \item joint local topk: 8
+  \item joint maxiter: 120
+  \item fit stride: 1
+  \item allow map-shape fit: True
+  \item post-refine enabled: True
+\end{itemize}
+
+\section{Stage anchors}
+\begin{itemize}
+  \item stage anchor count: 3
+
+  \item anchor 01: time=\path{2025-08-24T08:42:35Z}, s=535.000 km, V=95.700 V, I=-0.295 A, SoC=0.622166, dwell=1470.0 s
+  \item anchor 02: time=\path{2025-08-27T08:43:25Z}, s=2088.000 km, V=91.100 V, I=-1.010 A, SoC=0.430335, dwell=970.0 s
+  \item anchor 03: time=\path{2025-08-28T08:18:50Z}, s=2562.000 km, V=89.500 V, I=-0.770 A, SoC=0.332730, dwell=1395.0 s
+\end{itemize}
+
+\section{Day metrics}
+\begin{longtable}{p{0.10\linewidth}p{0.16\linewidth}p{0.16\linewidth}p{0.16\linewidth}p{0.16\linewidth}p{0.10\linewidth}}
+\toprule
+day & dist end [km] & final SoC & power RMSE [W] & voltage RMSE [V] & excl. power \\
+\midrule
+\endhead
+1 & 535.0 & 0.5744 & 428.25 & 1.173 & 218 \\
+2 & 1074.0 & 0.2671 & 188.29 & 1.523 & 4490 \\
+3 & 1605.0 & 0.2751 & 248.75 & 0.701 & 124 \\
+4 & 2088.0 & 0.6447 & 225.50 & 2.460 & 626 \\
+5 & 2562.0 & 0.4445 & 216.09 & 2.953 & 155 \\
+6 & 2831.0 & 0.5356 & 249.92 & 3.443 & 1522 \\
+\bottomrule
+\end{longtable}
+
+\section{Evidence bundle}
+\begin{itemize}
+  \item actual_event_yaml: \path{data/identification/evidence/actual_event_annotations.yaml}
+  \item counterfactual_event_yaml: \path{data/identification/evidence/counterfactual_no_trouble.yaml}
+  \item terminal_anchor_yaml: \path{data/identification/evidence/terminal_anchor.yaml}
+  \item grounded_map_summary_yaml: \path{data/identification/evidence/grounded_map_sources.yaml}
+  \item source_inventory_json: \path{data/identification/evidence/document_inventory.json}
+  \item notes_markdown: \path{data/identification/evidence/evidence_notes.md}
+  \item explicit drive_eff_map: \path{outputs/identification/grounded_base_maps/drive_eff_map.csv}
+  \item explicit drive_map_eco: \path{outputs/identification/grounded_base_maps/drive_eff_map_eco.csv}
+  \item explicit drive_map_power: \path{outputs/identification/grounded_base_maps/drive_eff_map_power.csv}
+  \item explicit regen_eff_map: \path{outputs/identification/grounded_base_maps/regen_eff_map.csv}
+  \item explicit regen_map_eco: \path{outputs/identification/grounded_base_maps/regen_eff_map_eco.csv}
+  \item explicit regen_map_power: \path{outputs/identification/grounded_base_maps/regen_eff_map_power.csv}
+  \item explicit rint_map: \path{outputs/identification/grounded_base_maps/Rint_T_by_soc_grounded.csv}
+  \item explicit panel_eff_map: \path{outputs/identification/grounded_base_maps/panel_eff_map.csv}
+  \item explicit mppt_eff_map: \path{outputs/identification/grounded_base_maps/mppt_eff_map.csv}
+  \item explicit ocv_soc_map: \path{outputs/identification/grounded_base_maps/ocv_soc_curve.csv}
+  \item external document: \path{inputs/external_docs/bwsc2025_20260713/analysis_zip}
+  \item external document: \path{inputs/external_docs/bwsc2025_20260713/text_zip}
+  \item external document: \path{inputs/external_docs/bwsc2025_20260713/pptx/報告会資料_2025_山下将矢.pptx}
+\end{itemize}
+
+\section{Active maps}
+\begin{itemize}
+  \item drive_eff_map: \path{outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/drive_eff_map.csv}
+  \item drive_map_eco: \path{outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/drive_eff_map_eco.csv}
+  \item drive_map_power: \path{outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/drive_eff_map_power.csv}
+  \item regen_eff_map: \path{outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/regen_eff_map.csv}
+  \item regen_map_eco: \path{outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/regen_eff_map_eco.csv}
+  \item regen_map_power: \path{outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/regen_eff_map_power.csv}
+  \item panel_eff_map: \path{outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/panel_eff_map.csv}
+  \item mppt_eff_map: \path{outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/mppt_eff_map.csv}
+  \item rint_map: \path{outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/Rint_T_by_soc_fitted_grounded.csv}
+  \item ocv_soc_map: \path{outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/ocv_soc_curve.csv}
+\end{itemize}
+
+\section{Grounded map provenance}
+\begin{itemize}
+  \item grounded map summary yaml: \path{outputs/identification/runs/mle15_dcir_uncertain_terminal/grounded_base_maps/grounded_map_sources.yaml}
+\end{itemize}
+
+\section{Post refinement}
+\begin{longtable}{p{0.48\linewidth}p{0.22\linewidth}}
+\toprule
+項目 & 値 \\
+\midrule
+\endhead
+accepted & False \\
+panel gain factor & 1.00000 \\
+CdA factor & 1.00000 \\
+Crr factor & 1.00000 \\
+drive efficiency factor & 1.00000 \\
+headwind factor & 1.00000 \\
+$E_{nom}$ factor & 1.00000 \\
+$R_{int}$ factor & 1.00000 \\
+\bottomrule
+\end{longtable}
+
+\section{Outputs}
+summary yaml は \path{../bwsc2025_fitted_mle13_grounded_segmented_generic_fit_summary.yaml}、
+current maps and coefficients は \path{current_maps_and_coefficients.md} に保存した。
+
+\end{document}

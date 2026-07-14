@@ -1,0 +1,66 @@
+events:
+- label: day2_front_mppt_crimp_fault
+  kind: trouble_stop_and_reduced_generation
+  start_local: '2025-08-25T11:23:55'
+  end_local: '2025-08-25T17:33:55'
+  timezone: Australia/Darwin
+  s_km: 0.0
+  fit_flags:
+    exclude_power_fit: true
+    exclude_voltage_fit: false
+    exclude_weather_fit: true
+  notes:
+  - BWSC2025 時系列別メモ.pdf より、11:23:55 に前系統の集中MPPTかしめ不足箇所が外れ、17:33:55 に復旧。
+  - 報告会資料では『発電量約200W減少』『総損失880Wh』と整理されている。
+- label: day4_low_soc_charge_stop
+  kind: strategy_stop
+  start_local: '2025-08-27T15:30:00'
+  end_local: '2025-08-27T16:20:00'
+  timezone: Australia/Darwin
+  s_km: 2053.0
+  fit_flags:
+    exclude_power_fit: true
+    exclude_voltage_fit: false
+    exclude_weather_fit: false
+  notes:
+  - BWSC2025 時系列別メモ.pdf では『充電残量ピンチ』による 50 分停止。
+  - 報告会資料では、トラブルなし想定なら 15:30 時点で残量 45% 程度で、この停車は不要と整理されている。
+- label: day5_delayed_start_for_charge
+  kind: strategy_charge_delay
+  start_local: '2025-08-28T07:16:00'
+  end_local: '2025-08-28T08:35:00'
+  timezone: Australia/Darwin
+  s_km: 2088.0
+  fit_flags:
+    exclude_power_fit: false
+    exclude_voltage_fit: false
+    exclude_weather_fit: false
+  notes:
+  - BWSC2025 時系列別メモ.pdf より、朝充電で 35 分追加し出走を遅らせた。
+  - 報告会資料では、Day2/Day4 の大トラブルが無ければこの追加遅延は不要としている。
+- label: day6_electrical_trouble_stop
+  kind: trouble_stop
+  start_local: '2025-08-29T09:08:00'
+  end_local: '2025-08-29T10:18:00'
+  timezone: Australia/Darwin
+  s_km: 2584.0
+  fit_flags:
+    exclude_power_fit: true
+    exclude_voltage_fit: true
+    exclude_weather_fit: false
+  notes:
+  - BWSC2025 時系列別メモ.pdf より、ZP の V 表示異常で 70 分停止。
+  - 報告会資料でも Day6 電装系トラブルとして整理されている。
+- label: retire_at_2831km
+  kind: retire_event
+  start_local: '2025-08-29T14:46:00'
+  end_local: '2025-08-29T14:46:00'
+  timezone: Australia/Darwin
+  s_km: 2831.0
+  fit_flags:
+    exclude_power_fit: true
+    exclude_voltage_fit: false
+    exclude_weather_fit: false
+  notes:
+  - 実走リタイア地点は 2831 km。
+  - 報告会資料では、ここでの残エネルギー推定から 2961 km 程度までの到達可能性を検討している。

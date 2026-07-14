@@ -1,0 +1,7 @@
+maps:
+  drive_eff_map: {base_csv: maps/drive_eff_map.csv, source_documents: [], derivation: null}
+  regen_eff_map: {base_csv: maps/regen_eff_map.csv, source_documents: [], derivation: null}
+  rint_map: {base_csv: maps/rint_map.csv, source_documents: [], derivation: null}
+  ocv_soc_map: {base_csv: maps/ocv_soc_curve.csv, source_documents: [], derivation: null}
+  panel_eff_map: {base_csv: maps/panel_eff_map.csv, source_documents: [], derivation: null}
+  mppt_eff_map: {base_csv: maps/mppt_eff_map.csv, source_documents: [], derivation: null}
