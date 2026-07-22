@@ -93,6 +93,9 @@ def _setup(context):
                     "stop_after_rows": int(replay_cfg.get("stop_after_rows", 0)),
                     "auto_start": False,
                     "max_packets_per_tick": int(replay_cfg.get("max_packets_per_tick", 200)),
+                    "replay_source": str(
+                        replay_cfg.get("replay_source", "historical_measured_trajectory")
+                    ),
                 }
             ],
         )

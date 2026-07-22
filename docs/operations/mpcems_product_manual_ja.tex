@@ -15,6 +15,8 @@ MPCEMSは、実車ログ、部品諸元、route、気象、競技規則を一つ
 \section{入力の絶対規則}
 CSVはUTF-8、半角comma、1行目header、2行目からdata、単位行なし、小数点periodとする。必須セルを空欄にしない。時刻は\texttt{2027-08-22T22:30:00Z}形式のUTC、時刻と距離は昇順、重複なしとする。正式仕様は\texttt{config/operational\_data\_contracts.yaml}であり、文章と不一致なら機械契約を優先し、文書不具合として報告する。
 \section{入力ファイル}
+全入力の独立雛形と記入例は\path{templates/README_ja.md}、機械可読の同梱一覧は
+\path{templates/input_template_manifest.yaml}にある。空projectにも同じ投入先ファイルを同梱している。
 \begin{longtable}{p{38mm}p{45mm}p{75mm}}\toprule
 ファイル&必須列&規則\\\midrule\endhead
 observed replay&time\_utc,s\_km,speed\_kmh,slope\_pct,headwind\_archive\_ms,GHI\_archive,Tamb\_archive\_C,solar\_power\_w\_obs,battery\_current\_a,battery\_voltage\_v,dt\_sec&最低300行、中央値5秒以下、放電電流を正\\

@@ -127,6 +127,7 @@ live:
     telemetry_timeout_sec: 7.0
   sils_replay:
     csv_path: data/privileged/bwsc2025_replay_validation_5s.csv
+    replay_source: bwsc2025_measured_trajectory
     auto_start: false
     replay_rate: 1.0
     start_row: 0

@@ -1,5 +1,8 @@
 # BWSC 2027 空プロジェクト
 
+個別入力の記入例はリポジトリ直下の`templates/README_ja.md`を参照します。
+このprojectには`data/known/engineering_map_priors.yaml`を含む全入力先があります。
+
 このディレクトリは未入力状態です。`profile.yaml`の`REPLACE_ME`、ゼロのmodel値、空CSV、空drive windowが残る限り、本番起動gateは必ず失敗します。ゼロやtutorial値を実車値として流用しないでください。
 
 最初にリポジトリ直下の日本語取扱説明書 `docs/operations/mpcems_product_manual_ja.pdf` と詳細版 `docs/operations/README_ja.md` を読みます。

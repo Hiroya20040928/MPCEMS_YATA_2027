@@ -1,5 +1,8 @@
 # BWSC2025 タイムトラベルSILS実習プロジェクト
 
+個別入力ファイルの独立雛形と記入例は`templates/README_ja.md`、同梱一覧は
+`templates/input_template_manifest.yaml`にあります。
+
 このディレクトリは `other_template` を複製した空プロジェクトから作られています。担当者が工程を一つずつ手作業で実行し、各工程の入力、実行プログラム、生成物、合否を確認するためのものです。一括自動実行コマンドは用意していません。
 
 完全版取扱説明書は `docs/operations/bwsc2025_time_travel_sils_manual_ja.pdf` です。

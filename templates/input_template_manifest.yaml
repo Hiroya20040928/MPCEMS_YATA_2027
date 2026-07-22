@@ -1,0 +1,42 @@
+schema_version: 1
+instructions: templates/README_ja.md
+required_template_files:
+  - templates/vehicle_parameters_template.yaml
+  - templates/component_catalog_template.csv
+  - templates/sensor_catalog_template.csv
+  - templates/engineering_map_priors_template.yaml
+  - templates/aux_load_profile_template.csv
+  - templates/battery_thermal_template.yaml
+  - templates/identification_manifest_template.yaml
+  - templates/identification/actual_event_annotations_template.yaml
+  - templates/identification/battery_pulse_template.csv
+  - templates/identification/battery_rest_template.csv
+  - templates/identification/counterfactual_no_trouble_template.yaml
+  - templates/identification/drive_timeseries_template.csv
+  - templates/identification/evidence_notes_template.md
+  - templates/identification/gps_track_template.csv
+  - templates/identification/grounded_map_sources_template.yaml
+  - templates/identification/observed_replay_log_template.csv
+  - templates/identification/panel_sweep_template.csv
+  - templates/identification/source_map_catalog_template.csv
+  - templates/identification/terminal_anchor_template.yaml
+  - templates/route_waypoints_template.csv
+  - templates/route_profile_template.csv
+  - templates/speed_profile_template.csv
+  - templates/forecast_10min_template.csv
+  - templates/forecast_time_distance_grid_template.csv
+  - templates/control_stops_template.yaml
+  - templates/drive_schedule_template.yaml
+  - templates/historical_sils_replay_template.csv
+  - templates/drive_eff_map_template.csv
+  - templates/regen_eff_map_template.csv
+  - templates/rint_map_template.csv
+  - templates/panel_eff_map_template.csv
+  - templates/mppt_eff_map_template.csv
+  - templates/ocv_soc_curve_template.csv
+  - templates/motor_tau_limit_template.csv
+  - templates/solar_params_template.yaml
+  - templates/rpi_gateway_template.yaml
+  - templates/rpi/install_gateway.sh
+  - templates/rpi/mpcems-gateway.service
+  - templates/network/esp32_planner_receiver_example.ino

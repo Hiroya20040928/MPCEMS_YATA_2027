@@ -1,0 +1,5 @@
+schema_version: 1
+maps: {}
+rules:
+  - Copy entries from templates/engineering_map_priors_template.yaml.
+  - Unknown regions remain unapproved until measured.

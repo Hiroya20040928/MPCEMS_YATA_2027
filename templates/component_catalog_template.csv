@@ -1,0 +1,2 @@
+component_id,category,manufacturer,product_name,model_number,quantity,datasheet_file,datasheet_revision,source_url,verified_utc,notes
+BATTERY_001,battery,REPLACE_ME,REPLACE_ME,REPLACE_ME,1,datasheets/REPLACE_ME.pdf,REPLACE_ME,REPLACE_ME,2027-01-01T00:00:00Z,

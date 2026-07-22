@@ -69,6 +69,13 @@ identification:
   input_dir: data/identification/raw
   output_dir: outputs/identification
 live:
+  sils_replay:
+    csv_path: data/identification/raw/observed_replay_log.csv
+    replay_source: historical_measured_trajectory
+    replay_rate: 1.0
+    start_row: 0
+    stop_after_rows: 0
+    max_packets_per_tick: 200
   use_distance_node: true
   distance:
     publish_rate_hz: 2.0

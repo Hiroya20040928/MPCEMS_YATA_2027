@@ -23,6 +23,10 @@ MLE35以降のpromotion、GPU速度計画探索、mesh convergence、GPU accepta
 `tutorial/assets/tutorial_project/` にあります。`reset` 後、YATA版はチュートリアル開始前の
 MLE15同梱状態へ戻ります。MLE15の高精度gateがfalseである点は従来どおりで、本番採用を意味しません。
 
+既知諸元、センサ、同定、route、予報、停止、schedule、map、履歴SILS、Pi設定の
+全雛形と記入例は`templates/README_ja.md`にあります。同梱完全性は
+`templates/input_template_manifest.yaml`と自動テストで確認します。
+
 BWSC2025実走ログをproduction UDP経路へ手動投入する時系列SILSは、
 `project_packages/bwsc2025_time_travel_sils/README.md`を工程1から順番に実行します。
 完全版取扱説明書は `docs/operations/bwsc2025_time_travel_sils_manual_ja.pdf` です。

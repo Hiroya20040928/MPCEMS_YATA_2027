@@ -1,0 +1,15 @@
+schema_version: 1
+maps:
+  drive_efficiency:
+    source_id: REPLACE_ME
+    source_file: datasheets/REPLACE_ME.pdf
+    interpolation: bilinear
+    extrapolation: forbidden
+  regen_efficiency:
+    source_id: REPLACE_ME
+    source_file: datasheets/REPLACE_ME.pdf
+    interpolation: bilinear
+    extrapolation: forbidden
+rules:
+  - Record every digitized manufacturer curve and bench measurement.
+  - Keep unknown regions null until measured; do not invent optimistic efficiency.

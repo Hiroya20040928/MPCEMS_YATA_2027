@@ -18,6 +18,11 @@ from std_srvs.srv import Trigger
 from .virtual_clock import format_utc
 
 
+THROTTLE_KEYS = ("throttle_pct", "throttle_cmd_pct", "throttle_opening_pct")
+MEASURED_SOC_KEYS = ("soc_meas", "battery_soc_meas")
+RETROSPECTIVE_SOC_KEYS = ("soc_pred",)
+
+
 def _finite(row: dict, *keys: str) -> float | None:
     for key in keys:
         try:
@@ -61,6 +66,7 @@ class HistoricalTelemetryReplayNode(Node):
         self.declare_parameter("auto_start", False)
         self.declare_parameter("timer_period_sec", 0.05)
         self.declare_parameter("max_packets_per_tick", 200)
+        self.declare_parameter("replay_source", "historical_measured_trajectory")
 
         self.rows = load_replay_rows(str(self.get_parameter("csv_path").value))
         self.target = (
@@ -72,6 +78,21 @@ class HistoricalTelemetryReplayNode(Node):
         requested_count = max(0, int(self.get_parameter("stop_after_rows").value))
         self.end_row = min(len(self.rows), self.start_row + requested_count) if requested_count else len(self.rows)
         self.max_packets_per_tick = max(1, int(self.get_parameter("max_packets_per_tick").value))
+        self.replay_source = str(self.get_parameter("replay_source").value)
+        self.throttle_available = any(
+            _finite(row, *THROTTLE_KEYS) is not None for row in self.rows
+        )
+        measured_soc_available = any(
+            _finite(row, *MEASURED_SOC_KEYS) is not None for row in self.rows
+        )
+        retrospective_soc_available = any(
+            _finite(row, *RETROSPECTIVE_SOC_KEYS) is not None for row in self.rows
+        )
+        self.soc_source = (
+            "measured"
+            if measured_soc_available
+            else ("retrospective_model_prediction" if retrospective_soc_available else "unavailable")
+        )
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.session_id = str(uuid.uuid4())
         self.sequence = 0
@@ -156,9 +177,9 @@ class HistoricalTelemetryReplayNode(Node):
             "ts_unix": now_unix,
             "timestamp_utc": pd.Timestamp.now(tz="UTC").isoformat().replace("+00:00", "Z"),
             "historical_time_utc": self._iso(row["_time_utc"]),
-            "replay_source": "bwsc2025_measured_trajectory",
-            "throttle_available": False,
-            "soc_source": "retrospective_model_prediction",
+            "replay_source": self.replay_source,
+            "throttle_available": self.throttle_available,
+            "soc_source": self.soc_source,
         }
         aliases = {
             "speed_kmh": ("speed_kmh",),
@@ -166,7 +187,8 @@ class HistoricalTelemetryReplayNode(Node):
             "lat": ("lat",),
             "lon": ("lon",),
             "alt_m": ("alt_m", "altitude_m"),
-            "soc": ("soc_meas", "soc_pred"),
+            "soc": (*MEASURED_SOC_KEYS, *RETROSPECTIVE_SOC_KEYS),
+            "throttle_pct": THROTTLE_KEYS,
             "batt_current_a": ("battery_current_a_obs", "battery_current_a"),
             "batt_voltage_v": ("battery_voltage_v_obs", "battery_voltage_v"),
             "solar_power_w": ("solar_power_w_obs",),
@@ -193,8 +215,8 @@ class HistoricalTelemetryReplayNode(Node):
             "total_rows": int(len(self.rows)),
             "replay_rate": float(self.rate),
             "historical_time_utc": self._iso(self.current_virtual),
-            "throttle_available": False,
-            "soc_source": "retrospective_model_prediction",
+            "throttle_available": self.throttle_available,
+            "soc_source": self.soc_source,
         }
         self.pub_status.publish(String(data=json.dumps(status, ensure_ascii=False)))
 

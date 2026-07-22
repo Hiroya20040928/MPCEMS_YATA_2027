@@ -49,6 +49,8 @@ MPC、走行schedule、風補正は履歴UTCを参照する。
 SILS launchは送信先hostを強制的に\texttt{127.0.0.1}へ固定する。プロファイルに実車IPが残っていてもSILSからは送らない。
 
 \section{入力共通規則}
+全入力の独立雛形と記入例は\path{templates/README_ja.md}、機械可読の同梱一覧は
+\path{templates/input_template_manifest.yaml}にある。
 全CSVはUTF-8、カンマ区切り、1行目header、2行目からdata、単位行なし、小数点periodである。
 必須値は空欄不可。時刻は\texttt{2025-08-23T22:51:20Z}形式のRFC3339 UTCとする。
 未知の物理値は0で埋めず\texttt{null}にし、source IDと不確かさを記録する。

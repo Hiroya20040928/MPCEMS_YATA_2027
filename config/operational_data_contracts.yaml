@@ -83,3 +83,4 @@ known_inputs:
   - data/known/vehicle_parameters.yaml
   - data/known/component_catalog.csv
   - data/known/sensor_catalog.csv
+  - data/known/engineering_map_priors.yaml

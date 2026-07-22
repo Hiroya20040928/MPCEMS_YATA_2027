@@ -1,5 +1,9 @@
 # other_template
 
+Input examples for every file are listed in `templates/README_ja.md`.
+This project includes every input destination, including
+`data/known/engineering_map_priors.yaml`.
+
 This package is intentionally blank and is meant to be filled by the team.
 
 ## Primary entry point
