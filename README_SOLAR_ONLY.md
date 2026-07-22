@@ -2,6 +2,22 @@
 
 PASSO・燃料計・磁気カプラ系を除外し、ソーラーカーEMSの同定、事前シミュレーション、ROS 2ライブ運用、記録、表示だけを残した配布版です。
 
+## 未昇格機能とチュートリアル
+
+MLE35以降、GPU CEM、mesh convergence、GPU acceptanceなどの未昇格実装は含めません。
+同じファイル名と入出力の役割を示す安全停止型ダミーを置き、通常実行では終了コード2を返します。
+一覧は `config/release_feature_status.yaml` にあります。
+
+```powershell
+.\Tutorial.ps1 -Action init
+.\Tutorial.ps1 -Action run-all
+.\Tutorial.ps1 -Action status
+.\Tutorial.ps1 -Action reset
+```
+
+日本語教材は `docs/tutorial/solar_mpc_tutorial_ja.pdf` です。`reset` は教材作業projectと教材成果物だけを削除し、
+この配布版をチュートリアル開始前のMLE15同梱状態へ戻します。
+
 ## 最初に読むもの
 - 全モード・構造・数式: `docs/solar_all_in_one_manual/solar_all_in_one_manual.pdf`
 - Windows/Ubuntu導入と運用手順: `docs/deployment_operation_manual/solar_mpc_deployment_operation_manual.pdf`
@@ -9,17 +25,18 @@ PASSO・燃料計・磁気カプラ系を除外し、ソーラーカーEMSの同
 - MLE手計算問題・解答用紙・解答: `docs/mle_hand_calculation_workbook/`
 - 全ファイル一覧と役割: `docs/package_inventory/package_source_inventory.md`
 
-## BWSC 2025検証済み入口
-- 標準入口（MLE15同期済み）: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml`
-- 運用・再同定モデル: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml`
-- 3026.9 km有限集合証明用: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml`
+## MLE15研究再現入口（本番未承認）
+- 既定の本番入口ではありません。独立モデル検証ゲートが未合格のため、live運用へ指定しないでください。
+- 研究再現用入口: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml`
+- 再同定比較用: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml`
+- 3026.9 km有限候補集合の研究用: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml`
 - 統合報告書: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/outputs/reports/profile_mle15_fastest_certified_fit_fullsim_report.pdf`
 - 注意: 2831 kmの終端SoCは複数の観測チャネルをランダム効果モデルで統合しています。同期済みBMS coulomb countがない限り、狭い誤差幅を断定せず、報告書の95%区間を運用上の不確かさとして扱ってください。
 
 ## 基本コマンド
 - 同定: `python scripts/run_vehicle_identification.py --profile project_packages/<vehicle>/profile.yaml`
 - 事前シミュレーション: `powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action simulate -Profile project_packages/<vehicle>/profile.yaml`
-- Wi-Fiライブ: `powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Mode live_wifi -Action up -Profile project_packages/<vehicle>/profile.yaml`
+- Wi-Fiライブ（全独立ゲート合格後のみ）: `powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Mode live_wifi -Action up -Profile <independently-approved-profile.yaml>`
 - 監査: `python scripts/audit_solar_package.py`
 - テスト: `python -m pytest -q`
 

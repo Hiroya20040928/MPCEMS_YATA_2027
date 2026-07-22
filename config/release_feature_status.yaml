@@ -1,0 +1,63 @@
+schema_version: 1
+release_policy: operational_code_only
+description_ja: >-
+  本番昇格が完了していない機能は実装を配布せず、安全停止型のダミーCLIだけを収録する。
+  ダミーは通常実行で終了コード2を返し、--tutorial指定時だけ契約確認用の成果物を生成する。
+operational:
+  - scripts/solar_sim.py
+  - scripts/run_identification_pipeline.py
+  - scripts/run_vehicle_identification.py
+  - scripts/fetch_weather_forecast.py
+  - scripts/tune_upper_planner_weights.py
+  - scripts/audit_solar_package.py
+  - launch/solarcar_sim.launch.py
+  - launch/solar_measurement.launch.py
+  - launch/solar_race_live.launch.py
+  - launch/solar_race_live_wifi.launch.py
+placeholders:
+  - path: scripts/promote_identification_run.py
+    role: identification_promotion
+  - path: scripts/check_model_validation_gate.py
+    role: independent_model_validation
+  - path: scripts/enrich_replay_weather_components.py
+    role: historical_weather_enrichment
+  - path: scripts/audit_identification_residuals.py
+    role: residual_audit
+  - path: scripts/compare_identification_runs.py
+    role: identification_run_comparison
+  - path: scripts/create_operational_fine_profile.py
+    role: operational_profile_generation
+  - path: scripts/check_policy_weather_input.py
+    role: policy_weather_gate
+  - path: scripts/gpu_upper_policy_search.py
+    role: gpu_policy_search
+  - path: scripts/validate_gpu_upper_policy_candidates.py
+    role: gpu_candidate_validation
+  - path: scripts/run_upper_mesh_convergence.py
+    role: mesh_convergence
+  - path: scripts/generate_gpu_acceptance_report.py
+    role: gpu_acceptance_report
+  - path: scripts/generate_execution_dependency_manifest.py
+    role: execution_dependency_manifest
+  - path: scripts/audit_execution_dependency_manifest.py
+    role: execution_dependency_audit
+  - path: scripts/package_execution_dependencies.py
+    role: execution_dependency_packaging
+  - path: scripts/import_bom_satellite_solar.py
+    role: bom_weather_import
+  - path: scripts/normalize_bwsc2025_field_evidence.py
+    role: field_evidence_normalization
+  - path: scripts/run_vehicle_identification_cpu.sbatch
+    role: slurm_identification
+  - path: scripts/benchmark_gpu_upper_policy_cuda_graph.sbatch
+    role: cuda_graph_benchmark
+  - path: scripts/submit_solar_gpu_multifidelity_campaign.sh
+    role: gpu_multifidelity_submission
+  - path: scripts/run_solar_gpu_acceptance_pipeline.sbatch
+    role: gpu_acceptance_pipeline
+  - path: scripts/setup_can.sh
+    role: can_setup
+  - path: scripts/can_smoke_test.sh
+    role: can_smoke_test
+  - path: scripts/setup_gpu_server_env.sh
+    role: gpu_server_environment

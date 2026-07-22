@@ -1,0 +1,4 @@
+irradiance_wm2,temp_c,efficiency
+200,25,0.220
+600,35,0.210
+1000,45,0.200

@@ -1,0 +1,53 @@
+meta:
+  name: tutorial_synthetic_solarcar
+  purpose: Tutorial only. Never use for operational control.
+  tutorial: true
+  operational: false
+paths:
+  route_waypoints_csv: data/route/route_waypoints.csv
+  route_profile_csv: data/route/route_profile.csv
+  speed_profile_csv: data/route/speed_profile.csv
+  forecast_csv: data/weather/forecast_10min.csv
+  stop_yaml: data/race/control_stops.yaml
+  drive_schedule_yaml: data/race/drive_schedule.yaml
+  drive_eff_map: maps/drive_eff_map.csv
+  regen_eff_map: maps/regen_eff_map.csv
+  rint_map: maps/rint_map.csv
+  panel_eff_map: maps/panel_eff_map.csv
+  mppt_eff_map: maps/mppt_eff_map.csv
+  ocv_soc_map: maps/ocv_soc_curve.csv
+runtime:
+  forecast_time_mode: absolute
+  forecast_time_tz: UTC
+simulation:
+  start_utc: '2027-01-15T00:00:00Z'
+  start_s_km: 0.0
+  soc0: 0.90
+  Tb0: 28.0
+  v0_kmh: 34.0
+  output_dir: outputs/tutorial_simulation
+  output_prefix: tutorial
+model:
+  m: 260.0
+  CdA: 0.16
+  Crr: 0.004
+  wheel_radius: 0.28
+  P_aux: 24.0
+  P_aux_stopped: 12.0
+  pv_area: 4.0
+  pv_eta_ref: 0.22
+  E_nom_Wh: 5000.0
+  Q_nom_Ah: 50.0
+  V_min: 80.0
+  V_max: 120.0
+  I_max: 40.0
+  I_chg_min: -20.0
+mpc:
+  race_km: 4.0
+  v_max_kmh: 50.0
+  terminal_soc_min: 0.20
+  upper_mode: distance
+  upper_ds_km: 1.0
+  upper_horizon_km: 4.0
+  upper_max_steps: 4
+  upper_global_search_enabled: false

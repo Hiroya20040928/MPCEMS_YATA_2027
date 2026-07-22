@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-07-14T23:08:42.180545+00:00",
-  "python_files_parsed": 69,
+  "generated_utc": "2026-07-22T04:17:56.552976+00:00",
+  "python_files_parsed": 86,
   "counts": {
-    "PASS": 41,
+    "PASS": 43,
     "WARN": 0,
     "ERROR": 0
   },
@@ -11,7 +11,7 @@
       "severity": "PASS",
       "check": "python_parse",
       "path": ".",
-      "detail": "69 Python files parsed"
+      "detail": "86 Python files parsed"
     },
     {
       "severity": "PASS",
@@ -252,6 +252,18 @@
       "check": "blank_template",
       "path": "project_packages/other_template",
       "detail": "14 route/weather/map/replay files are schema-only"
+    },
+    {
+      "severity": "PASS",
+      "check": "release_feature_ledger",
+      "path": "config/release_feature_status.yaml",
+      "detail": "23 unreleased roles have fail-closed placeholders"
+    },
+    {
+      "severity": "PASS",
+      "check": "tutorial_skeleton",
+      "path": "tutorial",
+      "detail": "Japanese TeX/PDF guide, runner, and complete synthetic project are present"
     }
   ]
 }

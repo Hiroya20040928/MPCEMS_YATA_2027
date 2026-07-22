@@ -21,6 +21,7 @@ TOP_LEVEL_FILES = [
     "Install-SolarSim.ps1",
     "README.md",
     "SolarSim.ps1",
+    "Tutorial.ps1",
     "package.xml",
     "pytest.ini",
     "requirements-dev.txt",
@@ -39,6 +40,7 @@ TOP_LEVEL_DIRS = [
     "scripts",
     "templates",
     "tests",
+    "tutorial",
 ]
 
 DOC_DIRS = [
@@ -48,6 +50,7 @@ DOC_DIRS = [
     "docs/mle_hand_calculation_workbook",
     "docs/deployment_operation_manual",
     "docs/package_inventory",
+    "docs/tutorial",
 ]
 
 PROJECT_PACKAGES = [
@@ -96,10 +99,9 @@ REMOVE_FILES = [
     "mpc_solarcar/config_wizard_node.py",
     "mpc_solarcar/throttle_advisory_node.py",
     "mpc_solarcar/panel_node.py",
-    "scripts/setup_can.sh",
-    "scripts/can_smoke_test.sh",
     "scripts/obd_scan.py",
     "scripts/postprocess_fuel.py",
+    "scripts/reevaluate_fourier_gpu_candidates.py",
     "docs/solar_all_in_one_manual/solar_all_in_one_manual.aux",
     "docs/solar_all_in_one_manual/solar_all_in_one_manual.log",
     "docs/solar_all_in_one_manual/solar_all_in_one_manual.out",
@@ -492,9 +494,10 @@ def patch_mpc_node(dst_root: Path) -> None:
         1,
     )
     mode_dispatch = """        self.declare_parameter('passo_mode', False)\n        self.passo_mode = bool(self.get_parameter('passo_mode').value)\n        if self.passo_mode:\n            self._init_passo()\n        else:\n            self._init_solar()\n"""
-    if mode_dispatch not in text:
+    if mode_dispatch in text:
+        text = text.replace(mode_dispatch, "        self._init_solar()\n", 1)
+    elif "        self._init_solar()\n" not in text or "passo_mode" in text:
         raise RuntimeError("MPC mode dispatch block was not found while creating the solar-only package")
-    text = text.replace(mode_dispatch, "        self._init_solar()\n", 1)
 
     marker = "    # -------------------- passo mode --------------------\n"
     main_marker = "\ndef main():\n"
@@ -519,11 +522,18 @@ def write_readme(dst_root: Path, removed: list[str]) -> None:
         "- MPC手計算問題・解答用紙・解答: `docs/complete_flow_workbook/`",
         "- MLE手計算問題・解答用紙・解答: `docs/mle_hand_calculation_workbook/`",
         "- 全ファイル一覧と役割: `docs/package_inventory/package_source_inventory.md`",
+        "- 合成データ操作チュートリアル: `docs/tutorial/solar_mpc_tutorial_ja.pdf`",
         "",
-        "## BWSC 2025検証済み入口",
-        "- 標準入口（MLE15同期済み）: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml`",
-        "- 運用・再同定モデル: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml`",
-        "- 3026.9 km有限集合証明用: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml`",
+        "## 未昇格機能",
+        "- MLE35以降、GPU速度計画探索、mesh convergence、GPU acceptanceの実装は含めません。",
+        "- `config/release_feature_status.yaml` に列挙した安全停止型ダミーが通常実行で終了コード2を返します。",
+        "- `--tutorial` で作る契約成果物は `operational: false` であり、本番採用できません。",
+        "",
+        "## MLE15研究再現入口（本番未承認）",
+        "- 既定の本番入口ではありません。独立モデル検証ゲートが未合格のため、live運用へ指定しないでください。",
+        "- 研究再現用入口: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml`",
+        "- 再同定比較用: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml`",
+        "- 3026.9 km有限候補集合の研究用: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml`",
         "- 統合報告書: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/outputs/reports/profile_mle15_fastest_certified_fit_fullsim_report.pdf`",
         "- 注意: 2831 kmの終端SoCは複数の観測チャネルをランダム効果モデルで統合しています。同期済みBMS coulomb countがない限り、狭い誤差幅を断定せず、報告書の95%区間を運用上の不確かさとして扱ってください。",
         "",
@@ -533,6 +543,7 @@ def write_readme(dst_root: Path, removed: list[str]) -> None:
         "- Wi-Fiライブ: `powershell -ExecutionPolicy Bypass -File .\\SolarSim.ps1 -Mode live_wifi -Action up -Profile project_packages/<vehicle>/profile.yaml`",
         "- 監査: `python scripts/audit_solar_package.py`",
         "- テスト: `python -m pytest -q`",
+        "- 教材: `.\\Tutorial.ps1 -Action init`、`.\\Tutorial.ps1 -Action run-all`、`.\\Tutorial.ps1 -Action reset`",
         "",
         "## 同梱範囲",
         "- 上位/下位MPC、offline simulation、live/live_wifi、logger、dashboard、同定パイプライン、空テンプレート、全資料を含みます。",

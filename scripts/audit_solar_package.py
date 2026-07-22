@@ -225,6 +225,53 @@ def audit_blank_templates(findings: list[Finding]) -> None:
             add(findings, "PASS", "blank_template", root, f"{len(files)} route/weather/map/replay files are schema-only")
 
 
+def audit_release_skeleton(findings: list[Finding]) -> None:
+    ledger_path = ROOT / "config" / "release_feature_status.yaml"
+    try:
+        ledger = yaml.safe_load(ledger_path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:
+        add(findings, "ERROR", "release_feature_ledger", ledger_path, str(exc))
+        return
+    placeholders = list(ledger.get("placeholders", []) or [])
+    missing = [
+        str(item.get("path", ""))
+        for item in placeholders
+        if not (ROOT / str(item.get("path", ""))).is_file()
+    ]
+    if missing:
+        add(findings, "ERROR", "release_feature_ledger", ledger_path, f"missing placeholders: {missing}")
+    else:
+        add(
+            findings,
+            "PASS",
+            "release_feature_ledger",
+            ledger_path,
+            f"{len(placeholders)} unreleased roles have fail-closed placeholders",
+        )
+
+    tutorial_required = (
+        "Tutorial.ps1",
+        "scripts/tutorial_mode.py",
+        "docs/tutorial/README.md",
+        "docs/tutorial/solar_mpc_tutorial_ja.tex",
+        "docs/tutorial/solar_mpc_tutorial_ja.pdf",
+        "tutorial/assets/tutorial_project/profile.yaml",
+        "tutorial/assets/tutorial_project/data/weather/forecast_10min.csv",
+        "tutorial/assets/tutorial_project/maps/drive_eff_map.csv",
+    )
+    tutorial_missing = [raw for raw in tutorial_required if not (ROOT / raw).is_file()]
+    if tutorial_missing:
+        add(findings, "ERROR", "tutorial_skeleton", ROOT / "tutorial", f"missing: {tutorial_missing}")
+    else:
+        add(
+            findings,
+            "PASS",
+            "tutorial_skeleton",
+            ROOT / "tutorial",
+            "Japanese TeX/PDF guide, runner, and complete synthetic project are present",
+        )
+
+
 def write_report(output_dir: Path, python_count: int, findings: list[Finding]) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc).isoformat()
@@ -270,6 +317,7 @@ def main() -> int:
             continue
         audit_profile(findings, ROOT / raw)
     audit_blank_templates(findings)
+    audit_release_skeleton(findings)
     write_report(output_dir, count, findings)
     errors = sum(item.severity == "ERROR" for item in findings)
     print(f"python_files={count} errors={errors} output={output_dir}")

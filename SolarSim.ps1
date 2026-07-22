@@ -1,10 +1,14 @@
 param(
-    [ValidateSet('up', 'build', 'start', 'stop', 'restart', 'status', 'graph', 'simulate', 'forecast', 'identify', 'fit', 'learn', 'audit', 'package', 'blank', 'log')]
+    [ValidateSet('up', 'build', 'start', 'stop', 'restart', 'status', 'graph', 'simulate', 'forecast', 'identify', 'fit', 'learn', 'audit', 'package', 'blank', 'tutorial', 'log')]
     [string]$Action = 'up',
     [ValidateSet('sim', 'measure', 'live', 'live_wifi')]
     [string]$Mode = 'sim',
     [string]$Profile = 'config/solar/bwsc_2027_demo.yaml',
-    [string]$Distro = ''
+    [string]$Distro = '',
+    [ValidateSet('init', 'step', 'run-all', 'status', 'reset')]
+    [string]$TutorialAction = 'status',
+    [ValidateSet('inventory', 'identify', 'weather', 'plan', 'simulate', 'preflight', 'live-dry-run')]
+    [string]$TutorialStep = 'inventory'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -184,6 +188,23 @@ if ($Action -in @('package', 'blank')) {
         & python $builder --force
         if ($LASTEXITCODE -ne 0) {
             throw "$builder failed with exit code $LASTEXITCODE"
+        }
+    } finally {
+        Pop-Location
+    }
+    exit 0
+}
+
+if ($Action -eq 'tutorial') {
+    Push-Location $repoRoot
+    try {
+        $tutorialArgs = @('scripts/tutorial_mode.py', $TutorialAction)
+        if ($TutorialAction -eq 'step') {
+            $tutorialArgs += $TutorialStep
+        }
+        & python @tutorialArgs
+        if ($LASTEXITCODE -ne 0) {
+            throw "tutorial failed with exit code $LASTEXITCODE"
         }
     } finally {
         Pop-Location

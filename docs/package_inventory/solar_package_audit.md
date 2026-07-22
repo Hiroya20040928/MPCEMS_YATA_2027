@@ -1,12 +1,12 @@
 # Solar package static audit
 
-- Generated UTC: 2026-07-14T23:08:42.180545+00:00
-- Python files parsed: 69
-- PASS/WARN/ERROR: 41/0/0
+- Generated UTC: 2026-07-22T04:17:56.552976+00:00
+- Python files parsed: 86
+- PASS/WARN/ERROR: 43/0/0
 
 | Result | Check | Path | Detail |
 |---|---|---|---|
-| PASS | python_parse | . | 69 Python files parsed |
+| PASS | python_parse | . | 86 Python files parsed |
 | PASS | launch_entrypoint | mpc_solarcar/dashboard_node.py | dashboard_node -> mpc_solarcar.dashboard_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/distance_node.py | distance_node -> mpc_solarcar.distance_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/gps_sim_node.py | gps_sim_node -> mpc_solarcar.gps_sim_node:main |
@@ -47,3 +47,5 @@
 | PASS | wifi_time_contract | project_packages/other_template/profile.yaml | UTC required; age/future/order gates enabled |
 | PASS | blank_template | project_packages/bwsc2027_template | 14 route/weather/map/replay files are schema-only |
 | PASS | blank_template | project_packages/other_template | 14 route/weather/map/replay files are schema-only |
+| PASS | release_feature_ledger | config/release_feature_status.yaml | 23 unreleased roles have fail-closed placeholders |
+| PASS | tutorial_skeleton | tutorial | Japanese TeX/PDF guide, runner, and complete synthetic project are present |
