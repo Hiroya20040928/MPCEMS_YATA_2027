@@ -58,6 +58,7 @@ PROJECT_PACKAGES = [
     "bwsc2027_template",
     "other_template",
     "bwsc2025_fitted_mle13_grounded_segmented",
+    "bwsc2025_time_travel_sils",
 ]
 
 CURRENT_FITTED_PACKAGE = "bwsc2025_fitted_mle13_grounded_segmented"

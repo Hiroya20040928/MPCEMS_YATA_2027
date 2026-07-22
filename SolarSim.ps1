@@ -1,7 +1,7 @@
 param(
-    [ValidateSet('up', 'build', 'start', 'stop', 'restart', 'status', 'graph', 'simulate', 'forecast', 'identify', 'fit', 'learn', 'audit', 'package', 'blank', 'tutorial', 'log', 'race-check', 'race-up', 'race-arm', 'race-disarm')]
+    [ValidateSet('up', 'build', 'start', 'stop', 'restart', 'status', 'graph', 'simulate', 'forecast', 'identify', 'fit', 'learn', 'audit', 'package', 'blank', 'tutorial', 'log', 'race-check', 'race-up', 'race-arm', 'race-disarm', 'sils-check', 'sils-up', 'sils-start', 'sils-pause', 'sils-reset')]
     [string]$Action = 'up',
-    [ValidateSet('sim', 'measure', 'live', 'live_wifi')]
+    [ValidateSet('sim', 'measure', 'live', 'live_wifi', 'live_wifi_sils')]
     [string]$Mode = 'sim',
     [string]$Profile = 'config/solar/bwsc_2027_demo.yaml',
     [string]$Distro = '',
@@ -47,7 +47,8 @@ function Resolve-WslArgPath {
         return ''
     }
     if ([System.IO.Path]::IsPathRooted($PathValue)) {
-        return (& wsl.exe -d $TargetDistro wslpath -a $PathValue).Trim()
+        $portablePath = $PathValue -replace '\\', '/'
+        return (& wsl.exe -d $TargetDistro wslpath -a $portablePath).Trim()
     }
     return ($PathValue -replace '\\', '/')
 }
@@ -60,7 +61,8 @@ function Invoke-WslRepoCommand {
         [string]$TargetMode,
         [string]$ProfilePath
     )
-    $wslRepo = (& wsl.exe -d $TargetDistro wslpath -a $RepoRoot).Trim()
+    $portableRepoRoot = $RepoRoot -replace '\\', '/'
+    $wslRepo = (& wsl.exe -d $TargetDistro wslpath -a $portableRepoRoot).Trim()
     if (-not $wslRepo) {
         throw 'Failed to resolve the workspace path in WSL.'
     }
@@ -219,7 +221,7 @@ $dashboardPort = Get-ProfileDashboardPort -ProfilePath $Profile
 switch ($Action) {
     'up' {
         Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'up' -TargetMode $Mode -ProfilePath $Profile
-        if ($Mode -in @('sim', 'measure', 'live', 'live_wifi')) {
+        if ($Mode -in @('sim', 'measure', 'live', 'live_wifi', 'live_wifi_sils')) {
             $dashboardUri = Wait-ForDashboard -Port $dashboardPort
             if (-not $dashboardUri) {
                 throw "Dashboard did not become available on port $dashboardPort."
@@ -288,5 +290,25 @@ switch ($Action) {
     }
     'race-disarm' {
         Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'race-disarm' -TargetMode 'live_wifi' -ProfilePath $Profile
+    }
+    'sils-check' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'sils-check' -TargetMode 'live_wifi_sils' -ProfilePath $Profile
+    }
+    'sils-up' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'sils-up' -TargetMode 'live_wifi_sils' -ProfilePath $Profile
+        $dashboardUri = Wait-ForDashboard -Port $dashboardPort
+        if (-not $dashboardUri) {
+            throw "SILS dashboard did not become available on port $dashboardPort."
+        }
+        Start-Process $dashboardUri | Out-Null
+    }
+    'sils-start' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'sils-start' -TargetMode 'live_wifi_sils' -ProfilePath $Profile
+    }
+    'sils-pause' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'sils-pause' -TargetMode 'live_wifi_sils' -ProfilePath $Profile
+    }
+    'sils-reset' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'sils-reset' -TargetMode 'live_wifi_sils' -ProfilePath $Profile
     }
 }

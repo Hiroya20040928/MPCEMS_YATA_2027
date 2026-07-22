@@ -8,7 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import rclpy
 from rclpy.node import Node
 
-from std_msgs.msg import Float32, Float32MultiArray, String
+from std_msgs.msg import Bool, Float32, Float32MultiArray, String
 from sensor_msgs.msg import NavSatFix
 from nav_msgs.msg import Path
 
@@ -47,6 +47,7 @@ class DashboardNode(Node):
         self.declare_parameter('static_dir', '')
         self.declare_parameter('dummy_csv', '')
         self.declare_parameter('dummy_rate_hz', 5.0)
+        self.declare_parameter('route_waypoints_csv', '')
 
         static_dir = str(self.get_parameter('static_dir').value).strip()
         if not static_dir:
@@ -61,6 +62,7 @@ class DashboardNode(Node):
         self._state = {
             'ts': time.time(),
             'speed_cmd_kmh': None,
+            'planner_speed_cmd_kmh': None,
             'upper_speed_cmd_kmh': None,
             'speed_meas_kmh': None,
             'throttle_cmd_pct': None,
@@ -94,10 +96,21 @@ class DashboardNode(Node):
             'system_health': None,
             'gps_lat': None,
             'gps_lon': None,
+            'route_polyline': [],
+            'race_state': None,
+            'race_reason': None,
+            'command_permit': False,
+            'command_status': None,
+            'replay_time_utc': None,
+            'replay_status': None,
         }
+        self._state['route_polyline'] = self._load_route_polyline(
+            str(self.get_parameter('route_waypoints_csv').value or '')
+        )
         self._soc_meas_monotonic = None
 
-        self.create_subscription(Float32, '/planner/speed_cmd', self._on_speed_cmd, 10)
+        self.create_subscription(Float32, '/planner/speed_cmd', self._on_planner_speed_cmd, 10)
+        self.create_subscription(Float32, '/vehicle/speed_cmd_kmh', self._on_speed_cmd, 10)
         self.create_subscription(Float32, '/planner/upper_speed_cmd', self._on_upper_speed_cmd, 10)
         self.create_subscription(Float32, '/vehicle/speed_kmh', self._on_speed_meas, 10)
         self.create_subscription(Float32, '/planner/throttle_cmd_pct', self._on_throttle_cmd, 10)
@@ -117,6 +130,13 @@ class DashboardNode(Node):
         self.create_subscription(String, '/system/mpc_state', self._on_mpc_state, 10)
         self.create_subscription(Float32, '/system/health', self._on_health, 10)
         self.create_subscription(NavSatFix, '/sim/gps', self._on_gps, 10)
+        self.create_subscription(NavSatFix, '/vehicle/gps', self._on_gps, 10)
+        self.create_subscription(String, '/system/race_state', lambda msg: self._update('race_state', str(msg.data)), 10)
+        self.create_subscription(String, '/system/race_reason', lambda msg: self._update('race_reason', str(msg.data)), 10)
+        self.create_subscription(Bool, '/system/command_permit', lambda msg: self._update('command_permit', bool(msg.data)), 10)
+        self.create_subscription(String, '/system/command_status', lambda msg: self._update('command_status', str(msg.data)), 10)
+        self.create_subscription(String, '/replay/time_utc', lambda msg: self._update('replay_time_utc', str(msg.data)), 10)
+        self.create_subscription(String, '/replay/status', self._on_replay_status, 10)
         self.create_subscription(Path, '/planner/trajectory', self._on_path, 10)
 
         dummy_csv = str(self.get_parameter('dummy_csv').value).strip()
@@ -149,6 +169,25 @@ class DashboardNode(Node):
         with self._lock:
             return dict(self._state)
 
+    def _load_route_polyline(self, raw_path):
+        if not raw_path or not os.path.isfile(raw_path):
+            return []
+        try:
+            import pandas as pd
+            frame = pd.read_csv(raw_path, usecols=lambda col: col in {'lat', 'lon'})
+            frame = frame.dropna(subset=['lat', 'lon'])
+            if frame.empty:
+                return []
+            stride = max(1, int(len(frame) / 1200))
+            points = frame.iloc[::stride][['lat', 'lon']].astype(float).values.tolist()
+            last = frame.iloc[-1][['lat', 'lon']].astype(float).tolist()
+            if not points or points[-1] != last:
+                points.append(last)
+            return points
+        except Exception as exc:
+            self.get_logger().warn(f'Failed to load dashboard route polyline: {exc}')
+            return []
+
     def _update(self, key, value):
         with self._lock:
             self._state[key] = value
@@ -156,6 +195,9 @@ class DashboardNode(Node):
 
     def _on_speed_cmd(self, msg: Float32):
         self._update('speed_cmd_kmh', float(msg.data))
+
+    def _on_planner_speed_cmd(self, msg: Float32):
+        self._update('planner_speed_cmd_kmh', float(msg.data))
 
     def _on_upper_speed_cmd(self, msg: Float32):
         self._update('upper_speed_cmd_kmh', float(msg.data))
@@ -233,7 +275,7 @@ class DashboardNode(Node):
             self._state['motor_w'] = float(data[3])
             self._state['motor_a'] = float(data[4])
             self._state['solar_w'] = float(data[5])
-            self._state['speed_cmd_kmh'] = float(data[6])
+            self._state['planner_speed_cmd_kmh'] = float(data[6])
             self._state['wheel_w'] = float(data[7])
             if len(data) >= 9:
                 self._state['pack_w'] = float(data[8])
@@ -272,6 +314,13 @@ class DashboardNode(Node):
 
     def _on_health(self, msg: Float32):
         self._update('system_health', float(msg.data))
+
+    def _on_replay_status(self, msg: String):
+        try:
+            value = json.loads(msg.data)
+        except Exception:
+            value = {'state': str(msg.data)}
+        self._update('replay_status', value)
 
     def _on_gps(self, msg: NavSatFix):
         with self._lock:

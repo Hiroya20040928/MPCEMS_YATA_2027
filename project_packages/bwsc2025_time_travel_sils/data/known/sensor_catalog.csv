@@ -1,0 +1,2 @@
+signal,column_name,sensor_model,unit,sample_rate_hz,time_basis,calibration_file,calibrated_utc,valid_min,valid_max,notes
+vehicle_speed,speed_kmh,REPLACE_ME,km/h,1,UTC,REPLACE_ME,REPLACE_ME,0,160,

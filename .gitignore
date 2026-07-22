@@ -3,9 +3,14 @@
 /install/
 /log/
 /outputs/
+/.run/
 **/__pycache__/
 *.py[cod]
 *.egg-info/
+*.aux
+*.log
+*.out
+*.toc
 .venv/
 Thumbs.db
 .DS_Store

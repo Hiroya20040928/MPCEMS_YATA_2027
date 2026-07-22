@@ -21,6 +21,7 @@ SOLAR_LAUNCHES = (
     "launch/solar_measurement.launch.py",
     "launch/solar_race_live.launch.py",
     "launch/solar_race_live_wifi.launch.py",
+    "launch/solar_race_live_wifi_sils.launch.py",
     "mpc_solarcar/live_launch.py",
 )
 PRIMARY_PROFILES = (
@@ -30,6 +31,7 @@ PRIMARY_PROFILES = (
     "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml",
     "project_packages/bwsc2027_template/profile.yaml",
     "project_packages/other_template/profile.yaml",
+    "project_packages/bwsc2025_time_travel_sils/profile.yaml",
 )
 FORBIDDEN_SOLAR_TERMS = re.compile(r"\b(passo|magnetic|obd|maf|fuel)\b", re.IGNORECASE)
 ENTRY_RE = re.compile(

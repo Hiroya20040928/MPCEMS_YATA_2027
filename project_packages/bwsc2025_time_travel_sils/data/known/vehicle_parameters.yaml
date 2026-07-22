@@ -1,0 +1,19 @@
+schema_version: 1
+vehicle_id: YATA_BWSC2025_TIME_TRAVEL
+measurement_date_utc: '2025-08-01T00:00:00Z'
+parameters:
+  mass_kg: {value: 235.0, uncertainty: 3.0, source_id: YATA_TEAM_2025_MASS}
+  frontal_area_m2: {value: 0.72, uncertainty: 0.08, source_id: YATA_2025_CAD_PRIOR}
+  battery_nominal_energy_Wh: {value: 3011.0, uncertainty: 90.0, source_id: YATA_2025_BATTERY_RECORD}
+  battery_nominal_capacity_Ah: {value: 33.0, uncertainty: 1.0, source_id: YATA_2025_BATTERY_RECORD}
+  wheel_radius_m: {value: 0.2786, uncertainty: 0.002, source_id: YATA_2025_WHEEL_RECORD}
+  auxiliary_power_w: {value: 20.896, uncertainty: 8.0, source_id: YATA_2025_AUX_RECORD}
+  pv_area_m2: {value: 6.0, uncertainty: 0.1, source_id: YATA_2025_ARRAY_RECORD}
+  battery_min_voltage_v: {value: 77.744, uncertainty: 0.5, source_id: YATA_2025_BATTERY_RECORD}
+  battery_max_voltage_v: {value: 103.231, uncertainty: 0.5, source_id: YATA_2025_BATTERY_RECORD}
+  battery_max_discharge_current_a: {value: 40.0, uncertainty: 1.0, source_id: YATA_2025_BATTERY_RECORD}
+  battery_max_charge_current_a: {value: -16.5, uncertainty: 1.0, source_id: YATA_2025_BATTERY_RECORD}
+rules:
+  value: SI units only; use null when unknown, never zero as a placeholder
+  uncertainty: one-standard-deviation in the same unit
+  source_id: must match component_catalog.csv or a measurement record

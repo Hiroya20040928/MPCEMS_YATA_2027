@@ -16,6 +16,7 @@ from std_srvs.srv import Trigger
 from .race_supervisor_logic import RaceSupervisor
 from .route_progress import haversine_m
 from .schedule_utils import DriveSchedule
+from .virtual_clock import VirtualUtcClock
 
 
 class RaceSupervisorNode(Node):
@@ -30,6 +31,8 @@ class RaceSupervisorNode(Node):
         self.declare_parameter("start_radius_m", 150.0)
         self.declare_parameter("auto_arm_after_preflight", False)
         self.declare_parameter("telemetry_timeout_sec", 2.0)
+        self.declare_parameter("virtual_time_topic", "")
+        self.virtual_clock = VirtualUtcClock()
         self.supervisor = RaceSupervisor(
             start_speed_kmh=float(self.get_parameter("start_speed_kmh").value),
             start_hold_sec=float(self.get_parameter("start_hold_sec").value),
@@ -66,6 +69,14 @@ class RaceSupervisorNode(Node):
         self.create_subscription(Float32, "/vehicle/speed_kmh", self._on_speed, 10)
         self.create_subscription(Float32, "/vehicle/s_km", lambda msg: setattr(self, "progress_km", float(msg.data)), 10)
         self.create_subscription(NavSatFix, "/vehicle/gps", self._on_gps, 10)
+        virtual_time_topic = str(self.get_parameter("virtual_time_topic").value or "").strip()
+        if virtual_time_topic:
+            self.create_subscription(
+                String,
+                virtual_time_topic,
+                lambda msg: self.virtual_clock.update(msg.data),
+                10,
+            )
         self.create_service(Trigger, "/race/arm", self._arm)
         self.create_service(Trigger, "/race/disarm", self._disarm)
         self.create_timer(0.2, self._step)
@@ -118,7 +129,7 @@ class RaceSupervisorNode(Node):
         while self.next_stop < len(self.stops) and self.progress_km >= self.stops[self.next_stop]["s_km"] - 1.0e-6:
             self.stop_until_sec = max(self.stop_until_sec, now_sec + self.stops[self.next_stop]["dwell_sec"])
             self.next_stop += 1
-        schedule_allows = self.schedule.is_drive_time(datetime.now(timezone.utc)) if self.schedule is not None else False
+        schedule_allows = self.schedule.is_drive_time(self.virtual_clock.now()) if self.schedule is not None else False
         schedule_allows = bool(schedule_allows and now_sec >= self.stop_until_sec)
         telemetry_fresh = bool(
             self.last_speed_time is not None

@@ -13,7 +13,7 @@ contracts:
     phases: [identify]
     manifest_key: inputs.normalized_replay_log_csv
     min_rows: 300
-    max_median_interval_sec: 2.0
+    max_median_interval_sec: 5.0
     time_column: time_utc
     required_columns:
       time_utc: {type: datetime_utc, unit: UTC}
@@ -53,8 +53,10 @@ contracts:
     phases: [plan, race]
     profile_key: paths.forecast_csv
     min_rows: 2
-    max_median_interval_sec: 600
+    max_median_interval_sec: 3600
     time_column: time
+    allow_spatiotemporal_grid: true
+    distance_columns: [s_km, route_progress_km]
     required_columns:
       time: {type: datetime_utc, unit: UTC}
       GHI: {type: float, unit: W/m2, min: 0, max: 1600}

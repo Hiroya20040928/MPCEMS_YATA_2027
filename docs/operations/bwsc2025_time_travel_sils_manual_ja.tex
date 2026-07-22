@@ -1,0 +1,242 @@
+\documentclass[a4paper,11pt]{ltjsarticle}
+\usepackage[margin=18mm]{geometry}
+\usepackage{longtable,booktabs,array,xcolor,hyperref,listings,fancyhdr,enumitem}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\definecolor{navy}{HTML}{123047}
+\definecolor{cyan}{HTML}{0B7285}
+\definecolor{sand}{HTML}{F6F0E4}
+\definecolor{danger}{HTML}{9B2C2C}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,backgroundcolor=\color{sand},columns=fullflexible}
+\pagestyle{fancy}\fancyhf{}\lhead{MPCEMS BWSC2025 SILS}\rhead{手作業運用取扱説明書}\cfoot{\thepage}
+\title{\textbf{BWSC2025 タイムトラベルSILS取扱説明書}\\\large 車両完成からMLE・CEM・実時間ライブ再生まで}
+\author{MPCEMS Project}\date{文書版 1.0 / 2026-07-22}
+
+\begin{document}
+\maketitle
+\begin{center}
+\colorbox{danger}{\parbox{0.92\linewidth}{\color{white}\textbf{安全上の位置付け:}
+本システムはドライバー向け速度助言であり、スロットル、ブレーキ、操舵へ直結しない。
+本書のSILS合格はHIL、実車試験、独立モデル検証の代替ではなく、本番性能や安全を保証しない。}}
+\end{center}
+\tableofcontents\newpage
+
+\section{目的と試験境界}
+本書は、汎用空プロジェクトから作成した
+\path{project_packages/bwsc2025_time_travel_sils/} に、担当者が入力を一種類ずつ手作業で投入し、
+既知定数反映、初期マップ作成、MLE候補生成、CEM候補生成、オフラインシミュレーション、
+履歴テレメトリSILSを順番に実施するための手順である。
+一括実行は採用しない。各工程で生成物を開き、合否JSONを確認してから次へ進む。
+
+\subsection{再現できるもの}
+2025年の実測UTC、GPS、距離、速度、電池電流・電圧、PV、気象を、実車運用と同じUDP受信ブリッジへ送る。
+MPC、距離統合、走行監督、指令安全化、logger、dashboardはlive系と同じノードを使用する。
+MPC、走行schedule、風補正は履歴UTCを参照する。
+
+\subsection{再現できないもの}
+提供済みBWSC2025ログには実測スロットル開度がない。このため「実際と全く同じスロットル」は再現しない。
+画面のスロットルは当時実測値ではなく、現在のMPCが再計算した比較値である。
+また\texttt{soc\_pred}は回顧モデル推定であり実測SoCではない。電池温度も欠測なので捏造しない。
+
+\section{システム経路}
+\begin{enumerate}[label=\arabic*.]
+\item \texttt{historical\_telemetry\_replay\_node}がCSVを履歴UTC順に読む。
+\item 各行をprotocol v2の\texttt{solar\_state}へ変換し、localhost UDP 52001へ送る。
+\item \texttt{telemetry\_text\_bridge\_node}が時刻鮮度、host、sequence、値域を検査する。
+\item 実機と同じ\path{/vehicle/*}、\path{/weather/*}トピックをpublishする。
+\item 距離、MPC、preflight、race supervisor、安全指令bridgeが処理する。
+\item dashboardとloggerが状態、GPS、計画、指令、異常を記録する。
+\end{enumerate}
+SILS launchは送信先hostを強制的に\texttt{127.0.0.1}へ固定する。プロファイルに実車IPが残っていてもSILSからは送らない。
+
+\section{入力共通規則}
+全CSVはUTF-8、カンマ区切り、1行目header、2行目からdata、単位行なし、小数点periodである。
+必須値は空欄不可。時刻は\texttt{2025-08-23T22:51:20Z}形式のRFC3339 UTCとする。
+未知の物理値は0で埋めず\texttt{null}にし、source IDと不確かさを記録する。
+正式な機械契約は\path{config/operational_data_contracts.yaml}である。
+
+\begin{longtable}{p{31mm}p{67mm}p{75mm}}
+\toprule 入力 & 必須列又はキー & 制約\\\midrule\endhead
+既知定数YAML & value, uncertainty, source\_id & SI単位。source IDはcomponent catalog又は測定記録と一致\\
+component catalog & component\_id, category, manufacturer, model\_number, verified\_utc & 一部品・一根拠を一行にする\\
+実走replay & time\_utc, s\_km, speed\_kmh, slope\_pct, headwind\_archive\_ms, GHI\_archive, Tamb\_archive\_C, solar\_power\_w\_obs, battery\_current\_a, battery\_voltage\_v, dt\_sec & 300行以上、中央値5秒以下、UTC厳密増加\\
+route waypoints & dist\_km, lat, lon, elev\_m & 距離非減少、緯度$-90$--$90$、経度$-180$--$180$\\
+route profile & dist\_km, slope\_pct & 距離厳密増加、勾配$-30$--$30$\%\\
+speed profile & dist\_km, v\_max\_kmh & 法規、競技、車両上限の最小値\\
+時空間weather & time, s\_km又はroute\_progress\_km, GHI, Tamb\_C, Tcell\_C, headwind\_ms & time group非減少、(time,distance)一意、許容上限1時間、本番取得目標10分\\
+schedule YAML & deny\_by\_default, drive\_windows & UTC start/end、未定義時間は停止\\
+stop YAML & stops[].s\_km, dwell\_sec & 距離昇順、停止秒数は0以上\\
+\bottomrule
+\end{longtable}
+
+\section{工程別手順}
+コマンドはリポジトリ直下のPowerShellで一つずつ実行する。
+
+\subsection{工程1: 既知定数・部品根拠の記入と受理}
+次の3ファイルを担当者が開き、諸元表、秤量、寸法測定、弱電測定のsource IDを確認する。
+\begin{itemize}
+\item \path{data/known/vehicle_parameters.yaml}
+\item \path{data/known/component_catalog.csv}
+\item \path{data/known/engineering_map_priors.yaml}
+\end{itemize}
+\begin{lstlisting}[language=bash]
+python scripts\stage_bwsc2025_time_travel.py accept-known
+\end{lstlisting}
+生成物は\path{outputs/workflow/known_data_accepted.json}。全ファイルのSHA-256を照合する。
+
+\subsection{工程2: prior map生成}
+\begin{lstlisting}[language=bash]
+python scripts\build_prior_maps_from_known_data.py ^
+  --project project_packages\bwsc2025_time_travel_sils
+\end{lstlisting}
+\path{maps/prior/}に駆動、回生、Rint、panel、MPPT、OCV初期マップを作る。
+\path{prior_map_manifest.json}の\texttt{operationally\_validated=false}を確認する。
+これはMLE初期値であり製品マップではない。
+
+\subsection{工程3: 既知値をprofileへ反映}
+\begin{lstlisting}[language=bash]
+python scripts\apply_known_parameters_to_profile.py ^
+  --profile project_packages\bwsc2025_time_travel_sils\profile.yaml ^
+  --known project_packages\bwsc2025_time_travel_sils\data\known\vehicle_parameters.yaml ^
+  --output project_packages\bwsc2025_time_travel_sils\profile_known.yaml
+\end{lstlisting}
+質量、電池容量、車輪半径、弱電、PV面積、電圧・電流限界だけを反映する。
+前面投影面積からCdAを勝手に作らず、CdAとCrrは未同定のまま残す。
+
+\subsection{工程4: route投入}
+\begin{lstlisting}[language=bash]
+python scripts\stage_bwsc2025_time_travel.py route
+\end{lstlisting}
+route CSVと公式route note PDFを投入する。原本の終端勾配1セル欠測は運用コピーで線形補間し、
+原本hash、出力hash、変換名をstaging manifestへ記録する。
+
+\subsection{工程5: weather投入}
+\begin{lstlisting}[language=bash]
+python scripts\stage_bwsc2025_time_travel.py weather
+\end{lstlisting}
+計画用1時間$\times$距離grid（内部で10分以下へ補間）、独立観測weather、route historyを別ファイルで投入する。
+現在の予報APIを過去時刻で呼んではならない。
+
+\subsection{工程6: scheduleとstops投入}
+\begin{lstlisting}[language=bash]
+python scripts\stage_bwsc2025_time_travel.py race-rules
+\end{lstlisting}
+\texttt{deny\_by\_default=true}と、全drive windowのUTCを担当者が確認する。
+
+\subsection{工程7: 特権実走ログ投入と検査}
+\begin{lstlisting}[language=bash]
+python scripts\stage_bwsc2025_time_travel.py privileged-log
+python scripts\validate_historical_replay_input.py ^
+  --profile project_packages\bwsc2025_time_travel_sils\profile_reference_sils.yaml ^
+  --output project_packages\bwsc2025_time_travel_sils\outputs\workflow\replay_input_gate.json
+\end{lstlisting}
+43,963行、中央値5秒、最初と最後のUTCを確認する。夜間の最大gapは約47,970秒であり、欠損として短絡せず夜間停止として扱う。
+
+\subsection{工程8: MLE候補生成}
+\begin{lstlisting}[language=bash]
+$TAG = "bwsc2025_rehearsal_" + (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
+python scripts\validate_operational_inputs.py ^
+  --profile project_packages\bwsc2025_time_travel_sils\profile_known.yaml ^
+  --phase identify ^
+  --output project_packages\bwsc2025_time_travel_sils\outputs\workflow\identify_input_gate.json
+python scripts\run_vehicle_identification.py ^
+  --profile project_packages\bwsc2025_time_travel_sils\profile_known.yaml ^
+  --quality ultra --output-tag $TAG
+\end{lstlisting}
+candidate profile、map、残差、RMSE、TeX/PDFをrun directoryへ保存する。
+本releaseの汎用promotionは未昇格のためfail-closed dummyである。exit code 2を迂回しない。
+
+\subsection{工程9: 参照MLE15の比較投入}
+\begin{lstlisting}[language=bash]
+python scripts\stage_bwsc2025_time_travel.py reference-fit
+python scripts\validate_operational_inputs.py ^
+  --profile project_packages\bwsc2025_time_travel_sils\profile_reference_sils.yaml ^
+  --phase race ^
+  --output project_packages\bwsc2025_time_travel_sils\outputs\workflow\reference_race_gate.json
+\end{lstlisting}
+これは工程8の候補を自動採用する操作ではない。公開済みMLE15結果との独立した比較線である。
+
+\subsection{工程10: CEM候補}
+\begin{lstlisting}[language=bash]
+python scripts\run_speed_policy_cem.py ^
+  --profile project_packages\bwsc2025_time_travel_sils\profile_reference_sils.yaml ^
+  --output-dir project_packages\bwsc2025_time_travel_sils\outputs\cem_candidate
+\end{lstlisting}
+\texttt{CEM\_CANDIDATE\_ONLY.json}は候補ラベルであり、\texttt{operationally\_accepted=false}を変更しない。
+
+\subsection{工程11: オフラインfull simulation}
+\begin{lstlisting}[language=bash]
+.\SolarSim.ps1 -Action simulate ^
+  -Profile project_packages/bwsc2025_time_travel_sils/profile_reference_sils.yaml
+\end{lstlisting}
+finish、minimum SoC、terminal SoC、prediction/execution差、solver失敗数、warningをJSONとHTMLで確認する。
+
+\section{手動SILS運転}
+\subsection{事前検査}
+\begin{lstlisting}[language=bash]
+.\SolarSim.ps1 -Mode live_wifi_sils -Action sils-check ^
+  -Profile project_packages/bwsc2025_time_travel_sils/profile_reference_sils.yaml
+\end{lstlisting}
+\path{.run/sils_replay_input_gate.json}と\path{.run/sils_race_input_gate.json}の両方がpassでなければ停止する。
+
+\subsection{スタック起動、確認、arm、開始}
+\begin{lstlisting}[language=bash]
+.\SolarSim.ps1 -Mode live_wifi_sils -Action sils-up ^
+  -Profile project_packages/bwsc2025_time_travel_sils/profile_reference_sils.yaml
+.\SolarSim.ps1 -Mode live_wifi_sils -Action race-arm ^
+  -Profile project_packages/bwsc2025_time_travel_sils/profile_reference_sils.yaml
+.\SolarSim.ps1 -Mode live_wifi_sils -Action sils-start ^
+  -Profile project_packages/bwsc2025_time_travel_sils/profile_reference_sils.yaml
+\end{lstlisting}
+\texttt{sils-up}後のreplayはPAUSEDである。先にdashboard、route、UTC、preflight、safe-zeroを確認してからarmする。
+armしても開始地点、速度3 km/h以上3秒、telemetry鮮度、schedule許可がそろうまでRACINGへ入らない。
+
+\subsection{pause、reset、終了}
+\begin{lstlisting}[language=bash]
+.\SolarSim.ps1 -Mode live_wifi_sils -Action sils-pause -Profile project_packages/bwsc2025_time_travel_sils/profile_reference_sils.yaml
+.\SolarSim.ps1 -Mode live_wifi_sils -Action sils-reset -Profile project_packages/bwsc2025_time_travel_sils/profile_reference_sils.yaml
+.\SolarSim.ps1 -Mode live_wifi_sils -Action race-disarm -Profile project_packages/bwsc2025_time_travel_sils/profile_reference_sils.yaml
+.\SolarSim.ps1 -Mode live_wifi_sils -Action stop -Profile project_packages/bwsc2025_time_travel_sils/profile_reference_sils.yaml
+\end{lstlisting}
+pause中はUDP telemetryが途絶え、preflight freshnessとcommand permitが安全側へ落ちることを確認する。
+
+\section{短時間試験と全期間試験}
+正式1倍試験は\texttt{replay\_rate=1.0}、\texttt{stop\_after\_rows=0}で約5日間動かす。
+短時間試験では\path{profile_reference_sils.yaml}を別名でコピーし、担当者が次だけを変更する。
+\begin{lstlisting}
+live:
+  sils_replay:
+    replay_rate: 20.0
+    start_row: 0
+    stop_after_rows: 120
+\end{lstlisting}
+加速試験ではwall-time依存filterやsolver実時間余裕が本番と一致しない。通信・GUI smoke testに限り、性能受入には使わない。
+
+\section{合否観点}
+\begin{longtable}{p{44mm}p{60mm}p{66mm}}
+\toprule 観点 & 合格 & 不合格時\\\midrule\endhead
+入力 provenance & source/destination hashと変換名が残る & 投入し直す\\
+UDP freshness & pause後にDEGRADED/zeroへ落ちる & 本番禁止\\
+距離 & arm前の空転で進まず、GPSとdirect distanceが整合 & sensor時刻・fusion設定を修正\\
+仮想UTC & dashboard、schedule、forecast kが2025年時刻で一致 & SILS停止\\
+MPC & telemetry更新中も1 Hz安全指令経路が継続 & solver負荷又はcallbackを修正\\
+地図 & GPS点がroute上を進む & route datum/座標列を確認\\
+夜間・stop & command permitが自動でfalse & schedule/stopsを修正\\
+欠測表示 & throttle、SoC出典を実測と誤表示しない & レポート採用禁止\\
+\bottomrule
+\end{longtable}
+
+\section{空プロジェクトへの復元}
+ログと報告書を別媒体へ退避し、二名で確認した後だけ実行する。
+\begin{lstlisting}[language=bash]
+python scripts\stage_bwsc2025_time_travel.py reset
+python scripts\stage_bwsc2025_time_travel.py status
+\end{lstlisting}
+staged route/weather/rules/privileged log、\path{maps/prior}、\path{maps/reference_fit}、outputsを削除する。
+authored template、既知データ記入例、profile、README、本書は残る。
+
+\section{残余リスク}
+本SILSは、利用可能な履歴ログに対するsoftware path試験である。実測スロットル、CAN遅延、車両ECU、radio混雑、
+GPS antenna障害、sensor ground差、driver human factors、実電池温度は再現していない。
+本番前には実車stationary test、通信断safe-zero、HIL、閉鎖路走行、driver教育、独立model validationが別途必要である。
+
+\end{document}

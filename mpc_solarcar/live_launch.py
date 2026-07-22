@@ -1,11 +1,25 @@
 from __future__ import annotations
 
 import shutil
+import uuid
 from pathlib import Path
 
 from launch_ros.actions import Node
 
 from .solar_profile import get_path, get_section, resolve_relative_path
+
+
+def atomic_copy_file(source, destination) -> None:
+    """Replace a runtime input without exposing a partially copied CSV."""
+    source_path = Path(source)
+    target = Path(destination)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_name(f".{target.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        shutil.copy2(source_path, temporary)
+        temporary.replace(target)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def cfg_path(profile_path, raw: str) -> str:
@@ -31,8 +45,7 @@ def live_forecast_paths(profile_path, cfg):
     for runtime_path in (raw_path, corrected_path):
         target = Path(runtime_path)
         if not target.exists() and Path(base_path).exists():
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(base_path, target)
+            atomic_copy_file(base_path, target)
     return base_path, raw_path, corrected_path
 
 
@@ -48,6 +61,7 @@ def build_live_nodes(profile_path, cfg, *, use_wifi: bool):
     grade_cfg = get_section(live_cfg, "grade")
     wind_cfg = get_section(live_cfg, "wind_model")
     live_logging_cfg = get_section(live_cfg, "logging")
+    virtual_time_topic = str(live_cfg.get("virtual_time_topic", "") or "")
 
     base_forecast_csv, raw_forecast_csv, corrected_forecast_csv = live_forecast_paths(profile_path, cfg)
     mpc_forecast_csv = raw_forecast_csv
@@ -65,6 +79,7 @@ def build_live_nodes(profile_path, cfg, *, use_wifi: bool):
                     "drive_schedule_yaml": get_path(cfg, profile_path, "drive_schedule_yaml"),
                     "stop_yaml": get_path(cfg, profile_path, "stop_yaml"),
                     "race_km": float(get_section(cfg, "mpc").get("race_km", 3035.5)),
+                    "virtual_time_topic": virtual_time_topic,
                     **supervisor_cfg,
                 }
             ],
@@ -107,6 +122,7 @@ def build_live_nodes(profile_path, cfg, *, use_wifi: bool):
                     "forecast_time_mode": str(live_cfg.get("forecast_time_mode", runtime_cfg.get("forecast_time_mode", "absolute"))),
                     "forecast_time_tz": str(live_cfg.get("forecast_time_tz", runtime_cfg.get("forecast_time_tz", "Australia/Darwin"))),
                     "forecast_start_time_utc": str(get_section(cfg, "simulation").get("forecast_start_time_utc", get_section(cfg, "simulation").get("start_utc", ""))),
+                    "virtual_time_topic": virtual_time_topic,
                 }
             ],
         ),
@@ -118,6 +134,7 @@ def build_live_nodes(profile_path, cfg, *, use_wifi: bool):
                 {
                     "host": str(runtime_cfg.get("dashboard_host", "0.0.0.0")),
                     "port": int(runtime_cfg.get("dashboard_port", 8080)),
+                    "route_waypoints_csv": get_path(cfg, profile_path, "route_waypoints_csv"),
                 }
             ],
         ),

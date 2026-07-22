@@ -106,8 +106,9 @@ class TelemetryTextBridgeNode(Node):
         self.declare_parameter("max_packet_age_sec", 5.0)
         self.declare_parameter("max_future_skew_sec", 2.0)
         self.declare_parameter("max_out_of_order_sec", 0.0)
-        self.declare_parameter("allowed_solar_hosts", [])
-        self.declare_parameter("allowed_chase_hosts", [])
+        # A non-empty string sentinel avoids ROS 2 interpreting [] as BYTE_ARRAY.
+        self.declare_parameter("allowed_solar_hosts", [""])
+        self.declare_parameter("allowed_chase_hosts", [""])
         self.declare_parameter("safe_command_timeout_sec", 1.0)
         self.declare_parameter("command_ttl_sec", 2.0)
 
@@ -121,8 +122,12 @@ class TelemetryTextBridgeNode(Node):
         self.max_future_skew_sec = max(0.0, float(self.get_parameter("max_future_skew_sec").value))
         self.max_out_of_order_sec = max(0.0, float(self.get_parameter("max_out_of_order_sec").value))
         self.allowed_hosts = {
-            "solar": {str(value) for value in self.get_parameter("allowed_solar_hosts").value},
-            "chase": {str(value) for value in self.get_parameter("allowed_chase_hosts").value},
+            "solar": {
+                str(value) for value in self.get_parameter("allowed_solar_hosts").value if str(value)
+            },
+            "chase": {
+                str(value) for value in self.get_parameter("allowed_chase_hosts").value if str(value)
+            },
         }
         self.safe_command_timeout_sec = max(0.1, float(self.get_parameter("safe_command_timeout_sec").value))
         self.command_ttl_sec = max(0.1, float(self.get_parameter("command_ttl_sec").value))

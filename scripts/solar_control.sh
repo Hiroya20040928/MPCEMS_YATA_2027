@@ -25,6 +25,9 @@ case "${mode}" in
   live_wifi)
     launch_file="solar_race_live_wifi.launch.py"
     ;;
+  live_wifi_sils)
+    launch_file="solar_race_live_wifi_sils.launch.py"
+    ;;
   *)
     echo "unknown mode: ${mode}" >&2
     exit 2
@@ -56,7 +59,7 @@ is_running() {
 
 find_matching_pids() {
   ps -eo pid=,args= | awk '
-    $0 ~ /\/opt\/ros\/humble\/bin\/ros2 launch mpc_solarcar solar(car_sim|_measurement|_race_live|_race_live_wifi)\.launch\.py/ || $0 ~ /install\/mpc_solarcar\/lib\/mpc_solarcar\/(gps_sim_node|mpc_node|solar_state_node|dashboard_node|solar_logger_node|distance_node|grade_node|weather_fetch_node|solar_autocal_node|speed_command_bridge_node|telemetry_text_bridge_node|wind_correction_node|race_supervisor_node)/ {
+    $0 ~ /\/opt\/ros\/humble\/bin\/ros2 launch mpc_solarcar solar(car_sim|_measurement|_race_live|_race_live_wifi|_race_live_wifi_sils)\.launch\.py/ || $0 ~ /install\/mpc_solarcar\/lib\/mpc_solarcar\/(gps_sim_node|mpc_node|solar_state_node|dashboard_node|solar_logger_node|distance_node|grade_node|weather_fetch_node|solar_autocal_node|speed_command_bridge_node|telemetry_text_bridge_node|wind_correction_node|race_supervisor_node|historical_telemetry_replay_node)/ {
       print $1
     }
   '
@@ -211,6 +214,29 @@ race_service() {
   timeout 10 ros2 service call "/race/${service}" std_srvs/srv/Trigger '{}'
 }
 
+sils_check() {
+  [[ "${mode}" == "live_wifi_sils" ]] || { echo "sils-check requires live_wifi_sils mode" >&2; return 2; }
+  cd "${ROOT_DIR}"
+  python3 "${ROOT_DIR}/scripts/validate_historical_replay_input.py" --profile "${profile}" \
+    --output "${ROOT_DIR}/.run/sils_replay_input_gate.json"
+  python3 "${ROOT_DIR}/scripts/validate_operational_inputs.py" --profile "${profile}" --phase race \
+    --output "${ROOT_DIR}/.run/sils_race_input_gate.json"
+}
+
+sils_up() {
+  sils_check
+  build_pkg
+  stop_launch
+  start_launch
+  echo "SILS stack started with replay PAUSED; inspect the dashboard, then arm and start manually"
+}
+
+replay_service() {
+  local service="$1"
+  source_ros
+  timeout 10 ros2 service call "/replay/${service}" std_srvs/srv/Trigger '{}'
+}
+
 learn_upper_planner() {
   source_ros
   cd "${ROOT_DIR}"
@@ -294,8 +320,23 @@ case "${action}" in
   race-disarm)
     race_service disarm
     ;;
+  sils-check)
+    sils_check
+    ;;
+  sils-up)
+    sils_up
+    ;;
+  sils-start)
+    replay_service start
+    ;;
+  sils-pause)
+    replay_service pause
+    ;;
+  sils-reset)
+    replay_service reset
+    ;;
   *)
-    echo "usage: $0 [up|build|start|stop|restart|status|graph|simulate|forecast|identify|fit|learn|audit|log|race-check|race-up|race-arm|race-disarm] [sim|measure|live|live_wifi] [profile_yaml]" >&2
+    echo "usage: $0 [up|build|start|stop|restart|status|graph|simulate|forecast|identify|fit|learn|audit|log|race-check|race-up|race-arm|race-disarm|sils-check|sils-up|sils-start|sils-pause|sils-reset] [sim|measure|live|live_wifi|live_wifi_sils] [profile_yaml]" >&2
     exit 2
     ;;
 esac

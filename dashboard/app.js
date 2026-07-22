@@ -1,6 +1,7 @@
 const els = {
   speed: document.getElementById('speed'),
   speedBig: document.getElementById('speed_big'),
+  plannerSpeed: document.getElementById('planner_speed'),
   upper: document.getElementById('upper_speed'),
   speedMeas: document.getElementById('speed_meas'),
   throttle: document.getElementById('throttle'),
@@ -32,10 +33,17 @@ const els = {
   sysDiag: document.getElementById('sys_diag'),
   mpcState: document.getElementById('mpc_state'),
   health: document.getElementById('health'),
+  commandPermit: document.getElementById('command_permit'),
+  commandStatus: document.getElementById('command_status'),
   clock: document.getElementById('clock'),
   socRing: document.getElementById('socRing'),
   mpcBadge: document.getElementById('mpc_badge'),
   driveBadge: document.getElementById('drive_badge'),
+  raceState: document.getElementById('race_state'),
+  replayState: document.getElementById('replay_state'),
+  replayTime: document.getElementById('replay_time'),
+  gpsPosition: document.getElementById('gps_position'),
+  replayNote: document.getElementById('replay_note'),
 };
 
 const canvases = {
@@ -47,6 +55,7 @@ const canvases = {
   motor: document.getElementById('motorCanvas'),
   solar: document.getElementById('solarCanvas'),
   speedPower: document.getElementById('speedPowerCanvas'),
+  routeMap: document.getElementById('routeMapCanvas'),
 };
 
 const history = {
@@ -122,6 +131,47 @@ function drawPlot(canvas, seriesList, colors) {
   });
 }
 
+function drawRouteMap(canvas, route, lat, lon) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  if (w === 0 || h === 0) return;
+  canvas.width = w;
+  canvas.height = h;
+  ctx.fillStyle = '#081119';
+  ctx.fillRect(0, 0, w, h);
+  if (!Array.isArray(route) || route.length < 2) return;
+  const lats = route.map((point) => Number(point[0])).filter(Number.isFinite);
+  const lons = route.map((point) => Number(point[1])).filter(Number.isFinite);
+  const latMin = Math.min(...lats);
+  const latMax = Math.max(...lats);
+  const lonMin = Math.min(...lons);
+  const lonMax = Math.max(...lons);
+  const pad = 18;
+  const project = (pointLat, pointLon) => [
+    pad + ((pointLon - lonMin) / Math.max(lonMax - lonMin, 1e-9)) * (w - 2 * pad),
+    h - pad - ((pointLat - latMin) / Math.max(latMax - latMin, 1e-9)) * (h - 2 * pad),
+  ];
+  ctx.strokeStyle = 'rgba(45,226,230,0.85)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  route.forEach((point, index) => {
+    const [x, y] = project(Number(point[0]), Number(point[1]));
+    if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  if (Number.isFinite(lat) && Number.isFinite(lon)) {
+    const [x, y] = project(lat, lon);
+    ctx.fillStyle = '#ff3d3d';
+    ctx.shadowColor = '#ff3d3d';
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(x, y, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+}
+
 function updateClock() {
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, '0');
@@ -131,15 +181,17 @@ function updateClock() {
 }
 
 function applyState(data) {
-  const vLower = data.speed_cmd_kmh;
+  const vSend = data.speed_cmd_kmh;
+  const vLower = data.planner_speed_cmd_kmh;
   const vUpper = data.upper_speed_cmd_kmh;
   const vMeas = data.speed_meas_kmh;
   const throttle = data.throttle_cmd_pct;
   let soc = data.soc;
   if (Number.isFinite(soc) && soc > 1.5) soc = soc / 100.0;
 
-  els.speed.textContent = fmt(vLower, 1);
-  els.speedBig.textContent = fmt(vLower, 0);
+  els.speed.textContent = fmt(vSend, 1);
+  els.speedBig.textContent = fmt(vSend, 0);
+  els.plannerSpeed.textContent = fmt(vLower, 1);
   els.upper.textContent = fmt(vUpper, 1);
   els.speedMeas.textContent = fmt(vMeas, 1);
   els.throttle.textContent = fmt(throttle, 1);
@@ -155,7 +207,7 @@ function applyState(data) {
   els.motorW.textContent = fmt(data.motor_w, 0);
   els.motorA.textContent = fmt(data.motor_a, 1);
   els.solarW.textContent = fmt(data.solar_w, 0);
-  els.speedKmh.textContent = fmt(vLower, 1);
+  els.speedKmh.textContent = fmt(Number.isFinite(vMeas) ? vMeas : vSend, 1);
   els.wheelW.textContent = fmt(data.wheel_w, 0);
   els.sKm.textContent = fmt(data.s_km, 1);
   els.ghi.textContent = fmt(data.G_poa, 0);
@@ -171,12 +223,23 @@ function applyState(data) {
   els.sysDiag.textContent = data.system_diag || '--';
   els.mpcState.textContent = data.mpc_state || '--';
   els.health.textContent = fmt(data.system_health, 2);
+  els.commandPermit.textContent = data.command_permit === true ? 'YES' : 'NO';
+  els.commandStatus.textContent = data.command_status || '--';
+  const replay = data.replay_status || {};
+  els.raceState.textContent = data.race_state || '--';
+  els.replayState.textContent = replay.state || '--';
+  els.replayTime.textContent = data.replay_time_utc || '--';
+  els.gpsPosition.textContent = Number.isFinite(data.gps_lat) && Number.isFinite(data.gps_lon)
+    ? `${data.gps_lat.toFixed(5)}, ${data.gps_lon.toFixed(5)}` : '--';
+  els.replayNote.textContent = replay.throttle_available === false
+    ? 'BWSC2025ログに実測スロットル列はありません。表示中の指令はMPCが再計算した比較値です。'
+    : (data.race_reason || 'Historical telemetry status');
 
   els.socRing.style.setProperty('--soc', Math.max(0, Math.min(1, soc || 0)));
   els.mpcBadge.textContent = data.mpc_state || 'MPC';
   els.driveBadge.textContent = data.drive_mode || 'DRIVE';
 
-  pushHistory(history.speed, vLower);
+  pushHistory(history.speed, vSend);
   pushHistory(history.upper, vUpper);
   pushHistory(history.throttle, throttle);
   pushHistory(history.soc, (soc || 0) * 100);
@@ -201,6 +264,7 @@ function applyState(data) {
   if (Array.isArray(data.plan_lower)) {
     drawPlot(canvases.lower, [data.plan_lower], ['#ff2d2d']);
   }
+  drawRouteMap(canvases.routeMap, data.route_polyline, data.gps_lat, data.gps_lon);
 }
 
 async function fetchState() {

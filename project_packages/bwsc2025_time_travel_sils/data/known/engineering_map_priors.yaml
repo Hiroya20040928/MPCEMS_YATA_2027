@@ -1,0 +1,20 @@
+schema_version: 1
+status: prior_only_not_operationally_validated
+vehicle_id: YATA_BWSC2025_TIME_TRAVEL
+source_id: YATA_2025_ENGINEERING_ASSUMPTIONS
+rules:
+  - These values create bounded initialization maps only.
+  - They are not product-sheet measurements and must not pass the model promotion gate by themselves.
+priors:
+  drive_efficiency_nominal: 0.90
+  regen_efficiency_nominal: 0.78
+  panel_efficiency_nominal: 0.24
+  mppt_efficiency_nominal: 0.95
+  pack_resistance_ohm_nominal: 0.18
+  pack_ocv_empty_v: 80.8
+  pack_ocv_full_v: 103.2
+  drive_speed_grid_ms: [0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0]
+  torque_grid_nm: [0.0, 5.0, 10.0, 20.0, 30.0, 40.0, 45.0]
+  irradiance_grid_wm2: [0.0, 200.0, 400.0, 600.0, 800.0, 1000.0]
+  temperature_grid_c: [0.0, 25.0, 50.0, 75.0]
+  soc_grid: [0.1, 0.2, 0.4, 0.6, 0.8, 0.95]

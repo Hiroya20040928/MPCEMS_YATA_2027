@@ -69,11 +69,29 @@ def validate_csv(name: str, path: Path, rule: dict, errors: list[dict]) -> None:
                 add(errors, name, path, f"{column}: {invalid} values are not RFC3339 UTC ending in Z")
                 continue
             values = parsed.astype("int64").to_numpy()
-            if len(values) > 1 and (values[1:] <= values[:-1]).any():
+            interval_values = values[1:] - values[:-1]
+            if rule.get("allow_spatiotemporal_grid", False):
+                distance_column = next(
+                    (candidate for candidate in rule.get("distance_columns", []) if candidate in frame.columns),
+                    "",
+                )
+                if not distance_column:
+                    add(errors, name, path, "spatiotemporal grid requires a configured distance column")
+                else:
+                    distances = pd.to_numeric(frame[distance_column], errors="coerce")
+                    if distances.isna().any():
+                        add(errors, name, path, f"{distance_column}: blank or non-numeric grid coordinates")
+                    if frame.assign(_parsed_time=parsed, _distance=distances).duplicated(["_parsed_time", "_distance"]).any():
+                        add(errors, name, path, f"({column}, {distance_column}) grid coordinates must be unique")
+                if len(values) > 1 and (interval_values < 0).any():
+                    add(errors, name, path, f"{column}: grid time groups must be nondecreasing")
+                unique_values = pd.Series(values).drop_duplicates().to_numpy()
+                interval_values = unique_values[1:] - unique_values[:-1]
+            elif len(values) > 1 and (interval_values <= 0).any():
                 add(errors, name, path, f"{column}: timestamps must be strictly increasing")
             max_interval = rule.get("max_median_interval_sec")
-            if max_interval and len(values) > 1:
-                median = float(pd.Series(values[1:] - values[:-1]).median() / 1e9)
+            if max_interval and len(interval_values) > 0:
+                median = float(pd.Series(interval_values).median() / 1e9)
                 if median > float(max_interval):
                     add(errors, name, path, f"median interval {median:.3f}s exceeds {max_interval}s")
             continue
