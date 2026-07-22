@@ -1,0 +1,83 @@
+schema_version: 1
+common_csv:
+  encoding: utf-8
+  delimiter: comma
+  header_row: 1
+  first_data_row: 2
+  unit_row: forbidden
+  decimal_separator: period
+  blank_required_values: forbidden
+  timestamp_format: RFC3339 UTC ending in Z
+contracts:
+  observed_replay:
+    phases: [identify]
+    manifest_key: inputs.normalized_replay_log_csv
+    min_rows: 300
+    max_median_interval_sec: 2.0
+    time_column: time_utc
+    required_columns:
+      time_utc: {type: datetime_utc, unit: UTC}
+      s_km: {type: float, unit: km, min: 0}
+      speed_kmh: {type: float, unit: km/h, min: 0, max: 160}
+      slope_pct: {type: float, unit: percent, min: -30, max: 30}
+      headwind_archive_ms: {type: float, unit: m/s, min: -40, max: 40}
+      GHI_archive: {type: float, unit: W/m2, min: 0, max: 1600}
+      Tamb_archive_C: {type: float, unit: degC, min: -30, max: 70}
+      solar_power_w_obs: {type: float, unit: W, min: 0}
+      battery_current_a: {type: float, unit: A}
+      battery_voltage_v: {type: float, unit: V, min: 0}
+      dt_sec: {type: float, unit: s, min_exclusive: 0, max: 5}
+  route_waypoints:
+    phases: [plan, race]
+    profile_key: paths.route_waypoints_csv
+    min_rows: 2
+    required_columns:
+      lat: {type: float, unit: degree, min: -90, max: 90}
+      lon: {type: float, unit: degree, min: -180, max: 180}
+      dist_km: {type: float, unit: km, min: 0, monotonic: nondecreasing}
+  route_profile:
+    phases: [plan, race]
+    profile_key: paths.route_profile_csv
+    min_rows: 2
+    required_columns:
+      dist_km: {type: float, unit: km, min: 0, monotonic: strictly_increasing}
+      slope_pct: {type: float, unit: percent, min: -30, max: 30}
+  speed_profile:
+    phases: [plan, race]
+    profile_key: paths.speed_profile_csv
+    min_rows: 2
+    required_columns:
+      dist_km: {type: float, unit: km, min: 0, monotonic: strictly_increasing}
+      v_max_kmh: {type: float, unit: km/h, min: 0, max: 160}
+  forecast:
+    phases: [plan, race]
+    profile_key: paths.forecast_csv
+    min_rows: 2
+    max_median_interval_sec: 600
+    time_column: time
+    required_columns:
+      time: {type: datetime_utc, unit: UTC}
+      GHI: {type: float, unit: W/m2, min: 0, max: 1600}
+      Tamb_C: {type: float, unit: degC, min: -30, max: 70}
+      Tcell_C: {type: float, unit: degC, min: -30, max: 120}
+      headwind_ms: {type: float, unit: m/s, min: -40, max: 40}
+maps:
+  phases: [plan, race]
+  profile_keys:
+  - paths.drive_eff_map
+  - paths.regen_eff_map
+  - paths.rint_map
+  - paths.panel_eff_map
+  - paths.mppt_eff_map
+  - paths.ocv_soc_map
+yaml:
+  phases: [plan, race]
+  profile_keys:
+  - paths.stop_yaml
+  - paths.drive_schedule_yaml
+known_inputs:
+  phases: [identify]
+  files:
+  - data/known/vehicle_parameters.yaml
+  - data/known/component_catalog.csv
+  - data/known/sensor_catalog.csv

@@ -49,6 +49,7 @@ Slurm、UDP送信は使用しません。
 - 時系列天候、drive schedule、control stop
 - drive/regen効率、Rint、OCV、panel、MPPT map
 - 車両、PV、battery、MPCの教材用profile
+- 既知定数YAML、商品諸元台帳、センサ・校正台帳
 
 `init` はこの原本を `project_packages/tutorial_work/` へコピーします。原本を直接変更しません。
 

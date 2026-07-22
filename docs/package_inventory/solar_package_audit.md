@@ -1,17 +1,18 @@
 # Solar package static audit
 
-- Generated UTC: 2026-07-22T04:17:56.552976+00:00
-- Python files parsed: 86
-- PASS/WARN/ERROR: 43/0/0
+- Generated UTC: 2026-07-22T08:46:31.688476+00:00
+- Python files parsed: 93
+- PASS/WARN/ERROR: 44/0/0
 
 | Result | Check | Path | Detail |
 |---|---|---|---|
-| PASS | python_parse | . | 86 Python files parsed |
+| PASS | python_parse | . | 93 Python files parsed |
 | PASS | launch_entrypoint | mpc_solarcar/dashboard_node.py | dashboard_node -> mpc_solarcar.dashboard_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/distance_node.py | distance_node -> mpc_solarcar.distance_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/gps_sim_node.py | gps_sim_node -> mpc_solarcar.gps_sim_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/grade_node.py | grade_node -> mpc_solarcar.grade_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/mpc_node.py | mpc_node -> mpc_solarcar.mpc_node:main |
+| PASS | launch_entrypoint | mpc_solarcar/race_supervisor_node.py | race_supervisor_node -> mpc_solarcar.race_supervisor_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/solar_autocal_node.py | solar_autocal_node -> mpc_solarcar.solar_autocal_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/solar_logger_node.py | solar_logger_node -> mpc_solarcar.solar_logger_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/solar_preflight_node.py | solar_preflight_node -> mpc_solarcar.solar_preflight_node:main |

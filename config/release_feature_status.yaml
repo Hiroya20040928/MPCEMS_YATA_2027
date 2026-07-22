@@ -9,6 +9,9 @@ operational:
   - scripts/run_vehicle_identification.py
   - scripts/fetch_weather_forecast.py
   - scripts/tune_upper_planner_weights.py
+  - scripts/validate_operational_inputs.py
+  - scripts/run_speed_policy_cem.py
+  - scripts/rpi_usb_gateway.py
   - scripts/audit_solar_package.py
   - launch/solarcar_sim.launch.py
   - launch/solar_measurement.launch.py

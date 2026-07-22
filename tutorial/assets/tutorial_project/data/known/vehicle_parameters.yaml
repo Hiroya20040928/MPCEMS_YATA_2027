@@ -1,0 +1,9 @@
+schema_version: 1
+vehicle_id: TUTORIAL_SYNTHETIC
+measurement_date_utc: '2026-01-01T00:00:00Z'
+parameters:
+  mass_kg: {value: 250.0, uncertainty: 2.0, source_id: TUTORIAL_SCALE}
+  frontal_area_m2: {value: 1.0, uncertainty: 0.05, source_id: TUTORIAL_CAD}
+  battery_nominal_energy_Wh: {value: 5000.0, uncertainty: 100.0, source_id: TUTORIAL_BATTERY}
+  battery_nominal_capacity_Ah: {value: 50.0, uncertainty: 1.0, source_id: TUTORIAL_BATTERY}
+  wheel_radius_m: {value: 0.28, uncertainty: 0.002, source_id: TUTORIAL_CALIPER}

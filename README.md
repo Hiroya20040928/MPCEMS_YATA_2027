@@ -1,5 +1,8 @@
 # 配布範囲とチュートリアル
 
+**最初に読む取扱説明書:** `docs/operations/mpcems_product_manual_ja.pdf`
+編集可能な詳細版: `docs/operations/README_ja.md`
+
 このreleaseには、従来から保守されているMPC、simulation、live通信の基礎機能を収録しています。
 同梱MLE15プロファイルは研究再現用であり、本番昇格済みモデルではありません。
 MLE35以降のpromotion、GPU速度計画探索、mesh convergence、GPU acceptanceなど、

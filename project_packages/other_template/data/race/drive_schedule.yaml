@@ -1,3 +1,3 @@
-deny_by_default: false
+deny_by_default: true
 drive_windows: []
 daily_windows: []

@@ -71,6 +71,7 @@ setup(
             "telemetry_text_bridge_node = mpc_solarcar.telemetry_text_bridge_node:main",
             "wind_correction_node = mpc_solarcar.wind_correction_node:main",
             "solar_state_node = mpc_solarcar.solar_state_node:main",
+            "race_supervisor_node = mpc_solarcar.race_supervisor_node:main",
         ],
     },
 )

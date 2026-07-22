@@ -1,0 +1,2 @@
+component_id,category,manufacturer,product_name,model_number,quantity,datasheet_file,datasheet_revision,source_url,verified_utc,notes
+TUTORIAL_BATTERY,battery,Synthetic,Tutorial Pack,TUT-BAT-001,1,tutorial_battery.pdf,1.0,https://example.invalid/tutorial,2026-01-01T00:00:00Z,non-operational synthetic data

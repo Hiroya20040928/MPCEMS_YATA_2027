@@ -56,7 +56,7 @@ is_running() {
 
 find_matching_pids() {
   ps -eo pid=,args= | awk '
-    $0 ~ /\/opt\/ros\/humble\/bin\/ros2 launch mpc_solarcar solar(car_sim|_measurement|_race_live|_race_live_wifi)\.launch\.py/ || $0 ~ /install\/mpc_solarcar\/lib\/mpc_solarcar\/(gps_sim_node|mpc_node|solar_state_node|dashboard_node|solar_logger_node|distance_node|grade_node|weather_fetch_node|solar_autocal_node|speed_command_bridge_node|telemetry_text_bridge_node|wind_correction_node)/ {
+    $0 ~ /\/opt\/ros\/humble\/bin\/ros2 launch mpc_solarcar solar(car_sim|_measurement|_race_live|_race_live_wifi)\.launch\.py/ || $0 ~ /install\/mpc_solarcar\/lib\/mpc_solarcar\/(gps_sim_node|mpc_node|solar_state_node|dashboard_node|solar_logger_node|distance_node|grade_node|weather_fetch_node|solar_autocal_node|speed_command_bridge_node|telemetry_text_bridge_node|wind_correction_node|race_supervisor_node)/ {
       print $1
     }
   '
@@ -173,8 +173,42 @@ identify_pipeline() {
 fit_vehicle() {
   source_ros
   cd "${ROOT_DIR}"
-  # Fit quality, map reconstruction, and output tagging are profile-YAML settings.
+  python3 "${ROOT_DIR}/scripts/validate_operational_inputs.py" --profile "${profile}" --phase identify \
+    --output "${ROOT_DIR}/.run/identify_input_gate.json"
   python3 "${ROOT_DIR}/scripts/run_vehicle_identification.py" --profile "${profile}"
+}
+
+race_check() {
+  cd "${ROOT_DIR}"
+  python3 "${ROOT_DIR}/scripts/validate_operational_inputs.py" --profile "${profile}" --phase race \
+    --output "${ROOT_DIR}/.run/race_input_gate.json"
+}
+
+race_up() {
+  [[ "${mode}" == "live_wifi" ]] || { echo "race-up requires live_wifi mode" >&2; return 2; }
+  race_check
+  build_pkg
+  stop_launch
+  start_launch
+  source_ros
+  for _ in $(seq 1 30); do
+    local state
+    state="$(timeout 2 ros2 topic echo --once /system/race_state std_msgs/msg/String 2>/dev/null || true)"
+    if grep -qE 'data: (PREFLIGHT|ARMED|DEGRADED|SCHEDULED_STOP|RACING)' <<<"${state}"; then
+      echo "race stack ready but DISARMED; run race-arm after the stationary communication test"
+      return 0
+    fi
+    sleep 1
+  done
+  echo "race supervisor readiness check failed" >&2
+  tail_log
+  return 1
+}
+
+race_service() {
+  local service="$1"
+  source_ros
+  timeout 10 ros2 service call "/race/${service}" std_srvs/srv/Trigger '{}'
 }
 
 learn_upper_planner() {
@@ -248,8 +282,20 @@ case "${action}" in
   log)
     tail_log
     ;;
+  race-check)
+    race_check
+    ;;
+  race-up)
+    race_up
+    ;;
+  race-arm)
+    race_service arm
+    ;;
+  race-disarm)
+    race_service disarm
+    ;;
   *)
-    echo "usage: $0 [up|build|start|stop|restart|status|graph|simulate|forecast|identify|fit|learn|audit|log] [sim|measure|live|live_wifi] [profile_yaml]" >&2
+    echo "usage: $0 [up|build|start|stop|restart|status|graph|simulate|forecast|identify|fit|learn|audit|log|race-check|race-up|race-arm|race-disarm] [sim|measure|live|live_wifi] [profile_yaml]" >&2
     exit 2
     ;;
 esac

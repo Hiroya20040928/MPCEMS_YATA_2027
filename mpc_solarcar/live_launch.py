@@ -44,6 +44,7 @@ def build_live_nodes(profile_path, cfg, *, use_wifi: bool):
     autocal_cfg = get_section(live_cfg, "autocal")
     command_cfg = get_section(live_cfg, "command_bridge")
     distance_cfg = get_section(live_cfg, "distance")
+    supervisor_cfg = get_section(live_cfg, "supervisor")
     grade_cfg = get_section(live_cfg, "grade")
     wind_cfg = get_section(live_cfg, "wind_model")
     live_logging_cfg = get_section(live_cfg, "logging")
@@ -54,6 +55,20 @@ def build_live_nodes(profile_path, cfg, *, use_wifi: bool):
         mpc_forecast_csv = corrected_forecast_csv
 
     nodes = [
+        Node(
+            package="mpc_solarcar",
+            executable="race_supervisor_node",
+            name="race_supervisor_node",
+            parameters=[
+                {
+                    "route_waypoints_csv": get_path(cfg, profile_path, "route_waypoints_csv"),
+                    "drive_schedule_yaml": get_path(cfg, profile_path, "drive_schedule_yaml"),
+                    "stop_yaml": get_path(cfg, profile_path, "stop_yaml"),
+                    "race_km": float(get_section(cfg, "mpc").get("race_km", 3035.5)),
+                    **supervisor_cfg,
+                }
+            ],
+        ),
         Node(
             package="mpc_solarcar",
             executable="solar_preflight_node",
@@ -129,7 +144,15 @@ def build_live_nodes(profile_path, cfg, *, use_wifi: bool):
     ]
 
     if bool(live_cfg.get("use_distance_node", True)):
-        nodes.append(Node(package="mpc_solarcar", executable="distance_node", name="distance_node", parameters=[distance_cfg]))
+        nodes.append(Node(
+            package="mpc_solarcar",
+            executable="distance_node",
+            name="distance_node",
+            parameters=[{
+                "route_waypoints_csv": get_path(cfg, profile_path, "route_waypoints_csv"),
+                **distance_cfg,
+            }],
+        ))
     if bool(live_cfg.get("use_grade_node", True)):
         nodes.append(Node(package="mpc_solarcar", executable="grade_node", name="grade_node", parameters=[grade_cfg]))
     if bool(weather_cfg.get("enabled", True)):

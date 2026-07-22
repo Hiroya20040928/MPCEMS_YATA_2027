@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('up', 'build', 'start', 'stop', 'restart', 'status', 'graph', 'simulate', 'forecast', 'identify', 'fit', 'learn', 'audit', 'package', 'blank', 'tutorial', 'log')]
+    [ValidateSet('up', 'build', 'start', 'stop', 'restart', 'status', 'graph', 'simulate', 'forecast', 'identify', 'fit', 'learn', 'audit', 'package', 'blank', 'tutorial', 'log', 'race-check', 'race-up', 'race-arm', 'race-disarm')]
     [string]$Action = 'up',
     [ValidateSet('sim', 'measure', 'live', 'live_wifi')]
     [string]$Mode = 'sim',
@@ -276,5 +276,17 @@ switch ($Action) {
     }
     'log' {
         Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'log' -TargetMode $Mode -ProfilePath $Profile
+    }
+    'race-check' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'race-check' -TargetMode 'live_wifi' -ProfilePath $Profile
+    }
+    'race-up' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'race-up' -TargetMode 'live_wifi' -ProfilePath $Profile
+    }
+    'race-arm' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'race-arm' -TargetMode 'live_wifi' -ProfilePath $Profile
+    }
+    'race-disarm' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'race-disarm' -TargetMode 'live_wifi' -ProfilePath $Profile
     }
 }

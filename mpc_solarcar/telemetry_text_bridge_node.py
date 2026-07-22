@@ -4,13 +4,14 @@ import json
 import math
 import socket
 import time
+import uuid
 from statistics import NormalDist
 
 import rclpy
 from rclpy.node import Node
 
 from sensor_msgs.msg import NavSatFix
-from std_msgs.msg import Float32, Float64, String
+from std_msgs.msg import Bool, Float32, Float64, String
 
 from .signal_utils import RobustScalarFilter
 from .telemetry_protocol import utc_iso_now, validate_source_timestamp
@@ -105,6 +106,10 @@ class TelemetryTextBridgeNode(Node):
         self.declare_parameter("max_packet_age_sec", 5.0)
         self.declare_parameter("max_future_skew_sec", 2.0)
         self.declare_parameter("max_out_of_order_sec", 0.0)
+        self.declare_parameter("allowed_solar_hosts", [])
+        self.declare_parameter("allowed_chase_hosts", [])
+        self.declare_parameter("safe_command_timeout_sec", 1.0)
+        self.declare_parameter("command_ttl_sec", 2.0)
 
         self.enable_inbound = bool(self.get_parameter("enable_inbound").value)
         self.enable_outbound = bool(self.get_parameter("enable_outbound").value)
@@ -115,6 +120,12 @@ class TelemetryTextBridgeNode(Node):
         self.max_packet_age_sec = max(0.0, float(self.get_parameter("max_packet_age_sec").value))
         self.max_future_skew_sec = max(0.0, float(self.get_parameter("max_future_skew_sec").value))
         self.max_out_of_order_sec = max(0.0, float(self.get_parameter("max_out_of_order_sec").value))
+        self.allowed_hosts = {
+            "solar": {str(value) for value in self.get_parameter("allowed_solar_hosts").value},
+            "chase": {str(value) for value in self.get_parameter("allowed_chase_hosts").value},
+        }
+        self.safe_command_timeout_sec = max(0.1, float(self.get_parameter("safe_command_timeout_sec").value))
+        self.command_ttl_sec = max(0.1, float(self.get_parameter("command_ttl_sec").value))
         self.last_source_unix = {"solar": None, "chase": None}
 
         self.speed_filter = RobustScalarFilter(
@@ -145,7 +156,7 @@ class TelemetryTextBridgeNode(Node):
         self.pub_vehicle_v = self.create_publisher(Float32, "/vehicle/batt_voltage_v", 10)
         self.pub_vehicle_solar = self.create_publisher(Float32, "/vehicle/solar_power_w", 10)
         self.pub_vehicle_alt = self.create_publisher(Float32, "/vehicle/altitude_m", 10)
-        self.pub_vehicle_s = self.create_publisher(Float32, "/vehicle/s_km", 10)
+        self.pub_vehicle_s = self.create_publisher(Float32, "/vehicle/s_km_direct", 10)
         self.pub_vehicle_gps = self.create_publisher(NavSatFix, "/vehicle/gps", 10)
         self.pub_chase_gps = self.create_publisher(NavSatFix, "/chase/gps", 10)
         self.pub_chase_alt = self.create_publisher(Float32, "/chase/altitude_m", 10)
@@ -176,10 +187,16 @@ class TelemetryTextBridgeNode(Node):
             "speed_meas_kmh": math.nan,
             "soc": math.nan,
             "s_km": math.nan,
+            "command_permit": False,
+            "race_state": "PREFLIGHT",
         }
-        self.create_subscription(Float32, "/planner/speed_cmd", lambda msg: self._set_outbound("speed_cmd_kmh", float(msg.data)), 10)
-        self.create_subscription(Float32, "/planner/upper_speed_cmd", lambda msg: self._set_outbound("upper_speed_cmd_kmh", float(msg.data)), 10)
-        self.create_subscription(String, "/planner/drive_mode", lambda msg: self._set_outbound("drive_mode", str(msg.data)), 10)
+        self.last_safe_command_time = None
+        self.session_id = str(uuid.uuid4())
+        self.sequence = 0
+        self.create_subscription(Float32, "/vehicle/speed_cmd_kmh", self._on_safe_speed, 10)
+        self.create_subscription(String, "/vehicle/drive_mode_cmd", lambda msg: self._set_outbound("drive_mode", str(msg.data)), 10)
+        self.create_subscription(Bool, "/system/command_permit", lambda msg: self._set_outbound("command_permit", bool(msg.data)), 10)
+        self.create_subscription(String, "/system/race_state", lambda msg: self._set_outbound("race_state", str(msg.data)), 10)
         self.create_subscription(Float32, "/vehicle/speed_kmh", lambda msg: self._set_outbound("speed_meas_kmh", float(msg.data)), 10)
         self.create_subscription(Float32, "/vehicle/batt_soc", lambda msg: self._set_outbound("soc", float(msg.data)), 10)
         self.create_subscription(Float32, "/vehicle/s_km", lambda msg: self._set_outbound("s_km", float(msg.data)), 10)
@@ -191,12 +208,16 @@ class TelemetryTextBridgeNode(Node):
     def _set_outbound(self, key: str, value) -> None:
         self.outbound_state[key] = value
 
+    def _on_safe_speed(self, msg: Float32) -> None:
+        self.outbound_state["speed_cmd_kmh"] = float(msg.data)
+        self.last_safe_command_time = time.monotonic()
+
     def _poll_socket(self) -> None:
         if self.sock is None:
             return
         while True:
             try:
-                data, _addr = self.sock.recvfrom(4096)
+                data, addr = self.sock.recvfrom(4096)
             except BlockingIOError:
                 break
             except Exception:
@@ -206,7 +227,13 @@ class TelemetryTextBridgeNode(Node):
             if not payload:
                 continue
             payload_type = str(payload.get("type", "")).lower()
+            if payload_type not in {"solar_state", "vehicle_state", "chase_state"}:
+                self.pub_status.publish(String(data=f"rejected reason=unsupported_type type={payload_type!r}"))
+                continue
             source = "chase" if payload_type == "chase_state" else "solar"
+            if self.allowed_hosts[source] and str(addr[0]) not in self.allowed_hosts[source]:
+                self.pub_status.publish(String(data=f"rejected source={source} reason=host_not_allowed host={addr[0]}"))
+                continue
             validation = validate_source_timestamp(
                 payload,
                 now_unix=time.time(),
@@ -319,14 +346,28 @@ class TelemetryTextBridgeNode(Node):
     def _send_outbound(self) -> None:
         if not self.enable_outbound:
             return
+        now_unix = time.time()
+        now_mono = time.monotonic()
+        safe_fresh = self.last_safe_command_time is not None and now_mono - self.last_safe_command_time <= self.safe_command_timeout_sec
+        command_valid = bool(self.outbound_state["command_permit"] and safe_fresh)
+        speed_cmd = float(self.outbound_state["speed_cmd_kmh"]) if command_valid else 0.0
+        drive_mode = str(self.outbound_state["drive_mode"]) if command_valid else "stop"
+        self.sequence += 1
         payload = {
             "type": "planner_command",
-            "ts_unix": time.time(),
+            "protocol_version": 2,
+            "session_id": self.session_id,
+            "sequence": self.sequence,
+            "ts_unix": now_unix,
+            "expires_at_unix": now_unix + self.command_ttl_sec,
             "timestamp_utc": utc_iso_now(),
             "planner": {
-                "speed_cmd_kmh": self.outbound_state["speed_cmd_kmh"],
-                "upper_speed_cmd_kmh": self.outbound_state["upper_speed_cmd_kmh"],
-                "drive_mode": self.outbound_state["drive_mode"],
+                "speed_cmd_kmh": speed_cmd,
+                "upper_speed_cmd_kmh": speed_cmd,
+                "drive_mode": drive_mode,
+                "command_valid": command_valid,
+                "race_state": self.outbound_state["race_state"],
+                "advisory_only": True,
             },
             "vehicle": {
                 "speed_kmh": self.outbound_state["speed_meas_kmh"],

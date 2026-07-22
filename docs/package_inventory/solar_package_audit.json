@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-07-22T04:17:56.552976+00:00",
-  "python_files_parsed": 86,
+  "generated_utc": "2026-07-22T08:46:31.688476+00:00",
+  "python_files_parsed": 93,
   "counts": {
-    "PASS": 43,
+    "PASS": 44,
     "WARN": 0,
     "ERROR": 0
   },
@@ -11,7 +11,7 @@
       "severity": "PASS",
       "check": "python_parse",
       "path": ".",
-      "detail": "86 Python files parsed"
+      "detail": "93 Python files parsed"
     },
     {
       "severity": "PASS",
@@ -42,6 +42,12 @@
       "check": "launch_entrypoint",
       "path": "mpc_solarcar/mpc_node.py",
       "detail": "mpc_node -> mpc_solarcar.mpc_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/race_supervisor_node.py",
+      "detail": "race_supervisor_node -> mpc_solarcar.race_supervisor_node:main"
     },
     {
       "severity": "PASS",

@@ -51,6 +51,7 @@ DOC_DIRS = [
     "docs/deployment_operation_manual",
     "docs/package_inventory",
     "docs/tutorial",
+    "docs/operations",
 ]
 
 PROJECT_PACKAGES = [
