@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-07-22T08:46:31.688476+00:00",
-  "python_files_parsed": 93,
+  "generated_utc": "2026-07-22T13:08:55.667351+00:00",
+  "python_files_parsed": 101,
   "counts": {
-    "PASS": 44,
+    "PASS": 48,
     "WARN": 0,
     "ERROR": 0
   },
@@ -11,7 +11,7 @@
       "severity": "PASS",
       "check": "python_parse",
       "path": ".",
-      "detail": "93 Python files parsed"
+      "detail": "101 Python files parsed"
     },
     {
       "severity": "PASS",
@@ -36,6 +36,12 @@
       "check": "launch_entrypoint",
       "path": "mpc_solarcar/grade_node.py",
       "detail": "grade_node -> mpc_solarcar.grade_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/historical_telemetry_replay_node.py",
+      "detail": "historical_telemetry_replay_node -> mpc_solarcar.historical_telemetry_replay_node:main"
     },
     {
       "severity": "PASS",
@@ -245,6 +251,24 @@
       "severity": "PASS",
       "check": "wifi_time_contract",
       "path": "project_packages/other_template/profile.yaml",
+      "detail": "UTC required; age/future/order gates enabled"
+    },
+    {
+      "severity": "PASS",
+      "check": "soc_contract",
+      "path": "project_packages/bwsc2025_time_travel_sils/profile.yaml",
+      "detail": "soc0=0.95 <= soc_max=1.0"
+    },
+    {
+      "severity": "PASS",
+      "check": "aux_contract",
+      "path": "project_packages/bwsc2025_time_travel_sils/profile.yaml",
+      "detail": "driving/day-stop=0.0 W, night=0 W"
+    },
+    {
+      "severity": "PASS",
+      "check": "wifi_time_contract",
+      "path": "project_packages/bwsc2025_time_travel_sils/profile.yaml",
       "detail": "UTC required; age/future/order gates enabled"
     },
     {

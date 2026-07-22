@@ -169,6 +169,9 @@ python scripts\run_speed_policy_cem.py `
 ```
 
 再生はまだ`PAUSED`です。ダッシュボードでルート、履歴UTC、通信状態を確認します。
+上段の`PLAN`はMPC内部候補、`SEND`は安全ゲート後に実際の送信経路へ出る値です。
+`PREFLIGHT`または`DEGRADED`では、`PLAN`が非ゼロでも`SEND=0.0`、`Permit=NO`、
+`Command=SAFE_ZERO`でなければ先へ進みません。
 
 ### 14. レース監督を手動でアームする
 

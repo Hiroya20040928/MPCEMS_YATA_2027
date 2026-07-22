@@ -23,6 +23,11 @@ MLE35以降のpromotion、GPU速度計画探索、mesh convergence、GPU accepta
 `tutorial/assets/tutorial_project/` にあります。`reset` 後、YATA版はチュートリアル開始前の
 MLE15同梱状態へ戻ります。MLE15の高精度gateがfalseである点は従来どおりで、本番採用を意味しません。
 
+BWSC2025実走ログをproduction UDP経路へ手動投入する時系列SILSは、
+`project_packages/bwsc2025_time_travel_sils/README.md`を工程1から順番に実行します。
+完全版取扱説明書は `docs/operations/bwsc2025_time_travel_sils_manual_ja.pdf` です。
+実測スロットルと実測SoCがない範囲を偽装せず、MPC再計算値と回顧SoCとして明示します。
+
 # MPCEMS YATA solar-car energy management
 
 This repository is the ROS 2 energy-management package for YATA. It covers

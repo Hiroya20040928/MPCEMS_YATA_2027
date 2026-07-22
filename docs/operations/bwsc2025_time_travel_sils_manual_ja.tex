@@ -188,6 +188,9 @@ finish、minimum SoC、terminal SoC、prediction/execution差、solver失敗数�
   -Profile project_packages/bwsc2025_time_travel_sils/profile_reference_sils.yaml
 \end{lstlisting}
 \texttt{sils-up}後のreplayはPAUSEDである。先にdashboard、route、UTC、preflight、safe-zeroを確認してからarmする。
+dashboardの\texttt{PLAN}はMPC内部候補、\texttt{SEND}は安全ゲート後の送信値である。
+PAUSED又はDEGRADEDでは、PLANが非零でも\texttt{SEND=0.0}、\texttt{Permit=NO}、
+\texttt{Command=SAFE\_ZERO}でなければ不合格とする。
 armしても開始地点、速度3 km/h以上3秒、telemetry鮮度、schedule許可がそろうまでRACINGへ入らない。
 
 \subsection{pause、reset、終了}
@@ -209,6 +212,8 @@ live:
     start_row: 0
     stop_after_rows: 120
 \end{lstlisting}
+同梱の\path{profile_reference_sils_smoke.yaml}は20倍速専用であり、3秒の仮想開始確認に相当する
+wall-clock holdを0.15秒に設定している。正式1倍profileと本番profileの3秒条件は変更しない。
 加速試験ではwall-time依存filterやsolver実時間余裕が本番と一致しない。通信・GUI smoke testに限り、性能受入には使わない。
 
 \section{合否観点}
