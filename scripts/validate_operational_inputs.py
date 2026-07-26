@@ -14,6 +14,7 @@ import pandas as pd
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+PLACEHOLDER_TOKENS = ("REPLACE_ME", "CHANGEME", "TODO")
 
 
 def nested(payload: dict, dotted: str):
@@ -75,18 +76,42 @@ def validate_csv(name: str, path: Path, rule: dict, errors: list[dict]) -> None:
                     (candidate for candidate in rule.get("distance_columns", []) if candidate in frame.columns),
                     "",
                 )
-                if not distance_column:
-                    add(errors, name, path, "spatiotemporal grid requires a configured distance column")
-                else:
+                if distance_column:
                     distances = pd.to_numeric(frame[distance_column], errors="coerce")
                     if distances.isna().any():
                         add(errors, name, path, f"{distance_column}: blank or non-numeric grid coordinates")
-                    if frame.assign(_parsed_time=parsed, _distance=distances).duplicated(["_parsed_time", "_distance"]).any():
+                    coordinates = frame.assign(_parsed_time=parsed, _distance=distances)
+                    if coordinates.duplicated(["_parsed_time", "_distance"]).any():
                         add(errors, name, path, f"({column}, {distance_column}) grid coordinates must be unique")
-                if len(values) > 1 and (interval_values < 0).any():
-                    add(errors, name, path, f"{column}: grid time groups must be nondecreasing")
-                unique_values = pd.Series(values).drop_duplicates().to_numpy()
-                interval_values = unique_values[1:] - unique_values[:-1]
+                    expected_distances = set(distances.dropna().astype(float))
+                    incomplete_groups = 0
+                    unsorted_groups = 0
+                    for _, group in coordinates.groupby("_parsed_time", sort=False):
+                        group_distances = group["_distance"].astype(float)
+                        if set(group_distances) != expected_distances:
+                            incomplete_groups += 1
+                        if len(group_distances) > 1 and (group_distances.diff().dropna() <= 0).any():
+                            unsorted_groups += 1
+                    if incomplete_groups:
+                        add(
+                            errors,
+                            name,
+                            path,
+                            f"incomplete rectangular time-distance grid at {incomplete_groups} time groups",
+                        )
+                    if unsorted_groups:
+                        add(
+                            errors,
+                            name,
+                            path,
+                            f"{distance_column}: coordinates must be strictly increasing within each time group",
+                        )
+                    if len(values) > 1 and (interval_values < 0).any():
+                        add(errors, name, path, f"{column}: grid time groups must be nondecreasing")
+                    unique_values = pd.Series(values).drop_duplicates().to_numpy()
+                    interval_values = unique_values[1:] - unique_values[:-1]
+                elif len(values) > 1 and (interval_values <= 0).any():
+                    add(errors, name, path, f"{column}: timestamps must be strictly increasing")
             elif len(values) > 1 and (interval_values <= 0).any():
                 add(errors, name, path, f"{column}: timestamps must be strictly increasing")
             max_interval = rule.get("max_median_interval_sec")
@@ -127,6 +152,67 @@ def validate_map(path: Path, errors: list[dict]) -> None:
         add(errors, "map", path, "map value cells must be finite numeric values")
 
 
+def validate_known_input(path: Path, errors: list[dict]) -> None:
+    if not path.is_file():
+        add(errors, "known_inputs", path, "required known-input file does not exist")
+        return
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except Exception as exc:
+        add(errors, "known_inputs", path, f"known-input file is not readable as UTF-8: {exc}")
+        return
+    placeholders = [token for token in PLACEHOLDER_TOKENS if token in text]
+    if placeholders:
+        add(errors, "known_inputs", path, f"unresolved placeholders: {placeholders}")
+    if path.suffix.lower() == ".csv":
+        try:
+            frame = pd.read_csv(path, encoding="utf-8-sig")
+        except Exception as exc:
+            add(errors, "known_inputs", path, f"known-input CSV parse failed: {exc}")
+            return
+        if frame.empty:
+            add(errors, "known_inputs", path, "at least one reviewed data row is required")
+        if frame.columns.duplicated().any():
+            add(errors, "known_inputs", path, "duplicate header names are forbidden")
+        return
+    try:
+        payload = yaml.safe_load(text)
+    except Exception as exc:
+        add(errors, "known_inputs", path, f"known-input YAML parse failed: {exc}")
+        return
+    if not isinstance(payload, dict):
+        add(errors, "known_inputs", path, "known-input YAML top level must be a mapping")
+        return
+    if path.name == "vehicle_parameters.yaml":
+        if not str(payload.get("vehicle_id", "")).strip():
+            add(errors, "known_inputs", path, "vehicle_id is required")
+        parameters = payload.get("parameters")
+        if not isinstance(parameters, dict) or not parameters:
+            add(errors, "known_inputs", path, "parameters must contain declared known or null values")
+        else:
+            for name, entry in parameters.items():
+                if (
+                    not isinstance(entry, dict)
+                    or "value" not in entry
+                    or "uncertainty" not in entry
+                    or "source_id" not in entry
+                ):
+                    add(
+                        errors,
+                        "known_inputs",
+                        path,
+                        f"parameters.{name} requires value, uncertainty, and source_id fields",
+                    )
+                    continue
+                if not str(entry.get("source_id", "")).strip():
+                    add(
+                        errors,
+                        "known_inputs",
+                        path,
+                        f"parameters.{name}.source_id must identify a datasheet, measurement, or explicit unknown",
+                    )
+
+
 def validate(profile_path: Path, phase: str, contract_path: Path) -> dict:
     profile = yaml.safe_load(profile_path.read_text(encoding="utf-8")) or {}
     rules = yaml.safe_load(contract_path.read_text(encoding="utf-8")) or {}
@@ -154,8 +240,7 @@ def validate(profile_path: Path, phase: str, contract_path: Path) -> dict:
     if phase in rules.get("known_inputs", {}).get("phases", []):
         for raw in rules["known_inputs"]["files"]:
             path = resolve(base, raw)
-            if not path.is_file():
-                add(errors, "known_inputs", path, "required known-input file does not exist")
+            validate_known_input(path, errors)
     model = profile.get("model", {})
     if phase in {"plan", "race"}:
         zero_model = [key for key in ("m", "CdA", "Crr", "E_nom_Wh") if float(model.get(key, 0.0) or 0.0) <= 0.0]
@@ -183,7 +268,7 @@ def validate(profile_path: Path, phase: str, contract_path: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--profile", required=True)
-    parser.add_argument("--phase", required=True, choices=("identify", "plan", "race"))
+    parser.add_argument("--phase", required=True, choices=("known", "identify", "plan", "race"))
     parser.add_argument("--contract", default=str(ROOT / "config/operational_data_contracts.yaml"))
     parser.add_argument("--output", default="")
     args = parser.parse_args()

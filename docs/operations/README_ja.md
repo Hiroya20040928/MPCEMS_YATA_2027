@@ -10,7 +10,7 @@ MPCEMSは、実測データから車両エネルギーモデルを同定し、�
 
 ## 2. サポートする一貫運用
 
-1. 空パッケージを車両名で複製する。
+1. `project-init`で空パッケージから車両projectを非破壊生成する。
 2. 使用部品、既知定数、センサ校正を登録する。
 3. 実車走行ログと独立した過去気象を投入する。
 4. 入力gateを通してからMLE同定する。
@@ -27,6 +27,9 @@ MPCEMSは、実測データから車両エネルギーモデルを同定し、�
 
 ## 3. ディレクトリ
 
+全入力の独立雛形、記入例、投入先対応表は`templates/README_ja.md`にあります。
+同梱漏れは`templates/input_template_manifest.yaml`と自動テストで検出します。
+
 |場所|利用者が入れるもの|プログラムが作るもの|
 |---|---|---|
 |`data/known/`|既知定数、部品、センサ校正|なし|
@@ -39,6 +42,28 @@ MPCEMSは、実測データから車両エネルギーモデルを同定し、�
 |`outputs/`|入れない|すべての成果物|
 
 入力と出力を混在させないでください。CSVをExcelで保存する場合もUTF-8 CSV（カンマ区切り）を選び、日時の自動変換を無効にします。
+
+### 3.1 車両projectの初期化
+
+フォルダを手作業で複製するとprofile内の車両ID、timezone、開始UTC、出力名を
+変更し忘れるため、必ず次のコマンドを使用します。
+
+```powershell
+.\SolarSim.ps1 -Action project-init `
+  -ProjectName MY_CAR `
+  -VehicleId CAR-001 `
+  -ProjectTemplate bwsc2027_template `
+  -EventName "BWSC 2027" `
+  -ProjectTimezone Australia/Darwin `
+  -EventStartUtc 2027-08-24T22:30:00Z `
+  -RaceKm 3035.5
+```
+
+`ProjectName`は英数字で始まる2から64文字の英数字、`_`、`-`だけを使用します。
+同名projectが存在すると何も変更せず終了コード2になります。成功時は
+`project_manifest.yaml`、設定済み`profile.yaml`、全入力雛形、初回
+`outputs/readiness/`が生成されます。初回readinessの`gate_pass: false`は、
+未入力をfail-closedで列挙した正常状態です。
 
 ## 4. 全CSV共通規則
 
@@ -55,12 +80,18 @@ MPCEMSは、実測データから車両エネルギーモデルを同定し、�
 形式検査:
 
 ```powershell
-python scripts\validate_operational_inputs.py --profile project_packages\MY_CAR\profile.yaml --phase identify --output outputs\gates\identify.json
-python scripts\validate_operational_inputs.py --profile project_packages\MY_CAR\profile.yaml --phase plan --output outputs\gates\plan.json
-python scripts\validate_operational_inputs.py --profile project_packages\MY_CAR\profile.yaml --phase race --output outputs\gates\race.json
+$P = "project_packages/MY_CAR/profile.yaml"
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase known
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase identify
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase plan
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase race
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase sils
 ```
 
 終了コード0かつ`gate_pass: true`だけが合格です。終了コード2では次工程へ進みません。
+JSONと日本語Markdownは車両projectの`outputs/readiness/`へ時刻付きで保存され、
+`latest_project_readiness.*`が最新を指します。未知諸元は`value: null`、
+`uncertainty: null`、`source_id: unknown:<理由>`とし、推測のゼロ値を作りません。
 
 ## 5. 実車走行ログ契約
 
@@ -96,7 +127,7 @@ python scripts\validate_operational_inputs.py --profile project_packages\MY_CAR\
 
 `speed_profile.csv`: `dist_km,v_max_kmh`。法定、競技、車両の上限の最小値を入力します。
 
-`forecast_10min.csv`: `time,GHI,Tamb_C,Tcell_C,headwind_ms`。UTC厳密昇順、中央値10分以下。時刻×距離gridを使う場合は各時刻に同じ`route_progress_km`または`s_km`gridを持たせます。予報開始はrace開始前、終了は予想finish後まで確保します。
+`forecast_10min.csv`: `time,GHI,Tamb_C,Tcell_C,headwind_ms`。UTC厳密昇順、中央値10分以下。時刻×距離gridを使う場合は各時刻に同じ`route_progress_km`または`s_km`gridを持たせ、全時刻と全距離の直積を欠損なく作ります。予報開始はrace開始前、終了は予想finish後まで確保します。
 
 `drive_schedule.yaml`: `deny_by_default: true`を必須とし、許可時間だけを`drive_windows`または`daily_windows`へ列挙します。`control_stops.yaml`: 各停止を`s_km,dwell_sec,label,window_open_utc,window_close_utc`で記録します。
 
@@ -115,52 +146,56 @@ Mapの各根拠は`data/identification/evidence/grounded_map_sources.yaml`へ、
 |1|repository取得|`git`|commit ID|
 |2|WSL/ROS準備|`scripts/bootstrap_ubuntu_humble.sh`|ROS 2環境|
 |3|build|`SolarSim.ps1 -Action build`|`install/`|
-|4|空project作成|`create_solarcar_blank_package.py`|車両project|
+|4|空project作成|`SolarSim.ps1 -Action project-init` → `create_vehicle_project.py`|`project_manifest.yaml`、初回readiness|
 |5|部品登録|利用者編集|`data/known/*`|
 |6|センサ校正登録|利用者編集|`sensor_catalog.csv`|
-|7|静止/走行計測|車両logger|raw log|
-|8|過去気象取得|未昇格dummy `enrich_replay_weather_components.py`|ここで本番工程停止|
-|9|識別CSV作成|利用者/正規化adapter|`observed_replay_log.csv`|
-|10|identify入力gate|`validate_operational_inputs.py`|`identify.json`|
-|11|基礎map生成|`run_identification_pipeline.py`|map候補|
-|12|MLE fit|`run_vehicle_identification.py`|tag付きrun|
-|13|残差監査|未昇格dummy `audit_identification_residuals.py`|ここで本番工程停止|
-|14|独立validation|未昇格dummy `check_model_validation_gate.py`|ここで本番工程停止|
-|15|promotion|未昇格dummy `promote_identification_run.py`|canonical profile|
-|16|過去full replay|`solar_sim.py`|summary/detail/report|
-|17|精度report|`generate_fit_fullsim_report.py`|RMSE/energy/terminal report|
-|18|route note転記|利用者編集|route CSV|
-|19|schedule/stops転記|利用者編集|race YAML|
-|20|大会予報取得|`fetch_weather_forecast.py`|forecast CSV|
-|21|plan入力gate|`validate_operational_inputs.py`|`plan.json`|
-|22|CPU CEM候補|`run_speed_policy_cem.py`|`CEM_CANDIDATE_ONLY.json`|
-|23|候補比較|未昇格dummy `validate_gpu_upper_policy_candidates.py`|ここで本番工程停止|
-|24|mesh convergence|未昇格dummy `run_upper_mesh_convergence.py`|ここで本番工程停止|
-|25|acceptance/promotion|未昇格dummy `generate_gpu_acceptance_report.py`|approved profile|
-|26|ラズパイ設定|`rpi_usb_gateway.py --check`|config gate|
-|27|ラズパイservice導入|`templates/rpi/install_gateway.sh`|systemd service|
-|28|車両表示器導入|ESP32 referenceまたは認定adapter|local watchdog|
-|29|race入力gate|`SolarSim.ps1 -Action race-check`|`race_input_gate.json`|
-|30|一括起動|`SolarSim.ps1 -Action race-up`|DISARMED stack|
-|31|通信確認|ROS topics/dashboard|fresh telemetry|
-|32|静止試験|推奨速度0を確認|PREFLIGHT/SAFE_ZERO|
-|33|空転試験|車輪を回す|距離は0のまま|
-|34|二者確認後arm|`SolarSim.ps1 -Action race-arm`|ARMED|
-|35|実車発進|GPS+速度quorum|RACING|
-|36|競技中監視|supervisor/MPC/logger|speed advisory/log|
-|37|finish/緊急停止|`race-disarm`後`stop`|FINISHED/zero/closed logs|
+|7|既知入力gate|`SolarSim.ps1 -Action readiness -ReadinessPhase known`|readiness JSON/Markdown|
+|8|静止/走行計測|車両logger|raw log|
+|9|過去気象取得|未昇格dummy `enrich_replay_weather_components.py`|ここで本番工程停止|
+|10|識別CSV作成|利用者/正規化adapter|`observed_replay_log.csv`|
+|11|identify入力gate|`SolarSim.ps1 -Action readiness -ReadinessPhase identify`|readiness JSON/Markdown|
+|12|基礎map生成|`run_identification_pipeline.py`|map候補|
+|13|MLE fit|`run_vehicle_identification.py`|tag付きrun|
+|14|残差監査|未昇格dummy `audit_identification_residuals.py`|ここで本番工程停止|
+|15|独立validation|未昇格dummy `check_model_validation_gate.py`|ここで本番工程停止|
+|16|promotion|未昇格dummy `promote_identification_run.py`|canonical profile|
+|17|過去full replay|`solar_sim.py`|summary/detail/report|
+|18|精度report|`generate_fit_fullsim_report.py`|RMSE/energy/terminal report|
+|19|route note転記|利用者編集|route CSV|
+|20|schedule/stops転記|利用者編集|race YAML|
+|21|大会予報取得|`fetch_weather_forecast.py`|forecast CSV|
+|22|plan入力gate|`SolarSim.ps1 -Action readiness -ReadinessPhase plan`|readiness JSON/Markdown|
+|23|CPU CEM候補|`run_speed_policy_cem.py`|`CEM_CANDIDATE_ONLY.json`|
+|24|候補比較|未昇格dummy `validate_gpu_upper_policy_candidates.py`|ここで本番工程停止|
+|25|mesh convergence|未昇格dummy `run_upper_mesh_convergence.py`|ここで本番工程停止|
+|26|acceptance/promotion|未昇格dummy `generate_gpu_acceptance_report.py`|approved profile|
+|27|ラズパイ設定|`rpi_usb_gateway.py --check`|config gate|
+|28|ラズパイservice導入|`templates/rpi/install_gateway.sh`|systemd service|
+|29|車両表示器導入|ESP32 referenceまたは認定adapter|local watchdog|
+|30|race入力gate|`SolarSim.ps1 -Action readiness -ReadinessPhase race`と`race-check`|readiness、`race_input_gate.json`|
+|31|一括起動|`SolarSim.ps1 -Action race-up`|DISARMED stack|
+|32|通信確認|ROS topics/dashboard|fresh telemetry|
+|33|静止試験|推奨速度0を確認|PREFLIGHT/SAFE_ZERO|
+|34|空転試験|車輪を回す|距離は0のまま|
+|35|二者確認後arm|`SolarSim.ps1 -Action race-arm`|ARMED|
+|36|実車発進|GPS+速度quorum|RACING|
+|37|競技中監視|supervisor/MPC/logger|speed advisory/log|
+|38|finish/緊急停止|`race-disarm`後`stop`|FINISHED/zero/closed logs|
 
 ## 10. 主要コマンド
 
 ```powershell
+.\SolarSim.ps1 -Action project-init -ProjectName MY_CAR -VehicleId CAR-001
 $P = "project_packages/MY_CAR/profile.yaml"
 powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action build
-python scripts\validate_operational_inputs.py --profile $P --phase identify
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase known
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase identify
 python scripts\run_vehicle_identification.py --profile $P --quality ultra --output-tag fit_YYYYMMDD
 python scripts\solar_sim.py --profile_yaml $P
 powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action forecast -Profile $P
-python scripts\validate_operational_inputs.py --profile $P --phase plan
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase plan
 python scripts\run_speed_policy_cem.py --profile $P --output-dir outputs\cem\run_001
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase race
 powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action race-check -Profile $P
 powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action race-up -Profile $P
 powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action race-arm -Profile $P

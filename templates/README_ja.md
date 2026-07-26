@@ -4,6 +4,25 @@
 CSVはUTF-8、comma区切り、1行目header、2行目からdata、単位行なしです。
 `REPLACE_ME`と例示値は必ず実車・部品・大会条件の値へ置換してください。
 
+車両projectは雛形を手作業で複製せず、次で作成します。
+
+```powershell
+.\SolarSim.ps1 -Action project-init `
+  -ProjectName MY_CAR `
+  -VehicleId CAR-001 `
+  -ProjectTemplate bwsc2027_template `
+  -ProjectTimezone Australia/Darwin `
+  -EventStartUtc 2027-08-24T22:30:00Z `
+  -RaceKm 3035.5
+
+.\SolarSim.ps1 -Action readiness `
+  -Profile project_packages/MY_CAR/profile.yaml `
+  -ReadinessPhase all
+```
+
+作成直後の終了コード2は未入力を正しく検出した結果です。
+`outputs/readiness/latest_project_readiness.md`を上から解消してください。
+
 |投入先|使用する雛形|
 |---|---|
 |`data/known/vehicle_parameters.yaml`|`vehicle_parameters_template.yaml`|
@@ -23,6 +42,6 @@ CSVはUTF-8、comma区切り、1行目header、2行目からdata、単位行な�
 |Raspberry Pi `/etc/mpcems/rpi_gateway.yaml`|`rpi_gateway_template.yaml`|
 
 完全なディレクトリ骨格は`project_packages/bwsc2027_template/`又は
-`project_packages/other_template/`を複製して作ります。個別雛形は列や形式の確認用で、
+`project_packages/other_template/`から`project-init`が非破壊生成します。個別雛形は列や形式の確認用で、
 空project内の同名ファイルも削除せず使用します。距離依存予報は、全時刻に同一の
 距離gridを持つ完全なtime--distance直積でなければなりません。

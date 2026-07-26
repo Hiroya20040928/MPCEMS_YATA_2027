@@ -78,7 +78,7 @@ yaml:
   - paths.stop_yaml
   - paths.drive_schedule_yaml
 known_inputs:
-  phases: [identify]
+  phases: [known, identify]
   files:
   - data/known/vehicle_parameters.yaml
   - data/known/component_catalog.csv

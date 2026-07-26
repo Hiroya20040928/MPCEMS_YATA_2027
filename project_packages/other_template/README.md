@@ -8,7 +8,19 @@ This package is intentionally blank and is meant to be filled by the team.
 
 ## Primary entry point
 
-- Profile: `project_packages/other_template/profile.yaml`
+Do not edit this master template directly. Create an isolated project first:
+
+```powershell
+.\SolarSim.ps1 -Action project-init `
+  -ProjectName MY_CAR `
+  -VehicleId CAR-001 `
+  -ProjectTemplate other_template `
+  -ProjectTimezone Asia/Tokyo `
+  -EventStartUtc 2027-01-01T00:00:00Z `
+  -RaceKm 1000
+```
+
+- Profile: `project_packages/MY_CAR/profile.yaml`
 
 ## Where to edit parameters
 
@@ -36,9 +48,16 @@ Simulation outputs are versioned automatically when you change the profile and r
 ## PowerShell examples
 
 ```powershell
-.\SolarSim.ps1 -Profile project_packages/other_template/profile.yaml -Action simulate
-.\SolarSim.ps1 -Profile project_packages/other_template/profile.yaml -Mode live_wifi -Action up
-python scripts\run_vehicle_identification.py --profile project_packages/other_template/profile.yaml
+$P = "project_packages/MY_CAR/profile.yaml"
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase known
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase identify
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase plan
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase race
+.\SolarSim.ps1 -Profile $P -Action simulate
+python scripts\run_vehicle_identification.py --profile $P
 ```
 
-The package is not expected to run successfully until you fill the blank inputs. The identification command expects measured or theory-grounded maps in `maps/*.csv` and a normalized replay log in `data/identification/raw/observed_replay_log.csv`.
+The project is not expected to pass readiness until you fill the blank inputs.
+Each result is saved under `outputs/readiness/`. The identification command expects
+measured or theory-grounded maps in `maps/*.csv` and a normalized replay log in
+`data/identification/raw/observed_replay_log.csv`.

@@ -273,6 +273,35 @@ def audit_release_skeleton(findings: list[Finding]) -> None:
             "Japanese TeX/PDF guide, runner, and complete synthetic project are present",
         )
 
+    onboarding_required = (
+        "scripts/create_vehicle_project.py",
+        "scripts/check_vehicle_project_readiness.py",
+        "config/operational_data_contracts.yaml",
+        "templates/input_template_manifest.yaml",
+        "templates/README_ja.md",
+        "project_packages/bwsc2027_template/data/known/vehicle_parameters.yaml",
+        "project_packages/bwsc2027_template/data/known/component_catalog.csv",
+        "project_packages/bwsc2027_template/data/known/sensor_catalog.csv",
+        "project_packages/other_template/data/known/vehicle_parameters.yaml",
+    )
+    onboarding_missing = [raw for raw in onboarding_required if not (ROOT / raw).is_file()]
+    if onboarding_missing:
+        add(
+            findings,
+            "ERROR",
+            "vehicle_project_onboarding",
+            ROOT / "project_packages",
+            f"missing: {onboarding_missing}",
+        )
+    else:
+        add(
+            findings,
+            "PASS",
+            "vehicle_project_onboarding",
+            ROOT / "project_packages",
+            "non-destructive project initializer, readiness gate, contracts, and both blank projects are present",
+        )
+
 
 def write_report(output_dir: Path, python_count: int, findings: list[Finding]) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)

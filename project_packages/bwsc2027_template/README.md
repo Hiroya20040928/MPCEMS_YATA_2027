@@ -7,6 +7,18 @@
 
 最初にリポジトリ直下の日本語取扱説明書 `docs/operations/mpcems_product_manual_ja.pdf` と詳細版 `docs/operations/README_ja.md` を読みます。
 
+このtemplate自体へ直接入力せず、次で車両専用projectを作ります。同名フォルダは上書きされません。
+
+```powershell
+.\SolarSim.ps1 -Action project-init `
+  -ProjectName MY_CAR `
+  -VehicleId CAR-001 `
+  -EventName "BWSC 2027" `
+  -ProjectTimezone Australia/Darwin `
+  -EventStartUtc 2027-08-24T22:30:00Z `
+  -RaceKm 3035.5
+```
+
 投入順序は次のとおりです。
 
 1. `data/known/vehicle_parameters.yaml`へ既知定数、誤差、出典IDを入力します。
@@ -18,12 +30,15 @@
 7. plan/race入力gateを通します。
 
 ```powershell
-$P = "project_packages/bwsc2027_template/profile.yaml"
-python scripts\validate_operational_inputs.py --profile $P --phase identify
+$P = "project_packages/MY_CAR/profile.yaml"
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase known
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase identify
 python scripts\run_vehicle_identification.py --profile $P --quality ultra --output-tag fit_001
-python scripts\validate_operational_inputs.py --profile $P --phase plan
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase plan
 python scripts\run_speed_policy_cem.py --profile $P --output-dir outputs\cem\run_001
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase race
 powershell -File .\SolarSim.ps1 -Action race-check -Profile $P
 ```
 
+`outputs/readiness/latest_project_readiness.md`に現在の阻害項目が日本語で保存されます。
 `config/release_feature_status.yaml`のplaceholderが必要な工程は、本番未昇格です。終了コード2を回避したり、dummy成果物を承認証明として使用したりしないでください。

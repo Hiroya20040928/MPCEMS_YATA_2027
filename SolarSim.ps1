@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('up', 'build', 'start', 'stop', 'restart', 'status', 'graph', 'simulate', 'forecast', 'identify', 'fit', 'learn', 'audit', 'package', 'blank', 'tutorial', 'log', 'race-check', 'race-up', 'race-arm', 'race-disarm', 'sils-check', 'sils-up', 'sils-start', 'sils-pause', 'sils-reset')]
+    [ValidateSet('up', 'build', 'start', 'stop', 'restart', 'status', 'graph', 'simulate', 'forecast', 'identify', 'fit', 'learn', 'audit', 'package', 'blank', 'tutorial', 'project-init', 'readiness', 'log', 'race-check', 'race-up', 'race-arm', 'race-disarm', 'sils-check', 'sils-up', 'sils-start', 'sils-pause', 'sils-reset')]
     [string]$Action = 'up',
     [ValidateSet('sim', 'measure', 'live', 'live_wifi', 'live_wifi_sils')]
     [string]$Mode = 'sim',
@@ -8,7 +8,18 @@ param(
     [ValidateSet('init', 'step', 'run-all', 'status', 'reset')]
     [string]$TutorialAction = 'status',
     [ValidateSet('inventory', 'identify', 'weather', 'plan', 'simulate', 'preflight', 'live-dry-run')]
-    [string]$TutorialStep = 'inventory'
+    [string]$TutorialStep = 'inventory',
+    [string]$ProjectName = '',
+    [string]$VehicleId = '',
+    [ValidateSet('bwsc2027_template', 'other_template')]
+    [string]$ProjectTemplate = 'bwsc2027_template',
+    [string]$ProjectOutputRoot = '',
+    [string]$EventName = '',
+    [string]$ProjectTimezone = 'Australia/Darwin',
+    [string]$EventStartUtc = '2027-01-01T00:00:00Z',
+    [double]$RaceKm = 3035.5,
+    [ValidateSet('all', 'known', 'identify', 'plan', 'race', 'sils')]
+    [string]$ReadinessPhase = 'all'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -182,6 +193,56 @@ function Get-ProfileSimulationReportPath {
 }
 
 $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+
+if ($Action -eq 'project-init') {
+    if ([string]::IsNullOrWhiteSpace($ProjectName)) {
+        throw '-ProjectName is required for project-init.'
+    }
+    if ([string]::IsNullOrWhiteSpace($VehicleId)) {
+        throw '-VehicleId is required for project-init.'
+    }
+    $projectArgs = @(
+        'scripts/create_vehicle_project.py',
+        '--project-name', $ProjectName,
+        '--vehicle-id', $VehicleId,
+        '--template', $ProjectTemplate,
+        '--timezone', $ProjectTimezone,
+        '--start-utc', $EventStartUtc,
+        '--race-km', ([string]::Format([System.Globalization.CultureInfo]::InvariantCulture, '{0}', $RaceKm))
+    )
+    if (-not [string]::IsNullOrWhiteSpace($ProjectOutputRoot)) {
+        $projectArgs += @('--output-root', $ProjectOutputRoot)
+    }
+    if (-not [string]::IsNullOrWhiteSpace($EventName)) {
+        $projectArgs += @('--event-name', $EventName)
+    }
+    $exitCode = 0
+    Push-Location $repoRoot
+    try {
+        & python @projectArgs
+        $exitCode = $LASTEXITCODE
+    } finally {
+        Pop-Location
+    }
+    exit $exitCode
+}
+
+if ($Action -eq 'readiness') {
+    $readinessArgs = @(
+        'scripts/check_vehicle_project_readiness.py',
+        '--profile', $Profile,
+        '--phase', $ReadinessPhase
+    )
+    $exitCode = 0
+    Push-Location $repoRoot
+    try {
+        & python @readinessArgs
+        $exitCode = $LASTEXITCODE
+    } finally {
+        Pop-Location
+    }
+    exit $exitCode
+}
 
 if ($Action -in @('package', 'blank')) {
     $builder = if ($Action -eq 'package') { 'scripts/create_solarcar_only_package.py' } else { 'scripts/create_solarcar_blank_package.py' }

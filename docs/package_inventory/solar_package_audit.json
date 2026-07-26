@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-07-22T14:57:43.264819+00:00",
-  "python_files_parsed": 101,
+  "generated_utc": "2026-07-26T06:43:04.056075+00:00",
+  "python_files_parsed": 103,
   "counts": {
-    "PASS": 48,
+    "PASS": 49,
     "WARN": 0,
     "ERROR": 0
   },
@@ -11,7 +11,7 @@
       "severity": "PASS",
       "check": "python_parse",
       "path": ".",
-      "detail": "101 Python files parsed"
+      "detail": "103 Python files parsed"
     },
     {
       "severity": "PASS",
@@ -294,6 +294,12 @@
       "check": "tutorial_skeleton",
       "path": "tutorial",
       "detail": "Japanese TeX/PDF guide, runner, and complete synthetic project are present"
+    },
+    {
+      "severity": "PASS",
+      "check": "vehicle_project_onboarding",
+      "path": "project_packages",
+      "detail": "non-destructive project initializer, readiness gate, contracts, and both blank projects are present"
     }
   ]
 }

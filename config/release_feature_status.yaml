@@ -10,6 +10,8 @@ operational:
   - scripts/fetch_weather_forecast.py
   - scripts/tune_upper_planner_weights.py
   - scripts/validate_operational_inputs.py
+  - scripts/create_vehicle_project.py
+  - scripts/check_vehicle_project_readiness.py
   - scripts/run_speed_policy_cem.py
   - scripts/rpi_usb_gateway.py
   - scripts/audit_solar_package.py

@@ -1,12 +1,12 @@
 # Solar package static audit
 
-- Generated UTC: 2026-07-22T14:57:43.264819+00:00
-- Python files parsed: 101
-- PASS/WARN/ERROR: 48/0/0
+- Generated UTC: 2026-07-26T06:43:04.056075+00:00
+- Python files parsed: 103
+- PASS/WARN/ERROR: 49/0/0
 
 | Result | Check | Path | Detail |
 |---|---|---|---|
-| PASS | python_parse | . | 101 Python files parsed |
+| PASS | python_parse | . | 103 Python files parsed |
 | PASS | launch_entrypoint | mpc_solarcar/dashboard_node.py | dashboard_node -> mpc_solarcar.dashboard_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/distance_node.py | distance_node -> mpc_solarcar.distance_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/gps_sim_node.py | gps_sim_node -> mpc_solarcar.gps_sim_node:main |
@@ -54,3 +54,4 @@
 | PASS | blank_template | project_packages/other_template | 14 route/weather/map/replay files are schema-only |
 | PASS | release_feature_ledger | config/release_feature_status.yaml | 23 unreleased roles have fail-closed placeholders |
 | PASS | tutorial_skeleton | tutorial | Japanese TeX/PDF guide, runner, and complete synthetic project are present |
+| PASS | vehicle_project_onboarding | project_packages | non-destructive project initializer, readiness gate, contracts, and both blank projects are present |
