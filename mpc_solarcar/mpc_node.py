@@ -30,6 +30,8 @@ from .signal_utils import RobustScalarFilter, finite_float, fresh_enough, slew_l
 from .upper_cost import load_upper_cost_config, upper_stage_cost, upper_terminal_cost, quad_penalty
 from .upper_horizon import build_upper_distance_horizon, plan_segment_index
 from .upper_solver import hybrid_bounded_minimize
+from .virtual_clock import VirtualUtcClock
+from .forecast_grid import build_time_distance_grid, slice_time_distance_grid
 
 
 class MPCNode(Node):
@@ -77,6 +79,25 @@ class MPCNode(Node):
                 self.get_logger().warn("forecast 'time' column could not be parsed; falling back to index bins.")
         else:
             self.get_logger().warn("forecast CSV has no 'time' column; falling back to index bins.")
+        self.forecast_grid = build_time_distance_grid(self.df)
+        self.forecast_grid_distance_km = None
+        if self.forecast_grid is not None:
+            first_distance = float(self.forecast_grid['distances'][0])
+            self.df = slice_time_distance_grid(self.forecast_grid, first_distance)
+            self.forecast_grid_distance_km = first_distance
+            self.get_logger().info(
+                f"Forecast time-distance grid enabled: times={len(self.df)} "
+                f"distances={len(self.forecast_grid['distances'])}"
+            )
+
+    def _select_forecast_distance_slice(self, distance_km: float) -> None:
+        if self.forecast_grid is None:
+            return
+        value = max(0.0, float(distance_km))
+        if self.forecast_grid_distance_km is not None and abs(value - self.forecast_grid_distance_km) < 0.1:
+            return
+        self.df = slice_time_distance_grid(self.forecast_grid, value)
+        self.forecast_grid_distance_km = value
 
     def _apply_params_yaml(self, path: str):
         try:
@@ -254,6 +275,13 @@ class MPCNode(Node):
         except Exception:
             return
 
+    def _on_virtual_time(self, msg: String) -> None:
+        if not self.virtual_clock.update(msg.data):
+            self.get_logger().warn('Ignored an invalid /replay/time_utc value.')
+
+    def _now_utc(self) -> datetime:
+        return self.virtual_clock.now()
+
     # -------------------- solarcar mode --------------------
     def _init_solar(self):
         self.declare_parameter('forecast_csv', 'inputs/forecast_10min.csv')
@@ -277,6 +305,7 @@ class MPCNode(Node):
         self.declare_parameter('forecast_time_tz', 'UTC')
         self.declare_parameter('forecast_start_time_utc', '')
         self.declare_parameter('forecast_time_offset_sec', 0.0)
+        self.declare_parameter('virtual_time_topic', '')
         self.declare_parameter('forecast_reload_sec', 60.0)
         self.declare_parameter('replan_on_forecast_reload', False)
         self.declare_parameter('params_yaml', '')
@@ -601,7 +630,18 @@ class MPCNode(Node):
         self.throttle_rate_limit = float(self.get_parameter('throttle_rate_limit').value)
         self._warned_lower_rate = False
 
-        # Forecast clock setup
+        # Forecast clock setup. Production profiles leave virtual_time_topic
+        # empty; historical SILS profiles explicitly opt into recorded UTC.
+        self.virtual_clock = VirtualUtcClock()
+        virtual_time_topic = str(self.get_parameter('virtual_time_topic').value or '').strip()
+        if virtual_time_topic:
+            self.create_subscription(
+                String,
+                virtual_time_topic,
+                self._on_virtual_time,
+                10,
+                callback_group=self.telemetry_callback_group,
+            )
         self.forecast_time_mode = str(self.get_parameter('forecast_time_mode').value)
         self.forecast_time_tz = str(self.get_parameter('forecast_time_tz').value)
         self.forecast_time_offset = float(self.get_parameter('forecast_time_offset_sec').value)
@@ -615,7 +655,7 @@ class MPCNode(Node):
             except Exception:
                 self.get_logger().warn('forecast_start_time_utc parse failed; using node start time.')
         if self.forecast_start_time is None:
-            self.forecast_start_time = datetime.now(timezone.utc)
+            self.forecast_start_time = self._now_utc()
 
         # MHE
         self.mhe = None
@@ -677,12 +717,13 @@ class MPCNode(Node):
         self.get_logger().info('MPCNode started (solarcar mode).')
 
     def _current_bin_index(self) -> int:
+        self._select_forecast_distance_slice(getattr(self, 's_km', 0.0))
         mode = str(self.forecast_time_mode).lower()
         has_time = ('time' in self.df.columns) and (not self.df['time'].isna().all())
         if mode == 'auto':
             mode = 'absolute' if has_time else 'relative'
 
-        now = datetime.now(timezone.utc) + timedelta(seconds=self.forecast_time_offset)
+        now = self._now_utc() + timedelta(seconds=self.forecast_time_offset)
 
         if mode == 'absolute' and has_time:
             t_series = self.df['time'].values
@@ -1427,11 +1468,11 @@ class MPCNode(Node):
         if has_time and mode == 'absolute':
             if self.k + 1 < len(self.df) and pd.notna(self.df['time'].iloc[self.k + 1]):
                 t_next = self.df['time'].iloc[self.k + 1].to_pydatetime()
-                sec_to_next = max(0.0, (t_next - datetime.now(timezone.utc)).total_seconds())
+                sec_to_next = max(0.0, (t_next - self._now_utc()).total_seconds())
             else:
                 sec_to_next = 0.0
         else:
-            now = datetime.now(timezone.utc) + timedelta(seconds=self.forecast_time_offset)
+            now = self._now_utc() + timedelta(seconds=self.forecast_time_offset)
             elapsed = max(0.0, (now - self.forecast_start_time).total_seconds())
             sec_to_next = max(0.0, self.model.p.dt - (elapsed % self.model.p.dt))
         st = Float32MultiArray()
@@ -1729,7 +1770,7 @@ class MPCNode(Node):
             s_for_profile = self.s_km
             if bool(self.get_parameter('use_measured_s').value) and np.isfinite(self.s_meas):
                 s_for_profile = float(self.s_meas)
-            t0 = data[0].get('t_utc', datetime.now(timezone.utc))
+            t0 = data[0].get('t_utc', self._now_utc())
             if self.upper_mode == 'distance':
                 self.v_upper_cmd, self.v_plan_segments, self.upper_plan_seq = self._mpc_solve_solar_distance(
                     t0, s_for_profile, self.upper_plan_seq
@@ -1892,7 +1933,7 @@ class MPCNode(Node):
         )
         base_time = d0.get('t_utc', None)
         if base_time is None:
-            base_time = datetime.now(timezone.utc)
+            base_time = self._now_utc()
         v_ref_seq = self._build_lower_ref(base_time, s_for_profile, d0)
 
         if bool(self.get_parameter('use_measured_speed').value) and np.isfinite(self.v_now):

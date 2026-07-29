@@ -1,3 +1,59 @@
+# 配布範囲とチュートリアル
+
+**最初に読む取扱説明書:** `docs/operations/mpcems_product_manual_ja.pdf`
+編集可能な詳細版: `docs/operations/README_ja.md`
+
+このreleaseには、従来から保守されているMPC、simulation、live通信の基礎機能を収録しています。
+同梱MLE15プロファイルは研究再現用であり、本番昇格済みモデルではありません。
+MLE35以降のpromotion、GPU速度計画探索、mesh convergence、GPU acceptanceなど、
+まだ実運用昇格していない機能は安全停止型ダミーです。通常実行は終了コード2となり、
+成功を偽装しません。対象一覧は `config/release_feature_status.yaml` を確認してください。
+
+日本語の合成データチュートリアルは、実車やネットワークへ接続せず、本番起動直前までの
+ファイル関係とコマンド順を確認します。
+
+```powershell
+.\Tutorial.ps1 -Action init
+.\Tutorial.ps1 -Action run-all
+.\Tutorial.ps1 -Action status
+.\Tutorial.ps1 -Action reset
+```
+
+教材は `docs/tutorial/solar_mpc_tutorial_ja.pdf`、入力一式は
+`tutorial/assets/tutorial_project/` にあります。`reset` 後、YATA版はチュートリアル開始前の
+MLE15同梱状態へ戻ります。MLE15の高精度gateがfalseである点は従来どおりで、本番採用を意味しません。
+
+既知諸元、センサ、同定、route、予報、停止、schedule、map、履歴SILS、Pi設定の
+全雛形と記入例は`templates/README_ja.md`にあります。同梱完全性は
+`templates/input_template_manifest.yaml`と自動テストで確認します。
+
+## 新規車両プロジェクトを作る
+
+雛形フォルダを手作業で複製せず、リポジトリ直下で次を実行します。
+YATA既存profileや同名projectは上書きされません。
+
+```powershell
+.\SolarSim.ps1 -Action project-init `
+  -ProjectName MY_CAR `
+  -VehicleId CAR-001 `
+  -EventName "BWSC 2027" `
+  -ProjectTimezone Australia/Darwin `
+  -EventStartUtc 2027-08-24T22:30:00Z `
+  -RaceKm 3035.5
+
+$P = "project_packages/MY_CAR/profile.yaml"
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase all
+```
+
+作成直後の`readiness`は未入力を列挙して終了コード2になるのが正常です。
+`outputs/readiness/latest_project_readiness.json`と日本語Markdownを上から解消します。
+`REPLACE_ME`、空schedule、不完全な時刻と距離の予報格子は合格しません。
+
+BWSC2025実走ログをproduction UDP経路へ手動投入する時系列SILSは、
+`project_packages/bwsc2025_time_travel_sils/README.md`を工程1から順番に実行します。
+完全版取扱説明書は `docs/operations/bwsc2025_time_travel_sils_manual_ja.pdf` です。
+実測スロットルと実測SoCがない範囲を偽装せず、MPC再計算値と回顧SoCとして明示します。
+
 # MPCEMS YATA solar-car energy management
 
 This repository is the ROS 2 energy-management package for YATA. It covers
@@ -31,14 +87,20 @@ upper objective weights; it is not the 1 Hz controller itself.
 
 Run these commands in Windows PowerShell from the repository root:
 
+The bundled MLE15 profiles are simulation references only. Replace
+`<independently-approved-profile.yaml>` only after the independent validation,
+full replay, communications-safety, shadow-road, and two-person release gates pass.
+
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action build
+    powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action project-init -ProjectName MY_CAR -VehicleId CAR-001
+    powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action readiness -Profile project_packages/MY_CAR/profile.yaml -ReadinessPhase all
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action simulate -Profile project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action fit -Profile project_packages/bwsc2027_template/profile.yaml
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action learn -Profile project_packages/bwsc2027_template/profile.yaml
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action audit
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action package
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action blank
-    powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Mode live_wifi -Action up -Profile project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml
+    powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Mode live_wifi -Action up -Profile <independently-approved-profile.yaml>
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Mode live_wifi -Action status
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Mode live_wifi -Action graph
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Mode live_wifi -Action stop
@@ -51,6 +113,8 @@ workspace or dispatches to the matching launch/script entry.
 
 | Action or mode | Main entry | What runs | Main output |
 |---|---|---|---|
+| <code>project-init</code> | <code>scripts/create_vehicle_project.py</code> | Blank projectを非破壊生成し車両ID、timezone、開始UTC、距離を設定 | project manifest、初回readiness JSON/Markdown |
+| <code>readiness</code> | <code>scripts/check_vehicle_project_readiness.py</code> | known、identify、plan、race、SILSの入力契約を段階別検査 | versioned/latest readiness JSON/Markdown |
 | <code>simulate</code> | <code>scripts/solar_sim.py</code> | Full-race upper optimization and replay | versioned summary CSV, detail CSV, upper-plan CSV, HTML, manifest JSON |
 | <code>sim</code> | <code>launch/solarcar_sim.launch.py</code> | GPS/state simulation, MPC, dashboard | ROS topics, dashboard, runtime logs |
 | <code>measure</code> | <code>launch/solar_measurement.launch.py</code> | distance, grade, logger, dashboard | measurement CSV and route data |
@@ -158,7 +222,7 @@ The job does not need a GPU. It sets each BLAS library to one thread and uses
 profile-specific output directory and verify `adoption_gate_pass`, candidate
 count, nonfinite count, and prediction/execution SoC synchronization.
 
-### 5. Operate live
+### 5. Live architecture (not an approval to operate)
 
 The live WiFi cycle is:
 

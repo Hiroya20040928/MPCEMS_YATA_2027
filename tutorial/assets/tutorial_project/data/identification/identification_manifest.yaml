@@ -1,0 +1,8 @@
+schema_version: 1
+tutorial: true
+operational: false
+drive_timeseries_csv: raw/drive_timeseries.csv
+battery_pulse_csv: raw/battery_pulse.csv
+battery_rest_csv: raw/battery_rest.csv
+panel_sweep_csv: raw/panel_sweep.csv
+evidence_yaml: evidence/grounded_map_sources.yaml

@@ -1,0 +1,104 @@
+\documentclass[a4paper,11pt]{ltjsarticle}
+\usepackage[margin=22mm]{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{longtable}
+\usepackage{listings}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!8},
+  frame=single,
+  breaklines=true,
+  columns=fullflexible
+}
+\title{ソーラーEMS 空パッケージ操作チュートリアル}
+\author{MPCEMS release package}
+\date{2026年7月22日}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\section{目的と安全境界}
+本書は、合成データを使って、入力確認、同定の入出力、天候確認、速度計画、
+簡易replay、preflight、通信packet確認までを順番に体験する教材である。
+実車、外部天候API、ROS 2、GPU、Slurm、UDP送信は使用しない。
+
+チュートリアルの成功は本番昇格を意味しない。生成物には
+\texttt{operational: false} および \texttt{adoption\_allowed: false} を記録する。
+GPU CEM、mesh convergence、独立validation、promotionは本番未昇格のため、
+通常実行で終了コード2を返す安全停止型ダミーである。
+
+\section{配置場所}
+Windowsの長いOneDriveパスでは、深い成果物名がパス長制限に当たる場合がある。
+初回確認は \verb|C:\solar\MPCEMS_base| のような短い場所を推奨する。
+
+教材原本は \verb|tutorial/assets/tutorial_project/|、作業projectは
+\verb|project_packages/tutorial_work/|、成果物は \verb|outputs/tutorial/| に置く。
+
+\section{最短実行}
+\begin{lstlisting}[language={}]
+.\Tutorial.ps1 -Action init
+.\Tutorial.ps1 -Action run-all
+.\Tutorial.ps1 -Action status
+\end{lstlisting}
+
+\section{段階別の実行順序}
+\small
+\begin{longtable}{p{8mm}p{53mm}p{53mm}p{48mm}}
+\textbf{順} & \textbf{コマンド} & \textbf{実際に動くプログラム} & \textbf{主な成果物}\\ \hline
+0 & \verb|Tutorial.ps1 -Action init| & \verb|tutorial_mode.py initialize| & \verb|00_init/tutorial_initialized.json|\\
+1 & \verb|-Action step -Step inventory| & \verb|stage_inventory| & input inventoryとSHA-256\\
+2 & \verb|-Action step -Step identify| & 合成ログ専用 \verb|stage_identify| & fit summaryと教材用YAML\\
+3 & \verb|-Action step -Step weather| & \verb|stage_weather| & weather gate JSON\\
+4 & \verb|-Action step -Step plan| & \verb|release_placeholder.py| と \verb|stage_plan| & ダミー速度列CSV\\
+5 & \verb|-Action step -Step simulate| & 教材用 \verb|stage_simulate| & summary JSONとtrace CSV\\
+6 & \verb|-Action step -Step preflight| & \verb|stage_preflight| & tutorial preflight JSON\\
+7 & \verb|-Action step -Step live-dry-run| & \verb|stage_live_dry_run| & packet例とchecklist\\
+\end{longtable}
+\normalsize
+
+各段階の後に次を実行し、完了状態を確認する。
+\begin{lstlisting}[language={}]
+.\Tutorial.ps1 -Action status
+\end{lstlisting}
+
+\section{同梱された教材入力}
+教材には、走行ログ、battery pulse、rest OCV、panel sweep、根拠manifest、
+route profile、waypoints、speed limit、時系列天候、schedule、control stop、
+drive/regen効率、Rint、OCV、panel、MPPT map、既知定数、商品諸元、sensor校正台帳、車両/PV/battery/MPC profileが含まれる。
+すべて合成値であり、実車性能や製品仕様を表さない。
+
+\section{ダミープログラムの確認}
+未昇格機能は \verb|config/release_feature_status.yaml| に列挙する。
+通常実行は安全停止する。
+\begin{lstlisting}[language={}]
+python scripts\gpu_upper_policy_search.py
+# 終了コード 2
+\end{lstlisting}
+
+教材では契約成果物だけを作れる。
+\begin{lstlisting}[language={}]
+python scripts\gpu_upper_policy_search.py `
+  --tutorial `
+  --output outputs\tutorial\placeholder_example.json
+\end{lstlisting}
+
+\section{削除して空パッケージへ戻す}
+\begin{lstlisting}[language={}]
+.\Tutorial.ps1 -Action reset
+\end{lstlisting}
+
+削除対象は \verb|project_packages/tutorial_work/| と
+\verb|outputs/tutorial/| だけである。空テンプレートと教材原本は保存される。
+したがってbase版は再び車両値未入力の空パッケージに戻る。
+YATA版はチュートリアル開始前のMLE15同梱状態へ戻る。
+
+\section{本番運用へ進む条件}
+本番では教材成果物を流用しない。実車ログ、独立holdout、実測地点の過去天候、
+製品仕様、試験根拠、次大会route/schedule/forecastを新しいprojectへ投入する。
+未昇格機能が正式実装へ置換され、独立validation、mesh convergence、full replay、
+通信安全試験、shadow road test、二者承認を通るまでは車両指令へ接続しない。
+
+\end{document}

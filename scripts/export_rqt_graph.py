@@ -29,6 +29,16 @@ EXPECTED_NODES = {
         'telemetry_text_bridge_node',
         'wind_correction_node',
     },
+    'live_wifi_sils': {
+        'mpc_node',
+        'dashboard_node',
+        'solar_logger_node',
+        'speed_command_bridge_node',
+        'telemetry_text_bridge_node',
+        'wind_correction_node',
+        'historical_telemetry_replay_node',
+        'race_supervisor_node',
+    },
 }
 
 
@@ -78,7 +88,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output-base', default='rqt_graph_solar')
     parser.add_argument('--wait-sec', type=float, default=8.0)
-    parser.add_argument('--mode', default='', choices=['', 'sim', 'measure', 'live', 'live_wifi'])
+    parser.add_argument('--mode', default='', choices=['', 'sim', 'measure', 'live', 'live_wifi', 'live_wifi_sils'])
     args = parser.parse_args()
 
     output_base = Path(args.output_base)

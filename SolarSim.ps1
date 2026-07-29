@@ -1,10 +1,25 @@
 param(
-    [ValidateSet('up', 'build', 'start', 'stop', 'restart', 'status', 'graph', 'simulate', 'forecast', 'identify', 'fit', 'learn', 'audit', 'package', 'blank', 'log')]
+    [ValidateSet('up', 'build', 'start', 'stop', 'restart', 'status', 'graph', 'simulate', 'forecast', 'identify', 'fit', 'learn', 'audit', 'package', 'blank', 'tutorial', 'project-init', 'readiness', 'log', 'race-check', 'race-up', 'race-arm', 'race-disarm', 'sils-check', 'sils-up', 'sils-start', 'sils-pause', 'sils-reset')]
     [string]$Action = 'up',
-    [ValidateSet('sim', 'measure', 'live', 'live_wifi')]
+    [ValidateSet('sim', 'measure', 'live', 'live_wifi', 'live_wifi_sils')]
     [string]$Mode = 'sim',
     [string]$Profile = 'config/solar/bwsc_2027_demo.yaml',
-    [string]$Distro = ''
+    [string]$Distro = '',
+    [ValidateSet('init', 'step', 'run-all', 'status', 'reset')]
+    [string]$TutorialAction = 'status',
+    [ValidateSet('inventory', 'identify', 'weather', 'plan', 'simulate', 'preflight', 'live-dry-run')]
+    [string]$TutorialStep = 'inventory',
+    [string]$ProjectName = '',
+    [string]$VehicleId = '',
+    [ValidateSet('bwsc2027_template', 'other_template')]
+    [string]$ProjectTemplate = 'bwsc2027_template',
+    [string]$ProjectOutputRoot = '',
+    [string]$EventName = '',
+    [string]$ProjectTimezone = 'Australia/Darwin',
+    [string]$EventStartUtc = '2027-01-01T00:00:00Z',
+    [double]$RaceKm = 3035.5,
+    [ValidateSet('all', 'known', 'identify', 'plan', 'race', 'sils')]
+    [string]$ReadinessPhase = 'all'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -43,7 +58,8 @@ function Resolve-WslArgPath {
         return ''
     }
     if ([System.IO.Path]::IsPathRooted($PathValue)) {
-        return (& wsl.exe -d $TargetDistro wslpath -a $PathValue).Trim()
+        $portablePath = $PathValue -replace '\\', '/'
+        return (& wsl.exe -d $TargetDistro wslpath -a $portablePath).Trim()
     }
     return ($PathValue -replace '\\', '/')
 }
@@ -56,7 +72,8 @@ function Invoke-WslRepoCommand {
         [string]$TargetMode,
         [string]$ProfilePath
     )
-    $wslRepo = (& wsl.exe -d $TargetDistro wslpath -a $RepoRoot).Trim()
+    $portableRepoRoot = $RepoRoot -replace '\\', '/'
+    $wslRepo = (& wsl.exe -d $TargetDistro wslpath -a $portableRepoRoot).Trim()
     if (-not $wslRepo) {
         throw 'Failed to resolve the workspace path in WSL.'
     }
@@ -177,6 +194,56 @@ function Get-ProfileSimulationReportPath {
 
 $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 
+if ($Action -eq 'project-init') {
+    if ([string]::IsNullOrWhiteSpace($ProjectName)) {
+        throw '-ProjectName is required for project-init.'
+    }
+    if ([string]::IsNullOrWhiteSpace($VehicleId)) {
+        throw '-VehicleId is required for project-init.'
+    }
+    $projectArgs = @(
+        'scripts/create_vehicle_project.py',
+        '--project-name', $ProjectName,
+        '--vehicle-id', $VehicleId,
+        '--template', $ProjectTemplate,
+        '--timezone', $ProjectTimezone,
+        '--start-utc', $EventStartUtc,
+        '--race-km', ([string]::Format([System.Globalization.CultureInfo]::InvariantCulture, '{0}', $RaceKm))
+    )
+    if (-not [string]::IsNullOrWhiteSpace($ProjectOutputRoot)) {
+        $projectArgs += @('--output-root', $ProjectOutputRoot)
+    }
+    if (-not [string]::IsNullOrWhiteSpace($EventName)) {
+        $projectArgs += @('--event-name', $EventName)
+    }
+    $exitCode = 0
+    Push-Location $repoRoot
+    try {
+        & python @projectArgs
+        $exitCode = $LASTEXITCODE
+    } finally {
+        Pop-Location
+    }
+    exit $exitCode
+}
+
+if ($Action -eq 'readiness') {
+    $readinessArgs = @(
+        'scripts/check_vehicle_project_readiness.py',
+        '--profile', $Profile,
+        '--phase', $ReadinessPhase
+    )
+    $exitCode = 0
+    Push-Location $repoRoot
+    try {
+        & python @readinessArgs
+        $exitCode = $LASTEXITCODE
+    } finally {
+        Pop-Location
+    }
+    exit $exitCode
+}
+
 if ($Action -in @('package', 'blank')) {
     $builder = if ($Action -eq 'package') { 'scripts/create_solarcar_only_package.py' } else { 'scripts/create_solarcar_blank_package.py' }
     Push-Location $repoRoot
@@ -191,6 +258,23 @@ if ($Action -in @('package', 'blank')) {
     exit 0
 }
 
+if ($Action -eq 'tutorial') {
+    Push-Location $repoRoot
+    try {
+        $tutorialArgs = @('scripts/tutorial_mode.py', $TutorialAction)
+        if ($TutorialAction -eq 'step') {
+            $tutorialArgs += $TutorialStep
+        }
+        & python @tutorialArgs
+        if ($LASTEXITCODE -ne 0) {
+            throw "tutorial failed with exit code $LASTEXITCODE"
+        }
+    } finally {
+        Pop-Location
+    }
+    exit 0
+}
+
 $resolvedDistro = Resolve-WslDistro -Preferred $Distro
 $graphPath = Join-Path $repoRoot "rqt_graph_solar_$Mode.png"
 $dashboardPort = Get-ProfileDashboardPort -ProfilePath $Profile
@@ -198,7 +282,7 @@ $dashboardPort = Get-ProfileDashboardPort -ProfilePath $Profile
 switch ($Action) {
     'up' {
         Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'up' -TargetMode $Mode -ProfilePath $Profile
-        if ($Mode -in @('sim', 'measure', 'live', 'live_wifi')) {
+        if ($Mode -in @('sim', 'measure', 'live', 'live_wifi', 'live_wifi_sils')) {
             $dashboardUri = Wait-ForDashboard -Port $dashboardPort
             if (-not $dashboardUri) {
                 throw "Dashboard did not become available on port $dashboardPort."
@@ -255,5 +339,37 @@ switch ($Action) {
     }
     'log' {
         Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'log' -TargetMode $Mode -ProfilePath $Profile
+    }
+    'race-check' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'race-check' -TargetMode 'live_wifi' -ProfilePath $Profile
+    }
+    'race-up' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'race-up' -TargetMode 'live_wifi' -ProfilePath $Profile
+    }
+    'race-arm' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'race-arm' -TargetMode 'live_wifi' -ProfilePath $Profile
+    }
+    'race-disarm' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'race-disarm' -TargetMode 'live_wifi' -ProfilePath $Profile
+    }
+    'sils-check' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'sils-check' -TargetMode 'live_wifi_sils' -ProfilePath $Profile
+    }
+    'sils-up' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'sils-up' -TargetMode 'live_wifi_sils' -ProfilePath $Profile
+        $dashboardUri = Wait-ForDashboard -Port $dashboardPort
+        if (-not $dashboardUri) {
+            throw "SILS dashboard did not become available on port $dashboardPort."
+        }
+        Start-Process $dashboardUri | Out-Null
+    }
+    'sils-start' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'sils-start' -TargetMode 'live_wifi_sils' -ProfilePath $Profile
+    }
+    'sils-pause' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'sils-pause' -TargetMode 'live_wifi_sils' -ProfilePath $Profile
+    }
+    'sils-reset' {
+        Invoke-WslRepoCommand -RepoRoot $repoRoot -TargetDistro $resolvedDistro -Command 'sils-reset' -TargetMode 'live_wifi_sils' -ProfilePath $Profile
     }
 }

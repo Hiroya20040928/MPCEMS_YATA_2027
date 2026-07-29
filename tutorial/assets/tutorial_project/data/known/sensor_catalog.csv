@@ -1,0 +1,2 @@
+signal,column_name,sensor_model,unit,sample_rate_hz,time_basis,calibration_file,calibrated_utc,valid_min,valid_max,notes
+vehicle_speed,speed_kmh,Tutorial Speed Sensor,km/h,1,UTC,tutorial_speed_calibration.yaml,2026-01-01T00:00:00Z,0,120,non-operational synthetic data

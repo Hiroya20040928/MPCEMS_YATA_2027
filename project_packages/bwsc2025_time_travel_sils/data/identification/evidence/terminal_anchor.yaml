@@ -1,0 +1,12 @@
+terminal_anchor:
+  s_km:
+  time_utc:
+  voltage_v:
+  current_a:
+  temp_c:
+  soc_target:
+  soc_sigma:
+  soc_evidence_min:
+  soc_evidence_max:
+  method:
+  source_documents: []

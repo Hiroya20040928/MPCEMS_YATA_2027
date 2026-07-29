@@ -1,0 +1,19 @@
+[Unit]
+Description=MPCEMS fail-closed USB telemetry gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mpcems
+WorkingDirectory=/opt/mpcems
+ExecStart=/opt/mpcems/.venv/bin/python scripts/rpi_usb_gateway.py --config /etc/mpcems/rpi_gateway.yaml
+Restart=always
+RestartSec=1
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/mpcems
+
+[Install]
+WantedBy=multi-user.target

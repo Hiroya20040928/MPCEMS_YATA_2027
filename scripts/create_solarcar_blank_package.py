@@ -93,7 +93,7 @@ def reset_project_inputs(dst_root: Path) -> list[str]:
             stops.write_text("stops: []\n", encoding="utf-8")
             reset.append(stops.relative_to(dst_root).as_posix())
         if schedule.exists():
-            schedule.write_text("windows: []\n", encoding="utf-8")
+            schedule.write_text("schema_version: 1\ndeny_by_default: true\ndrive_windows: []\ndaily_windows: []\n", encoding="utf-8")
             reset.append(schedule.relative_to(dst_root).as_posix())
     return sorted(reset)
 
@@ -111,11 +111,14 @@ def write_readme(dst_root: Path, removed: list[str]) -> None:
         "- MPC手計算問題一式: `docs/complete_flow_workbook/`",
         "- MLE手計算問題一式: `docs/mle_hand_calculation_workbook/`",
         "- 全ソース一覧: `docs/package_inventory/package_source_inventory.md`",
+        "- 合成データ操作チュートリアル: `docs/tutorial/solar_mpc_tutorial_ja.pdf`",
+        "- 導入・同定・大会運用取扱説明書: `docs/operations/mpcems_product_manual_ja.pdf`",
         "",
         "## 含まないもの",
         "- BWSC 2025実データ・同定済み車体、PASSO、燃料計、磁気カプラを含みません。",
         "",
         "## 新規車両を完成させる順序",
+        "0. `.\\Tutorial.ps1 -Action init` と `.\\Tutorial.ps1 -Action run-all` で合成データ教材を完走し、`.\\Tutorial.ps1 -Action reset` で空状態へ戻します。",
         "1. `project_packages/bwsc2027_template` を複製し、車両名へ変更します。",
         "2. route、weather、schedule、製品/試験根拠付きmap、実測時系列CSVを各雛形へ入力します。",
         "3. `powershell -ExecutionPolicy Bypass -File .\\SolarSim.ps1 -Action fit -Profile project_packages/<vehicle>/profile.yaml` を実行します。",

@@ -1,0 +1,7 @@
+component_id,category,manufacturer,product_name,model_number,quantity,datasheet_file,datasheet_revision,source_url,verified_utc,notes
+YATA_TEAM_2025_MASS,vehicle,YATA team,completed vehicle mass,team measurement,1,,,team record,2025-08-01T00:00:00Z,Pre-race engineering record reconstructed for time-travel exercise
+YATA_2025_CAD_PRIOR,body,YATA team,frontal area engineering prior,CAD estimate,1,,,team record,2025-08-01T00:00:00Z,Prior only; CdA must be fitted and independently validated
+YATA_2025_BATTERY_RECORD,battery,YATA team,battery pack released baseline,team pack record,1,,,team record,2025-08-01T00:00:00Z,Capacity and energy prior; not a cell-resistance map
+YATA_2025_WHEEL_RECORD,wheel,YATA team,solar-car wheel,team dimensional record,3,,,team record,2025-08-01T00:00:00Z,Loaded rolling radius prior
+YATA_2025_AUX_RECORD,auxiliary,YATA team,low-voltage auxiliary load,team bench measurement,1,,,team record,2025-08-01T00:00:00Z,Sparse stationary weak-current measurement
+YATA_2025_ARRAY_RECORD,solar_array,YATA team,vehicle solar array,team dimensional record,1,,,team record,2025-08-01T00:00:00Z,Installed active area

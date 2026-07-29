@@ -1,0 +1,94 @@
+\documentclass[a4paper,11pt]{ltjsarticle}
+\usepackage[margin=20mm]{geometry}
+\usepackage{longtable,booktabs,array,xcolor,hyperref,listings}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\definecolor{navy}{HTML}{15324A}\definecolor{sand}{HTML}{F2E8D5}\definecolor{red}{HTML}{9B2C2C}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,backgroundcolor=\color{sand}}
+\title{\textbf{MPCEMS 導入・同定・大会運用取扱説明書}\\\large 車両非依存ベースパッケージ／YATA BWSC 2027}
+\author{MPCEMS Project}\date{文書版 1.0}
+\begin{document}
+\maketitle
+\begin{center}\colorbox{red}{\parbox{0.9\linewidth}{\color{white}\textbf{重要:} 本システムはドライバー向け速度助言です。スロットル、ブレーキ、操舵へ直結しません。未昇格ダミーが必要な工程では本番投入できません。}}\end{center}
+\tableofcontents\newpage
+\section{製品概要}
+MPCEMSは、実車ログ、部品諸元、route、気象、競技規則を一つのprofileで管理し、MLE同定、full replay、CEM候補探索、live MPC、記録を連続して扱う。安全指令は監督permit、timeout、rate limitを通過した後だけ送信される。
+\section{入力の絶対規則}
+CSVはUTF-8、半角comma、1行目header、2行目からdata、単位行なし、小数点periodとする。必須セルを空欄にしない。時刻は\texttt{2027-08-22T22:30:00Z}形式のUTC、時刻と距離は昇順、重複なしとする。正式仕様は\texttt{config/operational\_data\_contracts.yaml}であり、文章と不一致なら機械契約を優先し、文書不具合として報告する。
+\section{入力ファイル}
+全入力の独立雛形と記入例は\path{templates/README_ja.md}、機械可読の同梱一覧は
+\path{templates/input_template_manifest.yaml}にある。空projectにも同じ投入先ファイルを同梱している。
+\begin{longtable}{p{38mm}p{45mm}p{75mm}}\toprule
+ファイル&必須列&規則\\\midrule\endhead
+observed replay&time\_utc,s\_km,speed\_kmh,slope\_pct,headwind\_archive\_ms,GHI\_archive,Tamb\_archive\_C,solar\_power\_w\_obs,battery\_current\_a,battery\_voltage\_v,dt\_sec&最低300行、中央値5秒以下、放電電流を正\\
+route waypoints&lat,lon,dist\_km&2行以上、距離非減少、通常100m以下\\
+route profile&dist\_km,slope\_pct&距離厳密増加、勾配$-30$--30\%\\
+speed profile&dist\_km,v\_max\_kmh&法定・競技・車両上限の最小\\
+forecast&time,GHI,Tamb\_C,Tcell\_C,headwind\_ms&UTC、許容上限1時間、本番取得目標10分、finish後までcoverage\\
+known YAML&value,uncertainty,source\_id&不明はnull、0を代用しない\\
+component catalog&component\_id,category,manufacturer,model\_number,datasheet&一部品一行、revisionと確認日を記録\\
+sensor catalog&signal,column\_name,sensor\_model,unit,sample\_rate\_hz,time\_basis&一信号一行、校正と有効範囲を記録\\\bottomrule
+\end{longtable}
+\section{車両projectの安全な作成}
+master templateを直接編集またはExplorerで複製せず、次の一コマンドで作成する。同名projectが存在する場合は一切上書きせず終了code 2となる。
+\begin{lstlisting}[language=bash]
+powershell -File .\SolarSim.ps1 -Action project-init `
+  -ProjectName MY_CAR -VehicleId CAR-001 `
+  -ProjectTemplate bwsc2027_template `
+  -EventName "BWSC 2027" `
+  -ProjectTimezone Australia/Darwin `
+  -EventStartUtc 2027-08-24T22:30:00Z `
+  -RaceKm 3035.5
+\end{lstlisting}
+成功時は\path{project_packages/MY_CAR/}へ全入力雛形、設定済みprofile、\path{project_manifest.yaml}、初回readiness reportを生成する。初回reportがBLOCKEDなのは未入力をfail-closedで検出した正常状態である。
+\begin{lstlisting}[language=bash]
+$P = "project_packages/MY_CAR/profile.yaml"
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase known
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase identify
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase plan
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase race
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase sils
+\end{lstlisting}
+終了code 0かつ\texttt{gate\_pass:true}だけを合格とする。結果は\path{outputs/readiness/}の時刻付きJSON、日本語Markdown、および\texttt{latest\_project\_readiness.*}へ保存される。未知諸元は0や推測値ではなく、valueとuncertaintyをnull、source\_idを\texttt{unknown:<理由>}として明記する。
+\section{工程とプログラム}
+\begin{enumerate}
+\item build: \texttt{SolarSim.ps1 -Action build}。
+\item \texttt{SolarSim.ps1 -Action project-init}で車両projectを作成。
+\item 既知定数・商品・sensor校正を\texttt{data/known}へ登録。
+\item \texttt{SolarSim.ps1 -Action readiness -ReadinessPhase known}。
+\item 実測と独立過去気象を\texttt{observed\_replay\_log.csv}へ整列。
+\item \texttt{validate\_operational\_inputs.py --phase identify}。
+\item \texttt{run\_identification\_pipeline.py}、次に\texttt{run\_vehicle\_identification.py --quality ultra}。
+\item 独立validation、promotionは現在dummyで、終了code 2なら停止。
+\item 過去条件を\texttt{solar\_sim.py}でfull replayしRMSE、energy、terminal SoCを確認。
+\item 次大会route、schedule、stops、forecastを投入。
+\item \texttt{validate\_operational\_inputs.py --phase plan}。
+\item \texttt{run\_speed\_policy\_cem.py}でCPU CEM候補を作る。\texttt{CEM\_CANDIDATE\_ONLY.json}は承認ではない。
+\item mesh/acceptance dummyが実装・検証・昇格されるまで本番採用しない。
+\item Pi gateway、車両表示器、PCを固定IPで接続。
+\item \texttt{SolarSim.ps1 -Action race-check}、\texttt{race-up}。
+\item 静止通信、通信断zero、空転距離zeroを確認後、二者で\texttt{race-arm}。
+\item GPS開始点内かつ速度3 km/h以上を3秒継続するとRACINGへ自動遷移。
+\item finish後、\texttt{race-disarm}、\texttt{stop}。
+\end{enumerate}
+\section{通信と安全状態}
+車両telemetryはJSON Lines v2で、type、protocol\_version、session\_id、sequence、ts\_unix、speed\_kmh、soc、battery current/voltage、lat、lonを必須とする。PC commandはsession、sequence、expires\_at、command\_valid、advisory\_onlyを持つ。未知host、旧sequence、期限切れ、異常型を破棄する。PiはPC通信断後2.5秒以内にsafe-zeroを反復送信する。
+
+状態はPREFLIGHT、DEGRADED、SCHEDULED\_STOP、ARMED、RACING、FINISHEDである。RACING以外は速度0。距離は開始quorum前に更新しない。夜間とcontrol stopはsupervisorがpermitを落とす。
+\section{コマンド例}
+\begin{lstlisting}[language=bash]
+.\SolarSim.ps1 -Action project-init -ProjectName MY_CAR -VehicleId CAR-001
+$P = "project_packages/MY_CAR/profile.yaml"
+.\SolarSim.ps1 -Action readiness -Profile $P -ReadinessPhase identify
+python scripts/run_vehicle_identification.py --profile project_packages/MY_CAR/profile.yaml --quality ultra --output-tag fit_001
+python scripts/run_speed_policy_cem.py --profile project_packages/MY_CAR/profile.yaml --output-dir outputs/cem/run_001
+powershell -File .\SolarSim.ps1 -Action race-check -Profile project_packages/MY_CAR/profile.yaml
+powershell -File .\SolarSim.ps1 -Action race-up -Profile project_packages/MY_CAR/profile.yaml
+powershell -File .\SolarSim.ps1 -Action race-arm -Profile project_packages/MY_CAR/profile.yaml
+\end{lstlisting}
+\section{当日合否}
+race-check合格、承認profile hash一致、UTC同期、Pi service active、起動時zero、通信断zero、空転距離zero、開始点外で非start、schedule外zero、二者armをすべて満たす。不合格が一つでもあれば運用しない。
+\section{チュートリアルと復元}
+\texttt{Tutorial.ps1 -Action init}、\texttt{run-all}、\texttt{status}で合成dataによる一連操作を確認する。終了後\texttt{reset}を実行すると教材workと成果物だけを削除し、空packageへ戻る。tutorial passは本番承認ではない。
+\section{詳細版}
+全列の単位・範囲、38工程の成果物、Pi導入、異常時処置は同directoryの\texttt{README\_ja.md}を参照する。
+\end{document}

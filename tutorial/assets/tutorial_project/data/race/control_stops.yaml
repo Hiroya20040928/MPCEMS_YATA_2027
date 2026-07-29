@@ -1,0 +1,4 @@
+stops:
+  - s_km: 2.0
+    dwell_sec: 60
+    label: tutorial_control_stop

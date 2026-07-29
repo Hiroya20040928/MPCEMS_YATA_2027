@@ -12,6 +12,8 @@ from rclpy.node import Node
 
 from std_msgs.msg import Float32, String
 
+from .virtual_clock import VirtualUtcClock
+
 
 def _timestamp_ns(value) -> int:
     return int(pd.Timestamp(value).value)
@@ -34,6 +36,7 @@ class WindCorrectionNode(Node):
         self.declare_parameter("min_sigma_ms", 0.2)
         self.declare_parameter("preferred_source", "auto")
         self.declare_parameter("use_exp_distance_decay", True)
+        self.declare_parameter("virtual_time_topic", "")
 
         self.forecast_csv = Path(str(self.get_parameter("forecast_csv").value or "")).expanduser()
         self.corrected_csv = Path(str(self.get_parameter("corrected_forecast_csv").value or "")).expanduser()
@@ -48,6 +51,7 @@ class WindCorrectionNode(Node):
         self.min_sigma = max(0.0, float(self.get_parameter("min_sigma_ms").value))
         self.use_exp_distance_decay = bool(self.get_parameter("use_exp_distance_decay").value)
         self.quantile_z = float(NormalDist().inv_cdf(self.planning_quantile))
+        self.virtual_clock = VirtualUtcClock()
 
         self.latest_headwind = math.nan
         self.latest_s_km = math.nan
@@ -58,6 +62,14 @@ class WindCorrectionNode(Node):
         self.pub_status = self.create_publisher(String, "/weather/wind_correction_status", 10)
         self.create_subscription(Float32, "/weather/headwind_meas_ms", self._on_headwind, 10)
         self.create_subscription(Float32, "/vehicle/s_km", self._on_s, 10)
+        virtual_time_topic = str(self.get_parameter("virtual_time_topic").value or "").strip()
+        if virtual_time_topic:
+            self.create_subscription(
+                String,
+                virtual_time_topic,
+                lambda msg: self.virtual_clock.update(msg.data),
+                10,
+            )
         self.timer = self.create_timer(max(1.0, float(self.get_parameter("publish_period_sec").value)), self._step)
         self.get_logger().info(f"WindCorrectionNode started: {self.forecast_csv} -> {self.corrected_csv}")
 
@@ -106,7 +118,7 @@ class WindCorrectionNode(Node):
         self._load_base()
         if self.base_df is None or self.base_df.empty:
             return
-        now_utc = datetime.now(timezone.utc)
+        now_utc = self.virtual_clock.now()
         base_now = self._interp_headwind_now(now_utc)
         if math.isfinite(self.latest_headwind):
             innovation = float(self.latest_headwind - base_now)

@@ -1,17 +1,19 @@
 # Solar package static audit
 
-- Generated UTC: 2026-07-14T23:08:42.180545+00:00
-- Python files parsed: 69
-- PASS/WARN/ERROR: 41/0/0
+- Generated UTC: 2026-07-26T06:43:04.056075+00:00
+- Python files parsed: 103
+- PASS/WARN/ERROR: 49/0/0
 
 | Result | Check | Path | Detail |
 |---|---|---|---|
-| PASS | python_parse | . | 69 Python files parsed |
+| PASS | python_parse | . | 103 Python files parsed |
 | PASS | launch_entrypoint | mpc_solarcar/dashboard_node.py | dashboard_node -> mpc_solarcar.dashboard_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/distance_node.py | distance_node -> mpc_solarcar.distance_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/gps_sim_node.py | gps_sim_node -> mpc_solarcar.gps_sim_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/grade_node.py | grade_node -> mpc_solarcar.grade_node:main |
+| PASS | launch_entrypoint | mpc_solarcar/historical_telemetry_replay_node.py | historical_telemetry_replay_node -> mpc_solarcar.historical_telemetry_replay_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/mpc_node.py | mpc_node -> mpc_solarcar.mpc_node:main |
+| PASS | launch_entrypoint | mpc_solarcar/race_supervisor_node.py | race_supervisor_node -> mpc_solarcar.race_supervisor_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/solar_autocal_node.py | solar_autocal_node -> mpc_solarcar.solar_autocal_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/solar_logger_node.py | solar_logger_node -> mpc_solarcar.solar_logger_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/solar_preflight_node.py | solar_preflight_node -> mpc_solarcar.solar_preflight_node:main |
@@ -45,5 +47,11 @@
 | PASS | soc_contract | project_packages/other_template/profile.yaml | soc0=0.95 <= soc_max=1.0 |
 | PASS | aux_contract | project_packages/other_template/profile.yaml | driving/day-stop=0.0 W, night=0 W |
 | PASS | wifi_time_contract | project_packages/other_template/profile.yaml | UTC required; age/future/order gates enabled |
+| PASS | soc_contract | project_packages/bwsc2025_time_travel_sils/profile.yaml | soc0=0.95 <= soc_max=1.0 |
+| PASS | aux_contract | project_packages/bwsc2025_time_travel_sils/profile.yaml | driving/day-stop=0.0 W, night=0 W |
+| PASS | wifi_time_contract | project_packages/bwsc2025_time_travel_sils/profile.yaml | UTC required; age/future/order gates enabled |
 | PASS | blank_template | project_packages/bwsc2027_template | 14 route/weather/map/replay files are schema-only |
 | PASS | blank_template | project_packages/other_template | 14 route/weather/map/replay files are schema-only |
+| PASS | release_feature_ledger | config/release_feature_status.yaml | 23 unreleased roles have fail-closed placeholders |
+| PASS | tutorial_skeleton | tutorial | Japanese TeX/PDF guide, runner, and complete synthetic project are present |
+| PASS | vehicle_project_onboarding | project_packages | non-destructive project initializer, readiness gate, contracts, and both blank projects are present |

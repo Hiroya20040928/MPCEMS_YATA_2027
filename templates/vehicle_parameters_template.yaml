@@ -1,0 +1,13 @@
+schema_version: 1
+vehicle_id: REPLACE_ME
+measurement_date_utc: '2027-01-01T00:00:00Z'
+parameters:
+  mass_kg: {value: null, uncertainty: null, source_id: REPLACE_ME}
+  frontal_area_m2: {value: null, uncertainty: null, source_id: REPLACE_ME}
+  battery_nominal_energy_Wh: {value: null, uncertainty: null, source_id: REPLACE_ME}
+  battery_nominal_capacity_Ah: {value: null, uncertainty: null, source_id: REPLACE_ME}
+  wheel_radius_m: {value: null, uncertainty: null, source_id: REPLACE_ME}
+rules:
+  value: SI units only; use null when unknown, never zero as a placeholder
+  uncertainty: one-standard-deviation in the same unit
+  source_id: must match component_catalog.csv or a measurement record

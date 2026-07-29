@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-07-14T23:08:42.180545+00:00",
-  "python_files_parsed": 69,
+  "generated_utc": "2026-07-26T06:43:04.056075+00:00",
+  "python_files_parsed": 103,
   "counts": {
-    "PASS": 41,
+    "PASS": 49,
     "WARN": 0,
     "ERROR": 0
   },
@@ -11,7 +11,7 @@
       "severity": "PASS",
       "check": "python_parse",
       "path": ".",
-      "detail": "69 Python files parsed"
+      "detail": "103 Python files parsed"
     },
     {
       "severity": "PASS",
@@ -40,8 +40,20 @@
     {
       "severity": "PASS",
       "check": "launch_entrypoint",
+      "path": "mpc_solarcar/historical_telemetry_replay_node.py",
+      "detail": "historical_telemetry_replay_node -> mpc_solarcar.historical_telemetry_replay_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
       "path": "mpc_solarcar/mpc_node.py",
       "detail": "mpc_node -> mpc_solarcar.mpc_node:main"
+    },
+    {
+      "severity": "PASS",
+      "check": "launch_entrypoint",
+      "path": "mpc_solarcar/race_supervisor_node.py",
+      "detail": "race_supervisor_node -> mpc_solarcar.race_supervisor_node:main"
     },
     {
       "severity": "PASS",
@@ -243,6 +255,24 @@
     },
     {
       "severity": "PASS",
+      "check": "soc_contract",
+      "path": "project_packages/bwsc2025_time_travel_sils/profile.yaml",
+      "detail": "soc0=0.95 <= soc_max=1.0"
+    },
+    {
+      "severity": "PASS",
+      "check": "aux_contract",
+      "path": "project_packages/bwsc2025_time_travel_sils/profile.yaml",
+      "detail": "driving/day-stop=0.0 W, night=0 W"
+    },
+    {
+      "severity": "PASS",
+      "check": "wifi_time_contract",
+      "path": "project_packages/bwsc2025_time_travel_sils/profile.yaml",
+      "detail": "UTC required; age/future/order gates enabled"
+    },
+    {
+      "severity": "PASS",
       "check": "blank_template",
       "path": "project_packages/bwsc2027_template",
       "detail": "14 route/weather/map/replay files are schema-only"
@@ -252,6 +282,24 @@
       "check": "blank_template",
       "path": "project_packages/other_template",
       "detail": "14 route/weather/map/replay files are schema-only"
+    },
+    {
+      "severity": "PASS",
+      "check": "release_feature_ledger",
+      "path": "config/release_feature_status.yaml",
+      "detail": "23 unreleased roles have fail-closed placeholders"
+    },
+    {
+      "severity": "PASS",
+      "check": "tutorial_skeleton",
+      "path": "tutorial",
+      "detail": "Japanese TeX/PDF guide, runner, and complete synthetic project are present"
+    },
+    {
+      "severity": "PASS",
+      "check": "vehicle_project_onboarding",
+      "path": "project_packages",
+      "detail": "non-destructive project initializer, readiness gate, contracts, and both blank projects are present"
     }
   ]
 }

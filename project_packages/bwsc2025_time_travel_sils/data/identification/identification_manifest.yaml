@@ -1,0 +1,31 @@
+builder: generic_replay_mle
+inputs:
+  normalized_replay_log_csv: data/privileged/bwsc2025_observed_log_5s.csv
+  actual_event_yaml: data/identification/evidence/actual_event_annotations.yaml
+  counterfactual_event_yaml: data/identification/evidence/counterfactual_no_trouble.yaml
+  terminal_anchor_yaml: data/identification/evidence/terminal_anchor.yaml
+grounded_sources:
+  grounded_map_summary_yaml: data/identification/evidence/grounded_map_sources.yaml
+  drive_eff_map_csv:
+  drive_map_eco_csv:
+  drive_map_power_csv:
+  regen_eff_map_csv:
+  regen_map_eco_csv:
+  regen_map_power_csv:
+  rint_map_csv:
+  panel_eff_map_csv:
+  mppt_eff_map_csv:
+  ocv_soc_map_csv:
+evidence:
+  source_inventory_json:
+  notes_markdown: data/identification/evidence/evidence_notes.md
+  external_documents: []
+options:
+  allow_map_shape_fit: true
+  use_grounded_base_maps: false
+  terminal_anchor_km:
+  notes:
+  - Fill every grounded_sources map path with a measured or theory-grounded map before fitting.
+  - The replay log must be aligned in UTC, route distance, weather, PV, and battery channels.
+  - Store event annotations, terminal SoC anchors, and product/test provenance under data/identification/evidence.
+  - Set allow_map_shape_fit to false when only bounded scalar correction is identifiable.

@@ -1174,15 +1174,21 @@ def write_generic_report(
     external_documents = [str(item) for item in manifest_context.get("external_documents", []) if str(item).strip()]
     current_maps_path = current_maps_path or report_dir / "current_maps_and_coefficients.md"
     profile_rel = os.path.relpath(profile_yaml, package_dir).replace("\\", "/")
+    manifest_rel = os.path.relpath(manifest_path, package_dir).replace("\\", "/")
+    observed_log_rel = os.path.relpath(observed_log_csv, package_dir).replace("\\", "/")
     current_maps_rel_package = os.path.relpath(current_maps_path, package_dir).replace("\\", "/")
     current_maps_rel_report = os.path.relpath(current_maps_path, report_dir).replace("\\", "/")
+    summary_rel_package = os.path.relpath(summary_yaml, package_dir).replace("\\", "/")
+    summary_rel_report = os.path.relpath(summary_yaml, report_dir).replace("\\", "/")
+    manifest_rel_report = os.path.relpath(manifest_path, report_dir).replace("\\", "/")
+    observed_log_rel_report = os.path.relpath(observed_log_csv, report_dir).replace("\\", "/")
     md = f"""# {package_dir.name} generic identification report
 
 ## Inputs
 
 - profile: `{profile_rel}`
-- manifest: `{os.path.relpath(manifest_path, package_dir).replace("\\", "/")}`
-- normalized replay log: `{os.path.relpath(observed_log_csv, package_dir).replace("\\", "/")}`
+- manifest: `{manifest_rel}`
+- normalized replay log: `{observed_log_rel}`
 
 ## Adopted coefficients
 
@@ -1297,7 +1303,7 @@ error.  Both datasets are retained; neither is substituted for the other.
 
 ## Outputs
 
-- fit summary: `{os.path.relpath(summary_yaml, package_dir).replace("\\", "/")}`
+- fit summary: `{summary_rel_package}`
 - current maps and coefficients: `{current_maps_rel_package}`
 """
     md_path.write_text(md, encoding="utf-8", newline="\n")
@@ -1321,8 +1327,8 @@ error.  Both datasets are retained; neither is substituted for the other.
 \\section{{Inputs}}
 \\begin{{itemize}}
   \\item profile: \\path{{project_packages/{package_dir.name}/profile.yaml}}
-  \\item manifest: \\path{{{os.path.relpath(manifest_path, report_dir).replace("\\", "/")}}}
-  \\item normalized replay log: \\path{{{os.path.relpath(observed_log_csv, report_dir).replace("\\", "/")}}}
+  \\item manifest: \\path{{{manifest_rel_report}}}
+  \\item normalized replay log: \\path{{{observed_log_rel_report}}}
 \\end{{itemize}}
 
 \\section{{Adopted coefficients}}
@@ -1472,7 +1478,7 @@ $R_{{int}}$ factor & {post_refine.rint_factor:.5f} \\\\
 \\end{{longtable}}
 
 \\section{{Outputs}}
-summary yaml は \\path{{{os.path.relpath(summary_yaml, report_dir).replace("\\", "/")}}}、
+summary yaml は \\path{{{summary_rel_report}}}、
 current maps and coefficients は \\path{{{current_maps_rel_report}}} に保存した。
 
 \\end{{document}}

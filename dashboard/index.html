@@ -19,7 +19,8 @@
       </div>
       <div class="center">
         <div class="pill">UPPER <span id="upper_speed">--</span> km/h</div>
-        <div class="pill">LOWER <span id="speed">--</span> km/h</div>
+        <div class="pill">PLAN <span id="planner_speed">--</span> km/h</div>
+        <div class="pill">SEND <span id="speed">--</span> km/h</div>
         <div class="pill">MEAS <span id="speed_meas">--</span> km/h</div>
       </div>
       <div class="right">
@@ -30,14 +31,14 @@
 
     <main class="grid">
       <section class="card speed-card">
-        <div class="label">Speed Control</div>
+        <div class="label">Fail-closed Send Command</div>
         <div class="speed-main">
           <span id="speed_big" class="speed">--</span>
           <span class="unit">km/h</span>
         </div>
         <div class="mode-row">
           <div id="drive_mode" class="mode">MODE</div>
-          <div class="throttle">THROTTLE <span id="throttle">--</span>%</div>
+          <div class="throttle">MPC THROTTLE REF <span id="throttle">--</span>%</div>
         </div>
         <canvas id="speedCanvas" class="plot"></canvas>
       </section>
@@ -131,11 +132,25 @@
           <div>Diag <span id="sys_diag">--</span></div>
           <div>MPC <span id="mpc_state">--</span></div>
           <div>Health <span id="health">--</span></div>
+          <div>Permit <span id="command_permit">--</span></div>
+          <div>Command <span id="command_status">--</span></div>
         </div>
         <div class="badges">
           <span class="badge" id="mpc_badge">MPC</span>
           <span class="badge" id="drive_badge">DRIVE</span>
         </div>
+      </section>
+
+      <section class="card map-card">
+        <div class="label">Race Route / Historical SILS</div>
+        <canvas id="routeMapCanvas" class="route-map"></canvas>
+        <div class="map-meta">
+          <span>Race <strong id="race_state">--</strong></span>
+          <span>Replay <strong id="replay_state">--</strong></span>
+          <span>UTC <strong id="replay_time">--</strong></span>
+          <span>GPS <strong id="gps_position">--</strong></span>
+        </div>
+        <div class="map-note" id="replay_note">Historical throttle is shown only when it was actually measured.</div>
       </section>
     </main>
 

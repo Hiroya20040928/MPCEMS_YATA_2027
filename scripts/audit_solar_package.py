@@ -21,6 +21,7 @@ SOLAR_LAUNCHES = (
     "launch/solar_measurement.launch.py",
     "launch/solar_race_live.launch.py",
     "launch/solar_race_live_wifi.launch.py",
+    "launch/solar_race_live_wifi_sils.launch.py",
     "mpc_solarcar/live_launch.py",
 )
 PRIMARY_PROFILES = (
@@ -30,6 +31,7 @@ PRIMARY_PROFILES = (
     "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml",
     "project_packages/bwsc2027_template/profile.yaml",
     "project_packages/other_template/profile.yaml",
+    "project_packages/bwsc2025_time_travel_sils/profile.yaml",
 )
 FORBIDDEN_SOLAR_TERMS = re.compile(r"\b(passo|magnetic|obd|maf|fuel)\b", re.IGNORECASE)
 ENTRY_RE = re.compile(
@@ -225,6 +227,82 @@ def audit_blank_templates(findings: list[Finding]) -> None:
             add(findings, "PASS", "blank_template", root, f"{len(files)} route/weather/map/replay files are schema-only")
 
 
+def audit_release_skeleton(findings: list[Finding]) -> None:
+    ledger_path = ROOT / "config" / "release_feature_status.yaml"
+    try:
+        ledger = yaml.safe_load(ledger_path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:
+        add(findings, "ERROR", "release_feature_ledger", ledger_path, str(exc))
+        return
+    placeholders = list(ledger.get("placeholders", []) or [])
+    missing = [
+        str(item.get("path", ""))
+        for item in placeholders
+        if not (ROOT / str(item.get("path", ""))).is_file()
+    ]
+    if missing:
+        add(findings, "ERROR", "release_feature_ledger", ledger_path, f"missing placeholders: {missing}")
+    else:
+        add(
+            findings,
+            "PASS",
+            "release_feature_ledger",
+            ledger_path,
+            f"{len(placeholders)} unreleased roles have fail-closed placeholders",
+        )
+
+    tutorial_required = (
+        "Tutorial.ps1",
+        "scripts/tutorial_mode.py",
+        "docs/tutorial/README.md",
+        "docs/tutorial/solar_mpc_tutorial_ja.tex",
+        "docs/tutorial/solar_mpc_tutorial_ja.pdf",
+        "tutorial/assets/tutorial_project/profile.yaml",
+        "tutorial/assets/tutorial_project/data/weather/forecast_10min.csv",
+        "tutorial/assets/tutorial_project/maps/drive_eff_map.csv",
+    )
+    tutorial_missing = [raw for raw in tutorial_required if not (ROOT / raw).is_file()]
+    if tutorial_missing:
+        add(findings, "ERROR", "tutorial_skeleton", ROOT / "tutorial", f"missing: {tutorial_missing}")
+    else:
+        add(
+            findings,
+            "PASS",
+            "tutorial_skeleton",
+            ROOT / "tutorial",
+            "Japanese TeX/PDF guide, runner, and complete synthetic project are present",
+        )
+
+    onboarding_required = (
+        "scripts/create_vehicle_project.py",
+        "scripts/check_vehicle_project_readiness.py",
+        "config/operational_data_contracts.yaml",
+        "templates/input_template_manifest.yaml",
+        "templates/README_ja.md",
+        "project_packages/bwsc2027_template/data/known/vehicle_parameters.yaml",
+        "project_packages/bwsc2027_template/data/known/component_catalog.csv",
+        "project_packages/bwsc2027_template/data/known/sensor_catalog.csv",
+        "project_packages/other_template/data/known/vehicle_parameters.yaml",
+    )
+    onboarding_missing = [raw for raw in onboarding_required if not (ROOT / raw).is_file()]
+    if onboarding_missing:
+        add(
+            findings,
+            "ERROR",
+            "vehicle_project_onboarding",
+            ROOT / "project_packages",
+            f"missing: {onboarding_missing}",
+        )
+    else:
+        add(
+            findings,
+            "PASS",
+            "vehicle_project_onboarding",
+            ROOT / "project_packages",
+            "non-destructive project initializer, readiness gate, contracts, and both blank projects are present",
+        )
+
+
 def write_report(output_dir: Path, python_count: int, findings: list[Finding]) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc).isoformat()
@@ -270,6 +348,7 @@ def main() -> int:
             continue
         audit_profile(findings, ROOT / raw)
     audit_blank_templates(findings)
+    audit_release_skeleton(findings)
     write_report(output_dir, count, findings)
     errors = sum(item.severity == "ERROR" for item in findings)
     print(f"python_files={count} errors={errors} output={output_dir}")

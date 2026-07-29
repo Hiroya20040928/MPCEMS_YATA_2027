@@ -1,0 +1,4 @@
+scenario:
+  name: no_trouble_counterfactual
+  assumptions: []
+  edits: []

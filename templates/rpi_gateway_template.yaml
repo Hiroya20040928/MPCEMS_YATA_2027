@@ -1,0 +1,20 @@
+schema_version: 1
+serial:
+  device: /dev/serial/by-id/REPLACE_ME
+  baudrate: 115200
+  timeout_sec: 0.1
+network:
+  pc_host: 192.168.50.10
+  pc_telemetry_port: 52001
+  command_bind_host: 192.168.50.20
+  command_bind_port: 52002
+  allowed_pc_host: 192.168.50.10
+safety:
+  command_timeout_sec: 2.5
+  safe_resend_period_sec: 0.2
+  max_speed_advisory_kmh: 160.0
+protocol:
+  version: 2
+  telemetry_type: solar_state
+  command_type: planner_command
+  advisory_only: true
