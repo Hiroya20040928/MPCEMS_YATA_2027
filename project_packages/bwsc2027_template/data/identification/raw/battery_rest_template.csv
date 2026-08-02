@@ -1,2 +1,1 @@
-time_utc,rest_voltage_v,temp_c,rest_duration_sec,soc_note
-2027-01-01T00:00:00Z,0.0,25.0,0.0,
+rest_id,split,soc_reference,temp_c,rest_duration_sec,rest_voltage_v,rest_current_a,rest_voltage_slope_uv_per_s,soc_reference_method,current_accuracy_a,voltage_accuracy_v,source_file

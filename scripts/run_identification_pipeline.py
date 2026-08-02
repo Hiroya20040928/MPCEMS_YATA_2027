@@ -42,21 +42,18 @@ def main():
         ])
 
     rest_csv = os.path.join(input_dir, 'battery_rest.csv')
-    ocv_csv = os.path.join(output_dir, 'ocv_soc_curve_identified.csv')
-    if os.path.exists(rest_csv):
-        run([
-            python, 'scripts/build_ocv_curve.py',
-            '--rest_csv', rest_csv,
-            '--out_csv', ocv_csv,
-        ])
-
     pulse_csv = os.path.join(input_dir, 'battery_pulse.csv')
-    if os.path.exists(pulse_csv) and os.path.exists(ocv_csv):
+    if os.path.exists(rest_csv) != os.path.exists(pulse_csv):
+        raise ValueError(
+            'battery identification requires both battery_rest.csv and battery_pulse.csv; '
+            'a loaded voltage curve alone cannot separate OCV, R0, and polarization'
+        )
+    if os.path.exists(rest_csv) and os.path.exists(pulse_csv):
         run([
-            python, 'scripts/build_rint_map_from_timeseries.py',
-            '--pulse_csv', pulse_csv,
-            '--ocv_csv', ocv_csv,
-            '--out_csv', os.path.join(output_dir, 'Rint_T_by_soc_identified.csv'),
+            python, 'scripts/fit_battery_ecm_from_pulses.py',
+            '--rest-csv', rest_csv,
+            '--pulse-csv', pulse_csv,
+            '--output-dir', os.path.join(output_dir, 'battery_ecm'),
         ])
 
     panel_csv = os.path.join(input_dir, 'panel_sweep.csv')

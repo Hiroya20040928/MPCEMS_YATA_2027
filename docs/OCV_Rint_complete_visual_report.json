@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "package_label": "MPCEMS_YATA_2027 MLE35",
+  "profile": "project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml",
+  "release_status": "research_only_not_pulse_certified",
+  "physical_gate_pass": false,
+  "template_unidentified": false,
+  "paths": {
+    "ocv_soc_map": "project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/ocv_soc_curve.csv",
+    "base_rint_map": "project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/outputs/identification/grounded_base_maps/Rint_T_by_soc_grounded.csv",
+    "adopted_rint_map": "project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/Rint_T_by_soc_fitted_grounded.csv",
+    "fit_summary_yaml": "project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/bwsc2025_fitted_mle35_expanded_grade_single_source_generic_fit_summary.yaml",
+    "replay_csv": "project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/replay_validation_battery_conditioned.csv"
+  },
+  "model": {
+    "rint_scale": 0.9,
+    "r_line_ohm": 0.008289,
+    "r_polarization_ohm": 0.084252,
+    "polarization_tau_sec": 73.595072
+  },
+  "rint_shape_adopted": false,
+  "rint_shape_reason": "reference_normalized_holdout_gate_rejected",
+  "validation_metrics": {
+    "voltage_rmse_clean_v": 1.7540957306343465,
+    "battery_conditional_voltage_rmse_clean_v": 0.968187041575387,
+    "end_to_end_voltage_rmse_clean_v": 2.1128822496987785
+  },
+  "checks": {
+    "numerical OCV map": true,
+    "numerical Rint map": true,
+    "fit summary": true,
+    "replay evidence": true,
+    "independent rested OCV": false,
+    "sub-second pulse grid": false,
+    "independent pulse holdout": false
+  },
+  "figure_count": 20
+}

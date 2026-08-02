@@ -1,0 +1,54 @@
+source_file,experiment,run_id,channel_id,irradiance_wm2,output_power_w,area_m2,system_efficiency,cell_temperature_c,accepted_for_map_shape,accepted_for_system_validation,exclusion_reason
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_1,string_1,660.0,124.1,1.813580964,0.10367902330403102,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_1,string_2,670.0,76.6,0.6975311399999999,0.16390430713810888,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_1,string_3,670.0,86.3,0.6975311399999999,0.18465981339450127,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_1,string_4,669.0,89.8,0.6975311399999999,0.1924361316971174,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_1,string_5,657.0,75.6,0.713031832,0.1613791811060196,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_1,string_6,656.0,86.3,0.682030448,0.19288710413817253,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_1,string_7,654.0,74.1,0.6975311399999999,0.1624339700354854,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_1,full_array,661.8630490956072,612.8,5.998767804,0.1543435798318577,,False,True,full-array system validation anchor; cell temperature was not recorded
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_2,string_1,489.0,38.5,1.813580964,0.043412512538628684,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_2,string_2,487.0,43.9,0.6975311399999999,0.12923256324631535,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_2,string_3,486.0,55.6,0.6975311399999999,0.16401173456007995,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_2,string_4,485.0,61.4,0.6975311399999999,0.181494317435534,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_2,string_5,483.0,47.8,0.713031832,0.13879436915886442,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_2,string_6,480.0,60.4,0.682030448,0.18449811691300524,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_2,string_7,478.0,52.2,0.6975311399999999,0.15655934861990836,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.16(15.22~15.27)発電実験.xlsx,aug16_2025,aug16_block_2,full_array,484.93798449612405,359.8,5.998767804,0.12368382396994523,,False,True,full-array system validation anchor; cell temperature was not recorded
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_1,mppt2,252.0,16.0,0.69778,0.09099152095511981,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_1,mppt3,242.0,38.0,0.69778,0.22503481525470745,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_1,mppt4,235.0,35.0,0.69778,0.2134428762830204,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_1,mppt5,229.0,34.0,0.69778,0.21277711559592424,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_1,mppt6,226.0,37.0,0.69778,0.23462526033892064,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_1,mppt7,227.0,32.0,0.69778,0.20202522714264487,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_1,full_array,235.16666666666666,192.0,4.18668,0.1950094680143744,,False,True,full-array system validation anchor; cell temperature was not recorded
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_2,mppt2,340.0,23.0,0.69778,0.09694611313527103,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_2,mppt3,361.0,53.0,0.69778,0.2104021388290478,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_2,mppt4,358.0,52.0,0.69778,0.20816216665431037,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_2,mppt5,381.0,56.0,0.69778,0.21064178866775765,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_2,mppt6,365.0,58.0,0.69778,0.2277280942260327,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_2,mppt7,343.0,46.0,0.69778,0.19219637589499794,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_2,full_array,358.0,288.0,4.18668,0.1921496922962865,,False,True,full-array system validation anchor; cell temperature was not recorded
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_3,mppt2,758.0,43.0,0.69778,0.08129816301695895,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_3,mppt3,753.0,115.0,0.69778,0.21886904691893858,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_3,mppt4,766.0,112.0,0.69778,0.2095418315467772,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_3,mppt5,790.0,117.0,0.69778,0.21224636106335068,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_3,mppt6,806.0,116.0,0.69778,0.20625497367866485,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_3,mppt7,818.0,102.0,0.69778,0.17870156285378969,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_3,full_array,781.8333333333333,605.0,4.18668,0.18482955772779747,,False,True,full-array system validation anchor; cell temperature was not recorded
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_4,mppt1,927.0,194.0,1.814227,0.11535339205262186,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_4,mppt2,868.0,41.0,0.69778,0.06769328877507905,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_4,mppt3,850.0,109.0,0.69778,0.1837761101172964,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_4,mppt4,830.0,110.0,0.69778,0.18993109645150008,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_4,mppt5,830.0,104.0,0.69778,0.17957121846323643,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_4,mppt6,520.0,85.0,0.69778,0.23425942053589738,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_4,mppt7,550.0,65.0,0.69778,0.16936830832327981,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_4,full_array,797.4650946931855,708.0,6.000907,0.14794649422841324,,False,True,full-array system validation anchor; cell temperature was not recorded
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_5,mppt1,975.0,210.0,1.814227,0.11871977177311074,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_5,mppt2,1040.0,48.0,0.69778,0.06614383638660631,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_5,mppt3,1042.0,137.0,0.69778,0.18842318074943357,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_5,mppt4,1015.0,135.0,0.69778,0.19061154820770787,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_5,mppt5,1005.0,136.0,0.69778,0.19393416705061356,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_5,mppt6,1003.0,127.0,0.69778,0.18146140557375712,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_5,mppt7,997.0,111.0,0.69778,0.15955459028063007,,False,True,cell temperature was not recorded; validate the PV chain but do not infer a G-Tcell map
+8.18　発電実験　ダーウィン.xlsx,darwin_2025-08-18,darwin_run_5,full_array,1004.3023304643781,904.0,6.000907,0.14999855099574536,,False,True,full-array system validation anchor; cell temperature was not recorded

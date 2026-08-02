@@ -53,36 +53,26 @@ DOC_DIRS = [
 PROJECT_PACKAGES = [
     "bwsc2027_template",
     "other_template",
-    "bwsc2025_fitted_mle13_grounded_segmented",
+    "bwsc2025_fitted_mle35_expanded_grade_single_source",
 ]
 
-CURRENT_FITTED_PACKAGE = "bwsc2025_fitted_mle13_grounded_segmented"
+CURRENT_FITTED_PACKAGE = "bwsc2025_fitted_mle35_expanded_grade_single_source"
 CURRENT_FITTED_KEEP_PROFILES = {
     "profile.yaml",
-    "profile_mle15_dcir_uncertain_terminal.yaml",
-    "profile_mle15_fastest_certified.yaml",
 }
 CURRENT_FITTED_KEEP_OUTPUT_DIRS = {
     "identification",
-    "profile_mle15_fastest_certified",
-    "reports",
 }
 CURRENT_FITTED_KEEP_IDENTIFICATION_DIRS = {
+    "grounded_base_maps",
     "runs",
 }
-CURRENT_FITTED_KEEP_REPORT_PREFIXES = (
-    "profile_mle15_fastest_certified_fit_fullsim_report",
-    "current_maps_and_coefficients",
-)
 CURRENT_FITTED_REQUIRED_PATHS = (
     "profile.yaml",
-    "profile_mle15_dcir_uncertain_terminal.yaml",
-    "profile_mle15_fastest_certified.yaml",
-    "outputs/identification/runs/mle15_dcir_uncertain_terminal/bwsc2025_fitted_mle13_grounded_segmented_generic_fit_summary.yaml",
-    "outputs/profile_mle15_fastest_certified/latest_simulation_run.json",
-    "outputs/reports/current_maps_and_coefficients.md",
-    "outputs/reports/profile_mle15_fastest_certified_fit_fullsim_report_model_acceptance.yaml",
-    "outputs/reports/profile_mle15_fastest_certified_fit_fullsim_report.pdf",
+    "outputs/identification/grounded_base_maps/Rint_T_by_soc_grounded.csv",
+    "outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/Rint_T_by_soc_fitted_grounded.csv",
+    "outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/bwsc2025_fitted_mle35_expanded_grade_single_source_generic_fit_summary.yaml",
+    "outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/replay_validation_battery_conditioned.csv",
 )
 
 REMOVE_FILES = [
@@ -213,7 +203,7 @@ def prune_paths(dst_root: Path) -> list[str]:
 
 
 def prune_current_fitted_history(dst_root: Path) -> list[str]:
-    """Keep only the MLE15 operational model and its certification evidence."""
+    """Keep only the MLE35 research model and its conditional evidence."""
     removed: list[str] = []
     pkg_root = dst_root / "project_packages" / CURRENT_FITTED_PACKAGE
     if not pkg_root.exists():
@@ -247,22 +237,12 @@ def prune_current_fitted_history(dst_root: Path) -> list[str]:
         runs_root = identification_root / "runs"
         if runs_root.exists():
             for run in sorted(runs_root.iterdir()):
-                if run.name != "mle15_dcir_uncertain_terminal":
+                if run.name != "mle35_expanded_grade_single_source_ultra_v1":
                     if run.is_dir():
                         safe_rmtree(run)
                     else:
                         run.unlink()
                     removed.append(rel(run, dst_root))
-
-    reports_root = outputs_root / "reports"
-    if reports_root.exists():
-        for report in sorted(reports_root.iterdir()):
-            if not report.name.startswith(CURRENT_FITTED_KEEP_REPORT_PREFIXES):
-                if report.is_dir():
-                    safe_rmtree(report)
-                else:
-                    report.unlink()
-                removed.append(rel(report, dst_root))
 
     for path in sorted([p for p in pkg_root.rglob("*") if p.is_dir()], key=lambda item: len(item.parts), reverse=True):
         try:
@@ -410,15 +390,17 @@ def validate_current_fitted_release(dst_root: Path) -> None:
     missing = [raw for raw in CURRENT_FITTED_REQUIRED_PATHS if not (pkg_root / raw).is_file()]
     if missing:
         joined = "\n  - ".join(missing)
-        raise RuntimeError(f"MLE15 release evidence is incomplete:\n  - {joined}")
+        raise RuntimeError(f"MLE35 research evidence is incomplete:\n  - {joined}")
 
-    manifest_path = pkg_root / "outputs" / "profile_mle15_fastest_certified" / "latest_simulation_run.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if manifest.get("adoption_gate_pass") is not True:
-        raise RuntimeError(
-            "The MLE15 full-course result did not pass the prediction/execution, "
-            "terminal-SoC, solver, and exhaustive-library adoption gate."
-        )
+    canonical_profile = yaml.safe_load((pkg_root / "profile.yaml").read_text(encoding="utf-8")) or {}
+    meta = canonical_profile.get("meta", {}) or {}
+    battery_ecm = (canonical_profile.get("identification", {}) or {}).get("battery_ecm", {}) or {}
+    if meta.get("release_status") != "research_only_not_pulse_certified":
+        raise RuntimeError("MLE35 release status must remain research_only_not_pulse_certified")
+    if meta.get("production_live_allowed") is not False:
+        raise RuntimeError("MLE35 research package must explicitly block production live use")
+    if battery_ecm.get("physical_gate_pass") is not False:
+        raise RuntimeError("MLE35 battery physical gate must remain false until pulse evidence exists")
 
     missing_references = []
     for profile_name in sorted(CURRENT_FITTED_KEEP_PROFILES):
@@ -435,7 +417,7 @@ def validate_current_fitted_release(dst_root: Path) -> None:
                 missing_references.append(f"{profile_name}:paths.{key}={raw}")
     if missing_references:
         joined = "\n  - ".join(missing_references)
-        raise RuntimeError(f"MLE15 profile contains unresolved data/map paths:\n  - {joined}")
+        raise RuntimeError(f"MLE35 profile contains unresolved data/map paths:\n  - {joined}")
 
     unresolved_evidence = []
     evidence_yamls = sorted(pkg_root.rglob("grounded_map_sources.yaml"))
@@ -452,7 +434,7 @@ def validate_current_fitted_release(dst_root: Path) -> None:
                 )
     if unresolved_evidence:
         joined = "\n  - ".join(unresolved_evidence)
-        raise RuntimeError(f"MLE15 evidence is not self-contained:\n  - {joined}")
+        raise RuntimeError(f"MLE35 evidence is not self-contained:\n  - {joined}")
 
 
 def patch_setup_py(dst_root: Path) -> None:
@@ -492,9 +474,10 @@ def patch_mpc_node(dst_root: Path) -> None:
         1,
     )
     mode_dispatch = """        self.declare_parameter('passo_mode', False)\n        self.passo_mode = bool(self.get_parameter('passo_mode').value)\n        if self.passo_mode:\n            self._init_passo()\n        else:\n            self._init_solar()\n"""
-    if mode_dispatch not in text:
-        raise RuntimeError("MPC mode dispatch block was not found while creating the solar-only package")
-    text = text.replace(mode_dispatch, "        self._init_solar()\n", 1)
+    if mode_dispatch in text:
+        text = text.replace(mode_dispatch, "        self._init_solar()\n", 1)
+    elif "        self._init_solar()\n" not in text:
+        raise RuntimeError("Neither mixed-mode nor solar-only MPC initialization was found")
 
     marker = "    # -------------------- passo mode --------------------\n"
     main_marker = "\ndef main():\n"
@@ -520,12 +503,10 @@ def write_readme(dst_root: Path, removed: list[str]) -> None:
         "- MLE手計算問題・解答用紙・解答: `docs/mle_hand_calculation_workbook/`",
         "- 全ファイル一覧と役割: `docs/package_inventory/package_source_inventory.md`",
         "",
-        "## BWSC 2025検証済み入口",
-        "- 標準入口（MLE15同期済み）: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml`",
-        "- 運用・再同定モデル: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml`",
-        "- 3026.9 km有限集合証明用: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml`",
-        "- 統合報告書: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/outputs/reports/profile_mle15_fastest_certified_fit_fullsim_report.pdf`",
-        "- 注意: 2831 kmの終端SoCは複数の観測チャネルをランダム効果モデルで統合しています。同期済みBMS coulomb countがない限り、狭い誤差幅を断定せず、報告書の95%区間を運用上の不確かさとして扱ってください。",
+        "## BWSC 2025 MLE35研究評価入口",
+        "- 標準入口: `project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml`",
+        "- バッテリー監査: `docs/OCV_Rint_complete_visual_report.html`",
+        "- 注意: 走行再現誤差は改善していますが、独立rest/pulse証拠がなく、物理ゲートと本番liveゲートはfalseです。旧MLE15速度計画の証明はMLE35へ継承しません。",
         "",
         "## 基本コマンド",
         "- 同定: `python scripts/run_vehicle_identification.py --profile project_packages/<vehicle>/profile.yaml`",

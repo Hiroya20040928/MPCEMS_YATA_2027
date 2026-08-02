@@ -1,0 +1,77 @@
+battery_ocv:
+  source_xlsx: data/identification/evidence/source_documents/battery_ocv_source_xlsx__放電実験データからのSOC_V対応表.xlsx
+  method: Loaded 0.2C-equivalent discharge table corrected to pseudo-OCV by adding
+    back the DC/pulse cell-resistance prior; the 1 kHz AC impedance is retained only
+    as product provenance.
+  loaded_test_current_a: 10.0
+  loaded_test_parallel_count: 9.0
+  pack_series_count: 25.0
+  pack_parallel_count: 6.0
+  cell_ac_impedance_ohm_ref: 0.01
+  cell_dc_resistance_ohm_ref: 0.04
+  dc_resistance_normalization_soc: 0.5
+  dc_resistance_basis: team engineering prior; replace with a rested multi-SoC pulse
+    test when available
+  soc_shape_exponent: 0.6
+battery_rint:
+  source_discharge_curve_xlsx: data/identification/evidence/source_documents/battery_rint_source_discharge_curve_xlsx__放電実験データからのSOC_V対応表.xlsx
+  source_battery_pdf: data/identification/evidence/source_documents/battery_rint_source_battery_pdf__2023-野村商会-Nomura-Co-7043125SH1-SP1-RD-77G-Ver0.pdf
+  method: SOC dependence from loaded-voltage-curve slope, normalized to the 40 mOhm/cell
+    DC/pulse engineering prior and temperature-scaled by datasheet capacity-vs-temperature
+    anchors; the 10 mOhm/cell product value is 1 kHz AC impedance and is not used
+    as DC resistance.
+  cell_ac_impedance_ohm_product_spec: 0.01
+  cell_dc_resistance_ohm_engineering_prior: 0.04
+  dc_resistance_normalization_soc: 0.5
+  mid_soc_pack_dc_resistance_ohm: 0.16666666666666666
+  dc_resistance_replacement_test: rested current-pulse delta-V/delta-I at multiple
+    SoC and temperatures
+  temp_anchor_c:
+  - -20.0
+  - 0.0
+  - 30.0
+  - 60.0
+  temp_factor:
+  - 1.2
+  - 1.1199999999999999
+  - 1.0
+  - 0.9768421052631578
+drive_regen:
+  source_xlsx: data/identification/evidence/source_documents/drive_regen_source_xlsx__WSC_20230915_和歌山大学様_M2096_特性データ.xlsx
+  eco_sheets:
+  - ECO_LO
+  - ECO_HI
+  power_sheets:
+  - PWM_LO
+  - PWM_HI
+  method: Measured total efficiency rows eta_t(%) = motor mechanical output Pm / controller
+    DC input Pin were scattered-interpolated over the reference v-tau grid; regen was
+    derived from drive efficiency with charge-side loss.
+  efficiency_basis: controller_dc_input_to_motor_mechanical_output
+  includes_motor_controller_loss: true
+  required_runtime_inverter_eta: 1.0
+  eco_sample_count: 29
+  power_sample_count: 30
+panel:
+  source_panel_spec_pdf: data/identification/evidence/source_documents/panel_source_panel_spec_pdf__2024-NOM-E66Me3-125X125-Sunpower-JPNOM-ST-仕様書.pdf
+  source_real_condition_pdf: data/identification/evidence/source_documents/panel_source_real_condition_pdf__ソーラーパネル仕様書(Sun Power).pdf
+  source_field_tests:
+  - data/identification/evidence/field_tests/8.16(15.22~15.27)発電実験.xlsx
+  - data/identification/evidence/field_tests/8.18　発電実験　ダーウィン.xlsx
+  normalized_field_test_csv: outputs/identification/field_evidence/panel_field_test_normalized.csv
+  method: Bare-cell STC efficiency and temperature coefficient define the physical
+    G-Tcell surface. Field tests validate the complete panel/MPPT/wiring installation;
+    they do not alter map shape because cell temperature was not recorded.
+  eta_ref: 0.242
+  temp_coeff_per_c: -0.0032
+  field_full_array_system_efficiency_min: 0.123683824
+  field_full_array_system_efficiency_median: 0.15434358
+  field_full_array_system_efficiency_max: 0.195009468
+  field_test_map_shape_gate_pass: false
+mppt:
+  source_mppt_manual_pdf: data/identification/evidence/source_documents/mppt_source_mppt_manual_pdf__昇圧型ＭＰＰＴ　ＰＴ２０９Ｕ.PDF
+  source_real_condition_pdf: data/identification/evidence/source_documents/mppt_source_real_condition_pdf__ソーラーパネル仕様書(Sun Power).pdf
+  method: Base MPPT efficiency from the documented 3% conversion loss, with 2 W self-consumption
+    and a small low-power/high-temperature penalty.
+  base_eff: 0.97
+  self_power_w: 2.0

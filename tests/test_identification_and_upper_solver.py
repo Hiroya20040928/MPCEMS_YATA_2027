@@ -271,7 +271,7 @@ def test_replay_csv_writer_streams_chunks_without_duplicate_headers(tmp_path: Pa
 
 
 def test_bwsc2025_evidence_manifest_uses_grounded_maps_and_uncertain_terminal_anchor():
-    package = ROOT / "project_packages" / "bwsc2025_fitted_mle13_grounded_segmented"
+    package = ROOT / "project_packages" / "bwsc2025_fitted_mle35_expanded_grade_single_source"
     if not package.is_dir():
         pytest.skip("BWSC2025 fitted evidence is intentionally absent from the blank release")
     manifest = yaml.safe_load(

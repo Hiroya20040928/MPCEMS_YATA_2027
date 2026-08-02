@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-07-14T23:08:42.180545+00:00",
-  "python_files_parsed": 69,
+  "generated_utc": "2026-08-02T06:06:20.057745+00:00",
+  "python_files_parsed": 72,
   "counts": {
-    "PASS": 41,
+    "PASS": 31,
     "WARN": 0,
     "ERROR": 0
   },
@@ -11,7 +11,7 @@
       "severity": "PASS",
       "check": "python_parse",
       "path": ".",
-      "detail": "69 Python files parsed"
+      "detail": "72 Python files parsed"
     },
     {
       "severity": "PASS",
@@ -118,91 +118,31 @@
     {
       "severity": "PASS",
       "check": "soc_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml",
+      "path": "project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml",
       "detail": "soc0=0.98 <= soc_max=0.98"
     },
     {
       "severity": "PASS",
       "check": "aux_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml",
-      "detail": "driving/day-stop=20.896 W, night=0 W"
+      "path": "project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml",
+      "detail": "driving/day-stop=21.021 W, night=0 W"
     },
     {
       "severity": "PASS",
       "check": "wifi_time_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml",
+      "path": "project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml",
       "detail": "UTC required; age/future/order gates enabled"
     },
     {
       "severity": "PASS",
       "check": "soc_state_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml",
+      "path": "project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml",
       "detail": "charge SoC with Q_nom_Ah=33.0"
     },
     {
       "severity": "PASS",
       "check": "full_course_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml",
-      "detail": "full course=3026.9 km"
-    },
-    {
-      "severity": "PASS",
-      "check": "soc_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml",
-      "detail": "soc0=0.98 <= soc_max=0.98"
-    },
-    {
-      "severity": "PASS",
-      "check": "aux_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml",
-      "detail": "driving/day-stop=20.896 W, night=0 W"
-    },
-    {
-      "severity": "PASS",
-      "check": "wifi_time_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml",
-      "detail": "UTC required; age/future/order gates enabled"
-    },
-    {
-      "severity": "PASS",
-      "check": "soc_state_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml",
-      "detail": "charge SoC with Q_nom_Ah=33.0"
-    },
-    {
-      "severity": "PASS",
-      "check": "full_course_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml",
-      "detail": "full course=3026.9 km"
-    },
-    {
-      "severity": "PASS",
-      "check": "soc_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml",
-      "detail": "soc0=0.98 <= soc_max=0.98"
-    },
-    {
-      "severity": "PASS",
-      "check": "aux_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml",
-      "detail": "driving/day-stop=20.896 W, night=0 W"
-    },
-    {
-      "severity": "PASS",
-      "check": "wifi_time_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml",
-      "detail": "UTC required; age/future/order gates enabled"
-    },
-    {
-      "severity": "PASS",
-      "check": "soc_state_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml",
-      "detail": "charge SoC with Q_nom_Ah=33.0"
-    },
-    {
-      "severity": "PASS",
-      "check": "full_course_contract",
-      "path": "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml",
+      "path": "project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml",
       "detail": "full course=3026.9 km"
     },
     {

@@ -25,9 +25,7 @@ SOLAR_LAUNCHES = (
 )
 PRIMARY_PROFILES = (
     "config/solar/bwsc_2027_demo.yaml",
-    "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml",
-    "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml",
-    "project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml",
+    "project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml",
     "project_packages/bwsc2027_template/profile.yaml",
     "project_packages/other_template/profile.yaml",
 )
@@ -186,7 +184,7 @@ def audit_profile(findings: list[Finding], path: Path) -> None:
     else:
         add(findings, "PASS", "wifi_time_contract", path, "UTC required; age/future/order gates enabled")
 
-    if "bwsc2025_fitted_mle13" in path.as_posix():
+    if "bwsc2025_fitted_mle35" in path.as_posix():
         q_nom_ah = float(nested(cfg, "model", "Q_nom_Ah", default=0.0))
         if q_nom_ah <= 0.0:
             add(findings, "ERROR", "soc_state_contract", path, "fitted OCV-SoC profile requires model.Q_nom_Ah > 0")
@@ -265,7 +263,7 @@ def main() -> int:
     audit_launch_contracts(findings, trees)
     blank_distribution = (ROOT / "solarcar_blank_manifest.json").is_file()
     for raw in PRIMARY_PROFILES:
-        if blank_distribution and "bwsc2025_fitted_mle13" in raw:
+        if blank_distribution and "bwsc2025_fitted_mle35" in raw:
             add(findings, "PASS", "profile_absent_by_design", ROOT / raw, "blank distribution excludes fitted history")
             continue
         audit_profile(findings, ROOT / raw)

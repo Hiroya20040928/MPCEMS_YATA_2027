@@ -9,7 +9,7 @@
 
 set -euo pipefail
 
-PROFILE=${1:-project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml}
+PROFILE=${1:-project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml}
 PYTHON_BIN=${PYTHON_BIN:-$HOME/.venvs/solar-mpc/bin/python}
 CERT_WORKERS=${CERT_WORKERS:-${SLURM_CPUS_PER_TASK:-1}}
 
