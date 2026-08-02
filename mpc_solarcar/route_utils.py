@@ -40,6 +40,90 @@ def interpolate_profile(route_df, s_km, field: str, default: float = 0.0) -> flo
     return _interp_field(d, route_df[field].values, s_km, default=default)
 
 
+def average_profile(route_df, s0_km, s1_km, field: str, default: float = 0.0) -> float:
+    """Return the distance average of a piecewise-linear profile field.
+
+    A coarse prediction segment must preserve the integrated road load rather
+    than sample a potentially noisy 100 m grade at one endpoint. Values beyond
+    the table are held at the nearest endpoint, matching ``interpolate_profile``.
+    """
+    start = float(s0_km)
+    end = float(s1_km)
+    if not np.isfinite(start) or not np.isfinite(end):
+        return float(default)
+    if end < start:
+        start, end = end, start
+    return float(
+        average_profile_segments(
+            route_df,
+            np.asarray([start], dtype=float),
+            np.asarray([end - start], dtype=float),
+            field,
+            default,
+        )[0]
+    )
+
+
+def average_profile_segments(route_df, starts_km, lengths_km, field: str, default: float = 0.0):
+    """Vector wrapper for prediction meshes with nonuniform segment lengths."""
+    starts = np.asarray(starts_km, dtype=float)
+    lengths = np.asarray(lengths_km, dtype=float)
+    if starts.shape != lengths.shape:
+        raise ValueError('starts_km and lengths_km must have identical shapes')
+    if field not in route_df.columns:
+        return np.full(starts.shape, float(default), dtype=float)
+
+    distance = pd.to_numeric(route_df['dist_km'], errors='coerce').to_numpy(dtype=float)
+    values = pd.to_numeric(route_df[field], errors='coerce').to_numpy(dtype=float)
+    finite = np.isfinite(distance) & np.isfinite(values)
+    if int(finite.sum()) < 2:
+        return np.full(starts.shape, float(default), dtype=float)
+    order = np.argsort(distance[finite], kind='stable')
+    distance = distance[finite][order]
+    values = values[finite][order]
+    distance, unique_index = np.unique(distance, return_index=True)
+    values = values[unique_index]
+    if len(distance) < 2:
+        return np.full(starts.shape, float(default), dtype=float)
+
+    dx = np.diff(distance)
+    segment_slope = np.diff(values) / dx
+    cumulative = np.concatenate(
+        ([0.0], np.cumsum(0.5 * (values[:-1] + values[1:]) * dx))
+    )
+
+    def antiderivative(query):
+        query = np.asarray(query, dtype=float)
+        result = np.empty_like(query)
+        below = query <= distance[0]
+        above = query >= distance[-1]
+        inside = ~(below | above)
+        result[below] = (query[below] - distance[0]) * values[0]
+        result[above] = cumulative[-1] + (query[above] - distance[-1]) * values[-1]
+        if np.any(inside):
+            index = np.searchsorted(distance, query[inside], side='right') - 1
+            index = np.clip(index, 0, len(distance) - 2)
+            local_dx = query[inside] - distance[index]
+            result[inside] = (
+                cumulative[index]
+                + values[index] * local_dx
+                + 0.5 * segment_slope[index] * np.square(local_dx)
+            )
+        return result
+
+    flat_starts = starts.ravel()
+    flat_lengths = np.maximum(0.0, lengths.ravel())
+    flat_ends = flat_starts + flat_lengths
+    integral = antiderivative(flat_ends) - antiderivative(flat_starts)
+    result = np.empty_like(flat_starts)
+    positive = flat_lengths > 1.0e-12
+    result[positive] = integral[positive] / flat_lengths[positive]
+    result[~positive] = np.interp(
+        flat_starts[~positive], distance, values, left=values[0], right=values[-1]
+    )
+    return result.reshape(starts.shape)
+
+
 def interpolate_route_heading(route_df, s_km, span_km: float = 0.5) -> float:
     if len(route_df) < 2:
         return 0.0

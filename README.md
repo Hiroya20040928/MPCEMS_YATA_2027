@@ -97,6 +97,12 @@ small MLE scale/shape corrections are accepted. The historical YATA evidence
 record is <code>data/identification/evidence/grounded_map_sources.yaml</code>
 inside the MLE35 fitted project package.
 
+バッテリーmapは、休止OCVと同一packのサブ秒pulseから同定した
+`Uocv(z)`, `R0,total(z,T)`, `R1(z,T)`, `tau(z,T)`だけを実運用へ昇格できます。
+負荷時放電曲線の傾き、固定40 mOhm/cell、容量温度係数からRintを生成する旧方式は廃止済みです。
+同梱MLE35は独立pulse未実施の履歴再現用であり、`production_live_allowed: false`のままです。
+欠けた証拠をMLE係数で吸収して本番化してはいけません。
+
 ### 2. Identify the vehicle
 
 Run:

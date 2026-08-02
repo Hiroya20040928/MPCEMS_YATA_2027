@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -5,12 +7,12 @@ import yaml
 from pathlib import Path
 
 import mpc_solarcar.model as model_module
+import scripts.build_bwsc2025_fitted_package as fitted_package_module
 from mpc_solarcar.model import Params, SolarCarModel
 from mpc_solarcar.upper_cost import UpperCostConfig, upper_stage_cost, upper_terminal_cost
 from mpc_solarcar.upper_solver import hybrid_bounded_minimize
 from scripts.build_bwsc2025_fitted_package import (
     BATTERY_CELL_AC_IMPEDANCE_OHM,
-    BATTERY_CELL_DC_RESISTANCE_OHM_REF,
     BATTERY_E_NOM_MAX_WH,
     BATTERY_E_NOM_MIN_WH,
     BATTERY_ETA_CHARGE_MIN,
@@ -23,6 +25,8 @@ from scripts.build_bwsc2025_fitted_package import (
     PvFitResult,
     apply_ocv_offset_summary,
     battery_soc_step,
+    build_grounded_ocv_curve,
+    build_grounded_rint_map,
     dcir_observations,
     finite_optimizer_candidate,
     fit_ocv_offset_summary,
@@ -464,10 +468,62 @@ def test_parallel_certified_grid_matches_serial_result_and_order():
     assert events[-1]["workers"] == 4
 
 
-def test_battery_dc_resistance_prior_is_not_the_product_ac_impedance():
+def test_battery_builder_does_not_define_a_fixed_dc_resistance_prior():
     assert BATTERY_CELL_AC_IMPEDANCE_OHM == pytest.approx(0.010)
-    assert BATTERY_CELL_DC_RESISTANCE_OHM_REF == pytest.approx(0.040)
-    assert BATTERY_CELL_DC_RESISTANCE_OHM_REF > BATTERY_CELL_AC_IMPEDANCE_OHM
+    assert not hasattr(fitted_package_module, "BATTERY_CELL_DC_RESISTANCE_OHM_REF")
+
+
+def test_grounded_rint_refuses_to_invent_an_absolute_prior(tmp_path):
+    with pytest.raises(ValueError, match="fixed 40 mOhm/cell prior"):
+        build_grounded_rint_map(
+            pd.DataFrame(),
+            tmp_path / "rint.csv",
+            np.asarray([0.10, 0.50, 0.95]),
+            np.asarray([0.0, 25.0, 40.0]),
+        )
+
+
+def test_grounded_ocv_refuses_single_current_loaded_curve(tmp_path):
+    with pytest.raises(ValueError, match="single-current loaded discharge curve"):
+        build_grounded_ocv_curve(tmp_path / "ocv.csv")
+
+
+def test_grounded_battery_maps_accept_only_a_passing_ecm_summary(tmp_path):
+    summary_path = tmp_path / "summary.json"
+    summary_path.write_text(json.dumps({
+        "gate_pass": True,
+        "fixed_cell_resistance_prior_used": False,
+        "loaded_voltage_slope_used_as_r0": False,
+    }), encoding="utf-8")
+    ocv_source = tmp_path / "ocv_source.csv"
+    pd.DataFrame({
+        "soc": np.linspace(0.0, 1.0, 6),
+        "ocv_v": np.linspace(80.0, 108.0, 6),
+    }).to_csv(ocv_source, index=False)
+    r0_source = tmp_path / "r0_source.csv"
+    pd.DataFrame(
+        [[0.18, 0.16, 0.17], [0.14, 0.12, 0.13]],
+        index=[0.0, 30.0],
+        columns=[0.0, 0.5, 1.0],
+    ).to_csv(r0_source)
+
+    ocv, ocv_summary = build_grounded_ocv_curve(
+        tmp_path / "ocv.csv",
+        identified_ocv_csv=ocv_source,
+        identification_summary_json=summary_path,
+    )
+    r0, r0_summary = build_grounded_rint_map(
+        ocv,
+        tmp_path / "r0.csv",
+        np.asarray([0.0, 0.5, 1.0]),
+        np.asarray([0.0, 15.0, 30.0]),
+        identified_r0_csv=r0_source,
+        identification_summary_json=summary_path,
+    )
+    assert len(ocv) == 6
+    assert (r0.to_numpy(dtype=float) > 0.0).all()
+    assert ocv_summary["fixed_cell_resistance_prior_used"] is False
+    assert r0_summary["cell_and_wiring_decomposition_claimed"] is False
 
 
 def test_identification_battery_bounds_enforce_new_pack_capacity_ceiling():

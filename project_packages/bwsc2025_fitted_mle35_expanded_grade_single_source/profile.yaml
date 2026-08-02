@@ -110,6 +110,11 @@ identification:
   output_dir: project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/outputs/identification
   battery_ecm:
     method: positive_pack_level_one_rc
+    summary_json: outputs/identification/battery_ecm/battery_ecm_identification_summary.json
+    ocv_csv: outputs/identification/battery_ecm/ocv_soc_curve_identified.csv
+    r0_total_csv: outputs/identification/battery_ecm/R0_total_T_by_soc_identified.csv
+    r1_csv: outputs/identification/battery_ecm/R1_T_by_soc_identified.csv
+    tau_csv: outputs/identification/battery_ecm/tau_T_by_soc_identified.csv
     rest_ocv_independent: false
     subsecond_pulses_independent: false
     multi_soc_coverage: false

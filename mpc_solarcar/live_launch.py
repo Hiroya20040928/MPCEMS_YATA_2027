@@ -53,6 +53,7 @@ def build_live_nodes(profile_path, cfg, *, use_wifi: bool):
     grade_cfg = get_section(live_cfg, "grade")
     wind_cfg = get_section(live_cfg, "wind_model")
     live_logging_cfg = get_section(live_cfg, "logging")
+    preflight_cfg = get_section(live_cfg, "preflight")
 
     base_forecast_csv, raw_forecast_csv, corrected_forecast_csv = live_forecast_paths(profile_path, cfg)
     mpc_forecast_csv = raw_forecast_csv
@@ -70,6 +71,7 @@ def build_live_nodes(profile_path, cfg, *, use_wifi: bool):
                     "require_distance": True,
                     "require_battery": True,
                     "require_planner": True,
+                    **preflight_cfg,
                 }
             ],
         ),
@@ -84,9 +86,12 @@ def build_live_nodes(profile_path, cfg, *, use_wifi: bool):
                     "speed_profile_csv": get_path(cfg, profile_path, "speed_profile_csv"),
                     "stop_yaml": get_path(cfg, profile_path, "stop_yaml"),
                     "drive_schedule_yaml": get_path(cfg, profile_path, "drive_schedule_yaml"),
+                    "initial_upper_policy_csv": get_path(cfg, profile_path, "initial_upper_policy_csv"),
                     "drive_eff_map": get_path(cfg, profile_path, "drive_eff_map"),
                     "regen_eff_map": get_path(cfg, profile_path, "regen_eff_map"),
                     "rint_map": get_path(cfg, profile_path, "rint_map"),
+                    "r1_map": get_path(cfg, profile_path, "r1_map"),
+                    "tau_map": get_path(cfg, profile_path, "tau_map"),
                     "panel_eff_map": get_path(cfg, profile_path, "panel_eff_map"),
                     "mppt_eff_map": get_path(cfg, profile_path, "mppt_eff_map"),
                     "drive_map_eco": get_path(cfg, profile_path, "drive_map_eco"),
@@ -95,6 +100,7 @@ def build_live_nodes(profile_path, cfg, *, use_wifi: bool):
                     "regen_map_power": get_path(cfg, profile_path, "regen_map_power"),
                     "ocv_soc_map": get_path(cfg, profile_path, "ocv_soc_map"),
                     "params_yaml": str(profile_path),
+                    "profile_runtime_mode": "live",
                     "forecast_time_mode": str(live_cfg.get("forecast_time_mode", runtime_cfg.get("forecast_time_mode", "absolute"))),
                     "forecast_time_tz": str(live_cfg.get("forecast_time_tz", runtime_cfg.get("forecast_time_tz", "Australia/Darwin"))),
                     "forecast_start_time_utc": str(get_section(cfg, "simulation").get("forecast_start_time_utc", get_section(cfg, "simulation").get("start_utc", ""))),
@@ -126,13 +132,17 @@ def build_live_nodes(profile_path, cfg, *, use_wifi: bool):
                 }
             ],
         ),
-        Node(
-            package="mpc_solarcar",
-            executable="speed_command_bridge_node",
-            name="speed_command_bridge_node",
-            parameters=[_drop_keys(command_cfg, "enabled")],
-        ),
     ]
+
+    if bool(command_cfg.get("enabled", True)):
+        nodes.append(
+            Node(
+                package="mpc_solarcar",
+                executable="speed_command_bridge_node",
+                name="speed_command_bridge_node",
+                parameters=[_drop_keys(command_cfg, "enabled")],
+            )
+        )
 
     if bool(live_cfg.get("use_distance_node", True)):
         nodes.append(Node(package="mpc_solarcar", executable="distance_node", name="distance_node", parameters=[distance_cfg]))
