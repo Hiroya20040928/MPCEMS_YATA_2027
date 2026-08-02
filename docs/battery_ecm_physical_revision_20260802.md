@@ -83,6 +83,9 @@ python scripts\fit_battery_ecm_from_pulses.py `
 
 ## 理論・試験設計の一次資料
 
+- "How degradation of lithium-ion batteries impacts capacity fade and resistance increase: A systematic, correlative analysis," Journal of Power Sources 656, 237921, 2025. https://doi.org/10.1016/j.jpowsour.2025.237921 （814セルで容量低下と抵抗増加の強い相関を示す一方、化学系と劣化経路をまたぐ単一のYATA係数を与える研究ではない。容量SOHからR0を一意生成せず、両者を独立測定する根拠。）
+- "FreedomCAR Battery Test Manual for Power-Assist Hybrid Electric Vehicles," INL, 2003. https://inldigitallibrary.inl.gov/content/uploads/50/2026/04/6308373.pdf （HPPCの2秒・10秒抵抗を別々の時点の`Delta V/Delta I`で定義する。R0と長時間分極を同じ抵抗値として扱わない試験上の根拠。）
+- "A study of the open circuit voltage characterization technique and hysteresis assessment of lithium-ion cells," Journal of Power Sources 295, 99--107, 2015. https://doi.org/10.1016/j.jpowsour.2015.06.140 （OCVが無負荷平衡電圧であり、同じSoCでも充放電履歴に依存することを示す。負荷時放電曲線をOCVへ直読しない根拠。）
 - "High-power lithium-ion battery characterization dataset for stochastic battery modeling," Scientific Data, 2025. https://doi.org/10.1038/s41597-025-05725-y （NMCセルをSoC 15--95%、5/25/40 degC、充放電0.5C--8Cでpulse試験し、高SoC・低SoCの抵抗が中間SoCより高い例を報告。SoC単調減少を普遍則にできない根拠。）
 - "A measurement method for determination of dc internal resistance of batteries and supercapacitors," Electrochemistry Communications 12(2), 242--245, 2010. https://doi.org/10.1016/j.elecom.2009.12.004 （10 ms、2 s、30 sの抵抗を区別し、瞬時オーム抵抗と分極を同一視しない根拠。）
 - "Excitation Pulse Influence on the Accuracy and Robustness of Equivalent Circuit Model Parameter Identification for Li-Ion Batteries," World Electric Vehicle Journal 17(1), 38, 2026. https://doi.org/10.3390/wevj17010038
