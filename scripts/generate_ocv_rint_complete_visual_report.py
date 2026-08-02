@@ -112,6 +112,105 @@ def _read_replay(path: Path | None) -> pd.DataFrame | None:
     return frame
 
 
+def _voltage_residual_audit(
+    replay: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """Separate clean residual evidence from rows excluded by the fit contract."""
+    required = {"soc_pred", "battery_voltage_v_obs", "battery_voltage_v_pred"}
+    if not required.issubset(replay.columns):
+        return pd.DataFrame(), pd.DataFrame(), {}
+
+    work = replay.copy()
+    work["voltage_residual_v"] = (
+        pd.to_numeric(work["battery_voltage_v_obs"], errors="coerce")
+        - pd.to_numeric(work["battery_voltage_v_pred"], errors="coerce")
+    )
+    work["soc_pred"] = pd.to_numeric(work["soc_pred"], errors="coerce")
+    if "battery_current_a_obs" in work:
+        work["battery_current_a_obs"] = pd.to_numeric(
+            work["battery_current_a_obs"], errors="coerce"
+        )
+    else:
+        work["battery_current_a_obs"] = math.nan
+
+    valid = work[["soc_pred", "voltage_residual_v"]].notna().all(axis=1)
+    if "exclude_voltage_fit" in work:
+        excluded_flag = (
+            work["exclude_voltage_fit"]
+            .astype(str)
+            .str.strip()
+            .str.lower()
+            .isin({"true", "1", "yes"})
+        )
+    else:
+        excluded_flag = pd.Series(False, index=work.index)
+    clean = work.loc[valid & ~excluded_flag].copy()
+    excluded = work.loc[valid & excluded_flag].copy()
+
+    def region(low: float, high: float) -> dict:
+        group = clean.loc[clean["soc_pred"].between(low, high, inclusive="both")]
+        residual = group["voltage_residual_v"].to_numpy(dtype=float)
+        current = group["battery_current_a_obs"]
+        near_zero = group.loc[current.abs() < 1.0, "voltage_residual_v"]
+        charge = group.loc[current < -5.0, "voltage_residual_v"]
+        discharge = group.loc[current > 5.0, "voltage_residual_v"]
+        return {
+            "soc_min": low,
+            "soc_max": high,
+            "rows": int(len(group)),
+            "residual_median_v": float(np.median(residual)) if residual.size else math.nan,
+            "residual_rmse_v": (
+                float(np.sqrt(np.mean(residual**2))) if residual.size else math.nan
+            ),
+            "residual_p05_v": (
+                float(np.quantile(residual, 0.05)) if residual.size else math.nan
+            ),
+            "residual_p95_v": (
+                float(np.quantile(residual, 0.95)) if residual.size else math.nan
+            ),
+            "near_zero_current_rows": int(len(near_zero)),
+            "near_zero_current_residual_median_v": (
+                float(near_zero.median()) if len(near_zero) else math.nan
+            ),
+            "charge_current_rows": int(len(charge)),
+            "charge_residual_median_v": float(charge.median()) if len(charge) else math.nan,
+            "discharge_current_rows": int(len(discharge)),
+            "discharge_residual_median_v": (
+                float(discharge.median()) if len(discharge) else math.nan
+            ),
+        }
+
+    if clean.empty:
+        zoom_limits = [math.nan, math.nan]
+    else:
+        low, high = clean["voltage_residual_v"].quantile([0.005, 0.995]).to_numpy()
+        span = max(float(high - low), 0.5)
+        zoom_limits = [
+            float(min(low - 0.08 * span, -0.25)),
+            float(max(high + 0.08 * span, 0.25)),
+        ]
+    audit = {
+        "residual_definition": "battery_voltage_v_obs - battery_voltage_v_pred",
+        "valid_rows": int(valid.sum()),
+        "excluded_rows": int((valid & excluded_flag).sum()),
+        "clean_rows": int(len(clean)),
+        "zoom_limits_v": zoom_limits,
+        "regions": {
+            "mid_soc_0p40_to_0p70": region(0.40, 0.70),
+            "high_soc_0p85_to_0p98": region(0.85, 0.98),
+            "very_high_soc_0p90_to_0p98": region(0.90, 0.98),
+        },
+        "rint_identification_equation": (
+            "e_V = delta_OCV - I * delta_R - delta_V_polarization + sensor_error"
+        ),
+        "warning": (
+            "A voltage residual is not a supervised Rint label. Near-zero-current "
+            "residuals cannot be removed by changing Rint."
+        ),
+    }
+    return clean, excluded, audit
+
+
 def _png(fig: plt.Figure) -> str:
     stream = io.BytesIO()
     fig.savefig(stream, format="png", dpi=135, bbox_inches="tight")
@@ -212,7 +311,11 @@ def generate(
     tau_sec = _finite(model.get("polarization_tau_sec", dynamic_fit.get("tau_sec", 0.0)), 0.0)
     template_unidentified = adopted_rint is None or ocv is None or _finite(model.get("E_nom_Wh"), 0.0) <= 0.0
     physical_summary = dict(identification.get("battery_ecm", {}) or {})
-    physical_gate = bool(physical_summary.get("gate_pass", False))
+    physical_gate = bool(
+        physical_summary.get(
+            "physical_gate_pass", physical_summary.get("gate_pass", False)
+        )
+    )
     release_status = (
         "template_unidentified"
         if template_unidentified
@@ -368,17 +471,115 @@ def generate(
     else:
         _add(figures, "16．実測SoCカバレッジ", _message("No replay evidence", ["Coverage cannot be checked in this package."]))
 
+    residual_audit = {}
     if replay is not None and {"soc_pred", "battery_voltage_v_obs", "battery_voltage_v_pred"}.issubset(replay.columns):
-        residual = replay["battery_voltage_v_obs"] - replay["battery_voltage_v_pred"]
-        valid = replay["soc_pred"].notna() & residual.notna()
-        reduced = replay.loc[valid].iloc[::max(1, int(valid.sum()) // 6000)]
-        reduced_residual = reduced["battery_voltage_v_obs"] - reduced["battery_voltage_v_pred"]
-        fig, ax = plt.subplots(figsize=(9.4, 5.0))
-        ax.scatter(reduced["soc_pred"], reduced_residual, s=5, alpha=0.22)
-        ax.axhline(0.0, color="black", linewidth=0.8)
-        ax.set(xlabel="fitted SoC [-]", ylabel="observed-predicted [V]", title="Voltage residual by fitted SoC")
-        ax.grid(True, alpha=0.25)
-        _add(figures, "17．電圧残差構造", fig)
+        clean_residual, excluded_residual, residual_audit = _voltage_residual_audit(replay)
+        if clean_residual.empty:
+            _add(figures, "17．電圧残差構造", _message("No clean replay residual", ["Every voltage row was invalid or excluded."]))
+        else:
+            reduced = clean_residual.iloc[::max(1, len(clean_residual) // 7000)]
+            fig, (ax_zoom, ax_full) = plt.subplots(
+                2,
+                1,
+                figsize=(10.2, 9.0),
+                sharex=True,
+                gridspec_kw={"height_ratios": [2.2, 1.0]},
+            )
+            current = reduced["battery_current_a_obs"]
+            finite_current = current[np.isfinite(current)]
+            if len(finite_current):
+                current_limit = max(1.0, float(finite_current.abs().quantile(0.98)))
+                points = ax_zoom.scatter(
+                    reduced["soc_pred"],
+                    reduced["voltage_residual_v"],
+                    c=current.clip(-current_limit, current_limit),
+                    cmap="coolwarm",
+                    vmin=-current_limit,
+                    vmax=current_limit,
+                    s=7,
+                    alpha=0.28,
+                )
+                fig.colorbar(points, ax=ax_zoom, label="observed current [A]")
+            else:
+                ax_zoom.scatter(
+                    reduced["soc_pred"], reduced["voltage_residual_v"], s=7, alpha=0.28
+                )
+
+            bin_edges = np.linspace(
+                float(clean_residual["soc_pred"].min()),
+                float(clean_residual["soc_pred"].max()),
+                14,
+            )
+            centers = []
+            medians = []
+            lower_errors = []
+            upper_errors = []
+            for left, right in zip(bin_edges[:-1], bin_edges[1:]):
+                group = clean_residual.loc[
+                    clean_residual["soc_pred"].between(left, right, inclusive="left"),
+                    "voltage_residual_v",
+                ]
+                if len(group) < 20:
+                    continue
+                median = float(group.median())
+                p05 = float(group.quantile(0.05))
+                p95 = float(group.quantile(0.95))
+                centers.append(0.5 * (left + right))
+                medians.append(median)
+                lower_errors.append(median - p05)
+                upper_errors.append(p95 - median)
+            if centers:
+                ax_zoom.errorbar(
+                    centers,
+                    medians,
+                    yerr=[lower_errors, upper_errors],
+                    color="black",
+                    marker="o",
+                    markersize=4,
+                    linewidth=1.3,
+                    capsize=2,
+                    label="SoC-bin median and 5-95%",
+                )
+            ax_zoom.axhline(0.0, color="black", linewidth=0.8)
+            ax_zoom.set_ylim(*residual_audit["zoom_limits_v"])
+            ax_zoom.set(
+                ylabel="observed-predicted [V]",
+                title="Clean voltage residual by fitted SoC (robust zoom)",
+            )
+            ax_zoom.grid(True, alpha=0.25)
+            ax_zoom.legend(loc="best")
+
+            ax_full.scatter(
+                reduced["soc_pred"],
+                reduced["voltage_residual_v"],
+                s=5,
+                alpha=0.18,
+                color="#2563eb",
+                label="clean rows",
+            )
+            if not excluded_residual.empty:
+                excluded_reduced = excluded_residual.iloc[
+                    ::max(1, len(excluded_residual) // 1500)
+                ]
+                ax_full.scatter(
+                    excluded_reduced["soc_pred"],
+                    excluded_reduced["voltage_residual_v"],
+                    s=18,
+                    alpha=0.65,
+                    marker="x",
+                    color="#b91c1c",
+                    label=f"excluded sensor rows ({len(excluded_residual)})",
+                )
+            ax_full.axhline(0.0, color="black", linewidth=0.8)
+            ax_full.set(
+                xlabel="fitted SoC [-]",
+                ylabel="residual [V]",
+                title="Full range retained for exclusion audit",
+            )
+            ax_full.grid(True, alpha=0.25)
+            ax_full.legend(loc="best")
+            fig.tight_layout()
+            _add(figures, "17．電圧残差構造", fig)
     else:
         _add(figures, "17．電圧残差構造", _message("No replay residual", ["Fit and replay must complete before residual evaluation."]))
 
@@ -444,6 +645,7 @@ def generate(
         "rint_shape_adopted": bool(rint_shape.get("adopted", False)),
         "rint_shape_reason": str(rint_shape.get("reason", rint_shape.get("adoption_reason", ""))),
         "validation_metrics": {key: validation.get(key) for key in metric_names},
+        "voltage_residual_audit": residual_audit,
         "checks": checks,
         "figure_count": len(figures),
     }

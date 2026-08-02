@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "package_label": "MPCEMS_YATA_2027 MLE35",
+  "package_label": "MPCEMS_YATA_2027 MLE35 Rint",
   "profile": "project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml",
   "release_status": "research_only_not_pulse_certified",
   "physical_gate_pass": false,
@@ -24,6 +24,65 @@
     "voltage_rmse_clean_v": 1.7540957306343465,
     "battery_conditional_voltage_rmse_clean_v": 0.968187041575387,
     "end_to_end_voltage_rmse_clean_v": 2.1128822496987785
+  },
+  "voltage_residual_audit": {
+    "residual_definition": "battery_voltage_v_obs - battery_voltage_v_pred",
+    "valid_rows": 43920,
+    "excluded_rows": 233,
+    "clean_rows": 43687,
+    "zoom_limits_v": [
+      -2.8260182025516665,
+      0.9854513353728918
+    ],
+    "regions": {
+      "mid_soc_0p40_to_0p70": {
+        "soc_min": 0.4,
+        "soc_max": 0.7,
+        "rows": 24520,
+        "residual_median_v": -0.580527108321327,
+        "residual_rmse_v": 1.0962365106234997,
+        "residual_p05_v": -2.250559642787214,
+        "residual_p95_v": -0.10651150279703445,
+        "near_zero_current_rows": 4244,
+        "near_zero_current_residual_median_v": -0.519553652323232,
+        "charge_current_rows": 5772,
+        "charge_residual_median_v": -0.7225401255474608,
+        "discharge_current_rows": 4652,
+        "discharge_residual_median_v": -0.6146890017304614
+      },
+      "high_soc_0p85_to_0p98": {
+        "soc_min": 0.85,
+        "soc_max": 0.98,
+        "rows": 1671,
+        "residual_median_v": -1.028380105124839,
+        "residual_rmse_v": 1.2102616327305782,
+        "residual_p05_v": -1.982889092953144,
+        "residual_p95_v": -0.7529332305367049,
+        "near_zero_current_rows": 157,
+        "near_zero_current_residual_median_v": -1.0575366496148462,
+        "charge_current_rows": 332,
+        "charge_residual_median_v": -1.5402273277923584,
+        "discharge_current_rows": 499,
+        "discharge_residual_median_v": -0.9178301128481934
+      },
+      "very_high_soc_0p90_to_0p98": {
+        "soc_min": 0.9,
+        "soc_max": 0.98,
+        "rows": 842,
+        "residual_median_v": -1.1264775345668099,
+        "residual_rmse_v": 1.3614029543486728,
+        "residual_p05_v": -2.0912355222957926,
+        "residual_p95_v": -0.7585666668788293,
+        "near_zero_current_rows": 96,
+        "near_zero_current_residual_median_v": -1.3045128515927615,
+        "charge_current_rows": 164,
+        "charge_residual_median_v": -1.882811178541182,
+        "discharge_current_rows": 281,
+        "discharge_residual_median_v": -0.958105925482073
+      }
+    },
+    "rint_identification_equation": "e_V = delta_OCV - I * delta_R - delta_V_polarization + sensor_error",
+    "warning": "A voltage residual is not a supervised Rint label. Near-zero-current residuals cannot be removed by changing Rint."
   },
   "checks": {
     "numerical OCV map": true,

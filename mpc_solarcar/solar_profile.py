@@ -93,3 +93,17 @@ def get_path(cfg: dict, profile_path: str | Path, key: str, default: str = "") -
         raw = str(default or "").strip()
     return resolve_relative_path(profile_dir, raw)
 
+
+def ensure_live_release_allowed(cfg: dict, profile_path: str | Path = "") -> None:
+    """Reject live startup when a profile explicitly blocks production use."""
+    meta = get_section(cfg, "meta")
+    if not isinstance(meta, dict) or meta.get("production_live_allowed") is not False:
+        return
+    release_status = str(meta.get("release_status", "unspecified") or "unspecified")
+    profile_label = str(profile_path or "<unknown profile>")
+    raise RuntimeError(
+        "Live startup blocked by profile safety gate: "
+        f"production_live_allowed=false, release_status={release_status}, "
+        f"profile={profile_label}"
+    )
+

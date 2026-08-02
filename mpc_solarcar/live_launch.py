@@ -5,7 +5,12 @@ from pathlib import Path
 
 from launch_ros.actions import Node
 
-from .solar_profile import get_path, get_section, resolve_relative_path
+from .solar_profile import (
+    ensure_live_release_allowed,
+    get_path,
+    get_section,
+    resolve_relative_path,
+)
 
 
 def cfg_path(profile_path, raw: str) -> str:
@@ -37,6 +42,7 @@ def live_forecast_paths(profile_path, cfg):
 
 
 def build_live_nodes(profile_path, cfg, *, use_wifi: bool):
+    ensure_live_release_allowed(cfg, profile_path)
     runtime_cfg = get_section(cfg, "runtime")
     logging_cfg = get_section(cfg, "logging")
     live_cfg = get_section(cfg, "live")
