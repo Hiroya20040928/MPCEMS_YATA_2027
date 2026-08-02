@@ -1,7 +1,10 @@
 meta:
-  name: bwsc2025_fitted_mle13_grounded_segmented
+  name: bwsc2025_fitted_mle35_expanded_grade_single_source
   purpose: BWSC 2025 package fitted against the actual race logs and observed route
     weather.
+  release_status: research_only_not_pulse_certified
+  release_model_generation: MLE35
+  production_live_allowed: false
   notes:
   - This profile duplicates bwsc2025_public and replaces the route, weather, and model
     with a log-fitted version.
@@ -22,25 +25,32 @@ meta:
     reserve into the base plan.
   - Planning forecast upgraded from a 1D route-history trace to a spatiotemporal weather
     grid over time and distance.
-  - Canonical runtime coefficients and maps are synchronized to the adopted MLE15
-    identification; fastest-policy certification remains in its dedicated profile.
+  - Canonical runtime coefficients, maps, and validation references are synchronized
+    to the MLE35 expanded-grade single-source identification generation.
+  - Independent Open-Meteo instantaneous GHI/DNI/DHI with wind explicitly converted
+    by the API to m/s; observed-PV effective irradiance is diagnostic only.
+  - MLE35 improves the conditional replay, but no independent rested-OCV plus
+    sub-second multi-SOC/multi-temperature pulse campaign exists for this pack.
+  - The MLE35 Rint shape candidate was rejected by its evidence gate, so the adopted
+    Rint surface remains conditional on the grounded legacy base map. This package
+    must not be promoted to production live operation until the battery ECM gate passes.
 paths:
   route_waypoints_csv: data/route/bwsc2025_fitted_mle8_mass235_mapfit_route_waypoints.csv
-  route_profile_csv: data/route/bwsc2025_fitted_mle8_mass235_mapfit_route_profile.csv
+  route_profile_csv: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_route_profile.csv
   speed_profile_csv: data/route/bwsc2025_fitted_mle8_mass235_mapfit_speed_profile.csv
   forecast_csv: data/weather/bwsc2025_nominal_fullcourse_weather_grid.csv
   stop_yaml: data/race/bwsc2025_control_stops.yaml
   drive_schedule_yaml: data/race/bwsc2025_drive_schedule.yaml
-  drive_eff_map: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/drive_eff_map.csv
-  regen_eff_map: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/regen_eff_map.csv
-  rint_map: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/Rint_T_by_soc_fitted_grounded.csv
-  panel_eff_map: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/panel_eff_map.csv
-  mppt_eff_map: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/mppt_eff_map.csv
-  drive_map_eco: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/drive_eff_map_eco.csv
-  drive_map_power: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/drive_eff_map_power.csv
-  regen_map_eco: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/regen_eff_map_eco.csv
-  regen_map_power: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/regen_eff_map_power.csv
-  ocv_soc_map: outputs/identification/runs/mle15_dcir_uncertain_terminal/adopted_maps/ocv_soc_curve.csv
+  drive_eff_map: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/drive_eff_map.csv
+  regen_eff_map: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/regen_eff_map.csv
+  rint_map: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/Rint_T_by_soc_fitted_grounded.csv
+  panel_eff_map: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/panel_eff_map.csv
+  mppt_eff_map: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/mppt_eff_map.csv
+  drive_map_eco: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/drive_eff_map_eco.csv
+  drive_map_power: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/drive_eff_map_power.csv
+  regen_map_eco: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/regen_eff_map_eco.csv
+  regen_map_power: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/regen_eff_map_power.csv
+  ocv_soc_map: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/ocv_soc_curve.csv
   observed_weather_csv: data/weather/bwsc2025_observed_weather_10min.csv
   progress_reference_csv: data/observed/bwsc2025_observed_log_5s.csv
   actual_stop_yaml: data/race/bwsc2025_actual_stops.yaml
@@ -54,18 +64,30 @@ logging:
   log_dir: outputs/logs
   log_rate_hz: 2.0
 simulation:
+  require_model_validation_gate: true
+  mpc_overrides:
+    upper_max_iter: 0
+    upper_global_search_enabled: false
+    upper_global_search_mode: never
+    upper_local_refine_topk: 1
+    upper_seed_library_mode: realtime
+    lower_max_iter: 0
   gps_rate_hz: 1.0
   gps_init_speed_kmh: 45.0
-  output_dir: project_packages/bwsc2025_fitted_mle13_grounded_segmented/outputs/prerace
-  output_prefix: bwsc2025_fitted_mle13_grounded_segmented
+  output_dir: project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/outputs/prerace
+  output_prefix: bwsc2025_fitted_mle35_expanded_grade_single_source
   auto_version_outputs: true
-  latest_manifest_json: project_packages/bwsc2025_fitted_mle13_grounded_segmented/outputs/prerace/latest_simulation_run.json
+  latest_manifest_json: project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/outputs/prerace/latest_simulation_run.json
   start_utc: '2025-08-23T22:51:00Z'
   start_s_km: 0.0
   soc0: 0.98
   Tb0: 25.0
   v0_kmh: 45.0
   energy_budget: true
+  detail_rate_hz: 1.0
+  execution_model:
+    enabled: true
+    inner_dt_sec: 1.0
   logging:
     file_prefix: solar_prerace
   forecast_start_time_utc: '2025-08-23T22:51:00Z'
@@ -84,9 +106,99 @@ measurement:
   logging:
     file_prefix: solar_measurement
 identification:
-  input_dir: data/identification/raw
-  output_dir: outputs/identification
+  input_dir: project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/data/identification/raw
+  output_dir: project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/outputs/identification
+  battery_ecm:
+    method: positive_pack_level_one_rc
+    rest_ocv_independent: false
+    subsecond_pulses_independent: false
+    multi_soc_coverage: false
+    multi_temperature_coverage: false
+    shape_gate_pass: false
+    physical_gate_pass: false
+    release_action: block_production_live
+  panel_deployment_stopped_speed_kmh: 2.0
+  panel_deployment_min_dwell_sec: 300.0
+  panel_deployment_max_sample_gap_sec: 60.0
+  panel_control_stop_tolerance_km: 1.0
+  grade_observation:
+    enabled: true
+    smoothing_windows_km:
+    - 0.5
+    - 1.1
+    - 2.1
+    - 3.1
+    - 5.1
+    - 7.1
+    - 10.1
+    distance_offsets_km:
+    - -0.5
+    - -0.4
+    - -0.3
+    - -0.2
+    - -0.1
+    - 0.0
+    - 0.1
+    - 0.2
+    - 0.3
+    - 0.4
+    - 0.5
+    grade_scales:
+    - 0.5
+    - 0.55
+    - 0.6
+    - 0.65
+    - 0.7
+    - 0.75
+    - 0.8
+    - 0.85
+    - 0.9
+    - 0.95
+    - 1.0
+    holdout_day: 6
+    minimum_train_samples: 500
+    minimum_validation_samples: 100
+    minimum_training_improvement_w: 5.0
+    maximum_validation_rmse_ratio: 1.02
+  pv_system_evidence:
+    aggregate_power_limit_w: 1000.0
+    architecture: one_500w_pt209u_plus_four_125w_class_distributed_channels
+    basis: YATA panel wiring, MPPT product manuals, and Day4 786.557Wh/50min stop
+      measurement
+  fitted_replay_soc0: 0.966219
+  validation_gate:
+    conditional_power_rmse_max_w: 150.0
+    conditional_voltage_rmse_max_v: 1.0
+    end_to_end_power_rmse_max_w: 200.0
+    end_to_end_voltage_rmse_max_v: 2.0
+    moving_pv_rmse_max_w: 150.0
+    pv_lodo_moving_rmse_max_w: 150.0
+    pv_lodo_deployed_stop_rmse_max_w: 200.0
+    power_residual_mean_120s_rmse_max_w: 150.0
+    energy_error_25km_rmse_max_wh: 35.0
+    terminal_soc_evidence_spread_max: 0.05
+    terminal_replay_soc_error_max: 0.02
+    terminal_replay_voltage_error_max_v: 0.5
+    acceleration_validation_rmse_ratio_max: 1.02
+    acceleration_validation_min_samples: 100
+    vehicle_power_rmse_max_w: 150.0
+    vehicle_voltage_rmse_max_v: 1.0
+    vehicle_terminal_soc_error_max: 0.02
+    vehicle_terminal_voltage_error_max_v: 0.5
+    end_to_end_terminal_soc_error_max: 0.03
+    end_to_end_terminal_voltage_error_max_v: 1.0
+    grade_validation_rmse_ratio_max: 1.02
+    grade_validation_min_samples: 100
+  fit_summary_yaml: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/bwsc2025_fitted_mle35_expanded_grade_single_source_generic_fit_summary.yaml
+  terminal_consistency_yaml: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/terminal_soc_consistency.yaml
 live:
+  mpc_overrides:
+    upper_max_iter: 0
+    upper_global_search_enabled: false
+    upper_global_search_mode: never
+    upper_local_refine_topk: 1
+    upper_seed_library_mode: realtime
+    lower_max_iter: 0
   use_distance_node: true
   distance:
     publish_rate_hz: 2.0
@@ -110,7 +222,7 @@ live:
     timezone_name: Australia/Darwin
     fallback_latitude: -12.4634
     fallback_longitude: 130.8456
-    tcell_gain: 0.05952
+    tcell_gain: 0.015
     raw_forecast_csv: outputs/runtime/live_forecast_raw.csv
   autocal:
     enabled: true
@@ -122,7 +234,7 @@ live:
     alpha: 0.2
     solar_gain_init: 1.0
     drive_power_gain_init: 1.0
-    aux_power_w_init: 20.896
+    aux_power_w_init: 21.021
     solar_gain_min: 0.5
     solar_gain_max: 1.5
     drive_power_gain_min: 0.7
@@ -192,10 +304,10 @@ live:
     file_prefix: solar_live
 model:
   m: 235.0
-  CdA: 0.105868
-  Crr: 0.007171
+  CdA: 0.111167
+  Crr: 0.006262
   Crr_per_wheel: 0.0
-  P_aux: 20.896
+  P_aux: 21.021
   gear_eta: 1.0
   gear_ratio: 1.0
   wheel_radius: 0.2786
@@ -203,37 +315,43 @@ model:
   motor_count: 1
   driven_wheel_count: 1
   motor_type: inwheel
-  inverter_eta: 0.98
+  inverter_eta: 1.0
+  drive_eff_map_basis: controller_dc_input_to_motor_mechanical_output
   pv_area: 6.0
   pv_eta_ref: 0.24
   pv_mu_p: -0.0045
   mppt_eta: 0.95
+  pv_power_limit_w: 1000.0
   E_nom_Wh: 3011.0
   Q_nom_Ah: 33.0
-  r_polarization_ohm: 0.081748
-  polarization_tau_sec: 59.970984
+  r_polarization_ohm: 0.084252
+  polarization_tau_sec: 73.595072
   V_min: 77.744
-  V_max: 103.231
+  V_max: 108.75
   I_max: 40.0
   I_chg_min: -16.5
   rho: 1.18
+  air_density_mode: ideal_gas_altitude
+  air_density_reference_pressure_pa: 101325.0
   soc_min: 0.1
   soc_max: 0.98
   T_min: -20.0
   T_max: 60.0
   drive_mode: auto
   drive_mode_tau_margin: 0.5
-  panel_gain: 1.019917
-  grade_scale: 0.747521
-  drive_eff_scale: 1.062714
-  regen_eff_scale: 1.062714
-  rint_scale: 0.916355
-  r_line_ohm: 0.009273
+  panel_gain: 0.712687
+  grade_scale: 0.830737
+  drive_eff_scale: 1.034296
+  regen_eff_scale: 1.034296
+  rint_scale: 0.9
+  r_line_ohm: 0.008289
   eta_charge: 0.97
-  headwind_gain: 0.129509
-  P_aux_stopped: 20.896
+  headwind_gain: 0.228805
+  P_aux_stopped: 21.021
   P_aux_night: 0.0
   aux_night_ghi_threshold_wm2: 20.0
+  regen_utilization: 6.0e-06
+  solar_measurement_gain_to_pack: 0.922613
 mpc:
   dt: 600.0
   horizon_steps: 6
@@ -262,6 +380,9 @@ mpc:
   lower_dt: 1.0
   lower_horizon_steps: 8
   lower_rate_hz: 1.0
+  lower_max_iter: 0
+  lower_maxfun: 80
+  lower_skip_optimization_during_upper_solve: true
   w_track: 4.0
   w_throttle: 0.1
   w_throttle_rate: 0.4
@@ -325,3 +446,9 @@ mpc:
     reserve_soc_per_hour: 0.0
     reserve_soc_max_extra: 0.0
     constraint_penalty: 10000.0
+  stop_tilt_fraction: 1.0
+  control_stop_tilt_fraction: 0.0
+  control_stop_arrival_tolerance_km: 0.2
+  control_stop_stationary_speed_kmh: 2.0
+  control_stop_brake_decel_kmhps: 3.5
+  control_stop_brake_margin_km: 0.03
