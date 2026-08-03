@@ -32,13 +32,13 @@ upper objective weights; it is not the 1 Hz controller itself.
 Run these commands in Windows PowerShell from the repository root:
 
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action build
-    powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action simulate -Profile project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml
+    powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action simulate -Profile project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action fit -Profile project_packages/bwsc2027_template/profile.yaml
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action learn -Profile project_packages/bwsc2027_template/profile.yaml
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action audit
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action package
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action blank
-    powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Mode live_wifi -Action up -Profile project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml
+    powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Mode live_wifi -Action up -Profile project_packages/bwsc2027_template/profile.yaml
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Mode live_wifi -Action status
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Mode live_wifi -Action graph
     powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Mode live_wifi -Action stop
@@ -93,9 +93,15 @@ distribution. Fill the raw templates under
 
 Measured manufacturer curves and official tests belong under the evidence
 directory. A grounded base map must be generated from those sources before
-small MLE scale/shape corrections are accepted. The evidence record for mle13
-is <code>data/identification/evidence/grounded_map_sources.yaml</code> inside
-the fitted project package.
+small MLE scale/shape corrections are accepted. The historical YATA evidence
+record is <code>data/identification/evidence/grounded_map_sources.yaml</code>
+inside the MLE35 fitted project package.
+
+バッテリーmapは、休止OCVと同一packのサブ秒pulseから同定した
+`Uocv(z)`, `R0,total(z,T)`, `R1(z,T)`, `tau(z,T)`だけを実運用へ昇格できます。
+負荷時放電曲線の傾き、固定40 mOhm/cell、容量温度係数からRintを生成する旧方式は廃止済みです。
+同梱MLE35は独立pulse未実施の履歴再現用であり、`production_live_allowed: false`のままです。
+欠けた証拠をMLE係数で吸収して本番化してはいけません。
 
 ### 2. Identify the vehicle
 
@@ -110,16 +116,14 @@ values are written to the project profile and its adopted map paths. The
 machine-readable result is
 <code>outputs/identification/*_generic_fit_summary.yaml</code>.
 
-Do not call a model high precision from the training residual alone. The MLE15
+Do not call a model high precision from the training residual alone. The MLE35
 conditional replay, which uses measured PV to isolate vehicle coefficients,
-has clean power/voltage RMSE of 277.370 W / 0.964 V. Its terminal SoC error is
-0.653 percentage point. The route-weather and PV model end-to-end replay has
-335.081 W / 5.564 V. At 2831 km, loaded-voltage,
-team-reported remaining energy, and day-6 pack-energy integration imply SoC
-values 0.3143, 0.4434, and 0.4608. This 14.64 percentage-point conflict means
-the high-precision gate is explicitly false until synchronized BMS coulomb
-count, rested OCV/temperature, MPPT state, and measured POA irradiance are
-available.
+has clean power/voltage RMSE of 201.344 W / 0.968 V. The route-weather and PV
+end-to-end replay has 246.088 W / 2.113 V. The conditional terminal SoC error
+is +0.006821, but its loaded-voltage error is +1.574442 V. Independent rested
+OCV and sub-second multi-SOC/multi-temperature pulse evidence is still absent.
+The fitted example therefore remains research-only and its production-live
+gate is explicitly false.
 
 ### 3. Add race environment
 
@@ -151,7 +155,7 @@ reserve. Risk bands belong in separate upper/lower scenario outputs.
 For a large finite-policy certificate on a Slurm Linux server, use the bundled
 CPU job script from the repository root:
 
-    sbatch --export=ALL,PYTHON_BIN=$HOME/.venvs/solar-mpc/bin/python,CERT_WORKERS=16 scripts/run_solar_fullsim_cpu.sbatch project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml
+    sbatch --export=ALL,PYTHON_BIN=$HOME/.venvs/solar-mpc/bin/python,CERT_WORKERS=16 scripts/run_solar_fullsim_cpu.sbatch project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml
 
 The job does not need a GPU. It sets each BLAS library to one thread and uses
 `CERT_WORKERS` independent fork processes. Always copy back the complete
@@ -159,6 +163,11 @@ profile-specific output directory and verify `adoption_gate_pass`, candidate
 count, nonfinite count, and prediction/execution SoC synchronization.
 
 ### 5. Operate live
+
+The bundled MLE35 YATA profile is not pulse-certified and must not be connected
+to a production vehicle. The live sequence below describes the software path;
+use it only with a separately identified profile whose physical battery,
+independent replay, communication, preflight, and shadow-mode gates all pass.
 
 The live WiFi cycle is:
 
@@ -227,44 +236,34 @@ output that appeared to start near 81--86% was caused by copying the latter
 into the former; the identification writer and its regression test now keep
 them separate.
 
-## Current MLE15 vehicle model
+## Current MLE35 research model
 
 The current fitted example is
-<code>project_packages/bwsc2025_fitted_mle13_grounded_segmented</code>.
+<code>project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source</code>.
 
 | Parameter | Current value |
 |---|---:|
 | mass | 235.0 kg |
-| CdA | 0.105868 m2 |
-| Crr | 0.007171 |
-| driving auxiliary power | 20.896 W |
-| daytime stopped auxiliary power | 20.896 W |
+| CdA | 0.111167 m2 |
+| Crr | 0.006262 |
+| driving auxiliary power | 21.021 W |
+| daytime stopped auxiliary power | 21.021 W |
 | night auxiliary power | 0 W |
 | nominal battery energy | 3011.000 Wh |
 | nominal battery charge | 33.000 Ah |
-| polarization resistance | 0.081748 ohm |
-| polarization time constant | 59.971 s |
+| Rint scale | 0.900000 |
+| line resistance | 0.008289 ohm |
+| polarization resistance | 0.084252 ohm |
+| polarization time constant | 73.595072 s |
 | PV area | 6.0 m2 |
 | max discharge current | 40.0 A |
 
-The current active maps and their provenance are summarized in
-<code>outputs/reports/current_maps_and_coefficients.md</code> and the generic
-fit summary. They include drive eco/power maps, regen eco/power maps,
-temperature/SoC Rint, OCV-SoC, panel efficiency, and MPPT efficiency.
-
-The earlier night-aux-corrected L-BFGS run (148.478 h, final SoC 0.3755) is a
-legacy comparison only. It reached an iteration limit and is not the current
-optimality claim. The current no-trouble experiment uses the MLE15 conditional
-vehicle model, the full 3026.9 km course, four speed controls, and exhaustive
-evaluation of all 10,000 points in the declared ten-level finite speed grid.
-The accepted finite-grid policy is `[70, 70, 70, 67] km/h`; it finishes in
-123.095 h at SoC 0.107098. At 2831 km it has SoC 0.432303 and continues to the
-finish. The manifest records zero nonfinite candidates, a prediction/execution
-terminal-SoC error of -0.001592, and `adoption_gate_pass=true`.
-Continuous SHGO refinement is reported separately and is never described as an
-unconditional proof over the continuous domain. The accepted run and exact
-certificate scope are recorded in
-<code>project_packages/bwsc2025_fitted_mle13_grounded_segmented/outputs/reports/profile_mle15_fastest_certified_fit_fullsim_report.pdf</code>.
+The adopted maps, grounded maps, fit summary, and conditional replay are stored
+with the package. The 20-figure battery audit is
+<code>docs/OCV_Rint_complete_visual_report.html</code>. The MLE35 Rint shape
+candidate failed its evidence gate, so this is a better historical replay
+generation, not a pulse-certified battery digital twin or a certified speed
+plan. No old MLE15 finite-grid result is carried forward as an MLE35 result.
 
 ## Source structure
 
@@ -325,7 +324,7 @@ Run:
     python scripts\create_solarcar_only_package.py --force
     python scripts\create_solarcar_blank_package.py --force
 
-The solar-only distribution keeps the current MLE15 fitted example and all operating
+The solar-only distribution keeps the current MLE35 research example and all operating
 functions while removing PASSO, magnetic-coupler, build/install/log, and old
 fitted generations. The blank distribution keeps the same code and manuals but
 contains only empty vehicle/race templates. Both builders emit a manifest and

@@ -87,43 +87,41 @@
 
 ## 現在の fitted 例
 - 参照:
-  - `project_packages/bwsc2025_fitted_mle13_grounded_segmented/outputs/reports/current_maps_and_coefficients.md`
+  - `project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml`
+  - `docs/OCV_Rint_complete_visual_report.html`
 - 代表値:
   - `m = 235.0`
-  - `CdA = 0.105868`
-  - `Crr = 0.007171`
-  - `P_aux = 20.896 W`
-  - `P_aux_stopped = 20.896 W`
+  - `CdA = 0.111167`
+  - `Crr = 0.006262`
+  - `P_aux = 21.021 W`
+  - `P_aux_stopped = 21.021 W`
   - `P_aux_night = 0 W`
   - `E_nom_Wh = 3011.000`, `Q_nom_Ah = 33.000`
-  - `r_polarization_ohm = 0.081748`, `polarization_tau_sec = 59.971`
-  - `panel_gain = 1.019917`
-  - `drive_eff_scale = 1.062714`
-  - `rint_scale = 0.916355`
+  - `r_polarization_ohm = 0.084252`, `polarization_tau_sec = 73.595072`
+  - `r_line_ohm = 0.008289`
+  - `panel_gain = 0.712687`
+  - `drive_eff_scale = 1.034296`
+  - `rint_scale = 0.900000`
 - vehicle-conditional replay:
-  - clean power RMSE `277.370 W`, clean voltage RMSE `0.964 V`
-  - 2831 km terminal SoC error `+0.653 percentage point`
+  - clean power RMSE `201.344 W`, clean voltage RMSE `0.968 V`
+  - 2830.689 km terminal SoC error `+0.6821 percentage point`
+  - same-point loaded-voltage error `+1.574442 V`
 - weather/PV end-to-end replay:
-  - clean power RMSE `335.081 W`, clean voltage RMSE `5.564 V`
-- 2831 km terminal SoC evidence:
-  - loaded-voltage `0.3143`, team remaining-energy `0.4434`, day-6 pack integration `0.4608`
-  - spread `14.64 percentage points`; therefore `high_precision_gate_pass = false`
-- no-trouble MPC result:
-  - current experiment: full course `3026.9 km`, MLE15 vehicle model, four speed controls
-  - exact certificate: all `10^4 = 10,000` points in the declared finite speed grid
-  - selected controls `[70, 70, 70, 67] km/h`, elapsed `123.095 h`, terminal SoC `0.107098`
-  - SoC at 2831 km `0.432303`; the simulation continues to 3026.9 km
-  - nonfinite candidates `0`, prediction/execution terminal SoC error `-0.001592`, `adoption_gate_pass = true`
-  - continuous SHGO refinement is reported separately and is not an unconditional continuous-domain proof
-  - report: `project_packages/bwsc2025_fitted_mle13_grounded_segmented/outputs/reports/profile_mle15_fastest_certified_fit_fullsim_report.pdf`
+  - clean power RMSE `246.088 W`, clean voltage RMSE `2.113 V`
+- release status:
+  - `research_only_not_pulse_certified`
+  - independent rested OCV and sub-second multi-SOC/multi-temperature pulse evidence is absent
+  - the MLE35 Rint shape candidate was rejected; the grounded legacy Rint surface remains adopted
+  - old MLE15 speed plans and finite-grid certificates are not inherited by MLE35
+  - `production_live_allowed = false`
 
 ## 典型コマンド
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action build
 powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action forecast
-powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action simulate -Profile project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml
-powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Mode live_wifi -Action up -Profile project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml
-python scripts/run_vehicle_identification.py --profile project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml
+powershell -ExecutionPolicy Bypass -File .\SolarSim.ps1 -Action simulate -Profile project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml
+python scripts/run_vehicle_identification.py --profile project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml --quality ultra
+python scripts/generate_ocv_rint_complete_visual_report.py --profile project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml --output-html docs/OCV_Rint_complete_visual_report.html
 ```
 
 有限方策全列挙をSlurm Linuxサーバーで行う場合は、GPUではなくCPU fork並列を使う。
@@ -131,11 +129,11 @@ python scripts/run_vehicle_identification.py --profile project_packages/bwsc2025
 ```bash
 sbatch --export=ALL,PYTHON_BIN=$HOME/.venvs/solar-mpc/bin/python,CERT_WORKERS=16 \
   scripts/run_solar_fullsim_cpu.sbatch \
-  project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml
+  project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml
 ```
 
-終了後はprofile固有の出力ディレクトリ全体を回収し、manifestの
-`adoption_gate_pass=true`、有限候補数、非有限0、予測実行SoC同期を確認する。
+終了後はprofile固有の出力ディレクトリ全体を回収する。MLE35については新しい
+有限集合証明と全model-validation gateが得られるまで本番採用しない。
 
 ## 関連成果物
 - PDF 本体: `docs/solar_all_in_one_manual/solar_all_in_one_manual.pdf`

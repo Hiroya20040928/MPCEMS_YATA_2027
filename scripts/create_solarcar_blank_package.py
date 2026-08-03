@@ -134,7 +134,7 @@ def write_readme(dst_root: Path, removed: list[str]) -> None:
     root_readme = dst_root / "README.md"
     full_manual = root_readme.read_text(encoding="utf-8")
     full_manual = re.sub(
-        r"project_packages/bwsc2025_fitted_mle13_grounded_segmented/[^\s`<]+",
+        r"project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/[^\s`<]+",
         "project_packages/bwsc2027_template/profile.yaml",
         full_manual,
     )
@@ -157,13 +157,13 @@ def write_readme(dst_root: Path, removed: list[str]) -> None:
         flags=re.DOTALL,
     )
     full_manual = re.sub(
-        r"## Current MLE15 vehicle model\n.*?(?=## Source structure)",
+        r"## Current MLE35 research model\n.*?(?=## Source structure)",
         "## Vehicle model status\n\nThis blank release contains no identified vehicle coefficients or accepted maps. Fill the evidence and measurement templates, run identification, satisfy the independent acceptance gates, and only then use the generated profile for simulation or live control.\n\n",
         full_manual,
         flags=re.DOTALL,
     )
     full_manual = full_manual.replace(
-        "The solar-only distribution keeps the current MLE15 fitted example and all operating\nfunctions while removing PASSO, magnetic-coupler, build/install/log, and old\nfitted generations. The blank distribution keeps the same code and manuals but\ncontains only empty vehicle/race templates.",
+        "The solar-only distribution keeps the current MLE35 research example and all operating\nfunctions while removing PASSO, magnetic-coupler, build/install/log, and old\nfitted generations. The blank distribution keeps the same code and manuals but\ncontains only empty vehicle/race templates.",
         "This repository is the blank distribution: it keeps the complete operating code and manuals while containing only schema-level vehicle/race templates. It does not include an identified vehicle or an accepted full-race result.",
     )
     notice = (

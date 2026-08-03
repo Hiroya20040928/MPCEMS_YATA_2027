@@ -334,29 +334,20 @@ PV は、POA 日射 $G_{\mathrm{poa}}$、セル温度 $T_c$、パネル効率 ma
 \]
 である。
 
-現行MLE15の実測PV条件付きreplayは、clean電力RMSE
-$277.370\,\mathrm{W}$、clean電圧RMSE $0.964\,\mathrm{V}$ であり、
-2831 km終端SoC誤差は$+0.653$ percentage pointである。
+現行MLE35の実測PV条件付きreplayは、clean電力RMSE
+$201.344\,\mathrm{W}$、clean電圧RMSE $0.968\,\mathrm{V}$ であり、
+2830.689 km終端SoC誤差は$+0.6821$ percentage pointである。
+同点の負荷電圧誤差は$+1.574442\,\mathrm{V}$である。
 天候・PV予測も含むend-to-end replayは、それぞれ
-$335.081\,\mathrm{W}$、$5.564\,\mathrm{V}$ である。
-2831 km終端SoCは、負荷電圧から0.3143、チーム報告残量から0.4434、
-Day 6 pack積算から0.4608となり、14.64 percentage points食い違う。
-従って同期BMS coulomb count、rested OCV/温度、MPPT状態、POA日射が
-揃うまで 
-\sourcepath{high_precision_gate_pass=false} とする。end-to-end終端値だけの
-一致をモデル高精度の証明にしてはならない。
+$246.088\,\mathrm{W}$、$2.113\,\mathrm{V}$ である。
 
-旧no-trouble L-BFGS runの148.478 h、終端SoC 0.3755はlegacy比較値であり、
-反復上限へ到達したため現行の最適性主張には用いない。現行実験はMLE15車体、
-全3026.9 km、4速度制御変数を用い、宣言した10段階有限速度gridの
-$10^4=10{,}000$点を全列挙する。この有限集合上では厳密な最良値を証明できる。
-採用速度は$[70,70,70,67]$ km/h、全経過時間123.095 h、終端SoC 0.107098である。
-2831 km通過SoCは0.432303で、そこで停止せず3026.9 kmまで走る。
-非有限候補0、予測実行終端SoC誤差$-0.001592$、
-\sourcepath{adoption_gate_pass=true}を確認した。
-連続SHGO改善は別に記録し、連続領域全体の無条件証明とは呼ばない。詳細は
-\sourcepath{outputs/reports/profile_mle15_fastest_certified_fit_fullsim_report.pdf}
-に保存する。
+ただしYATA実packの独立rested OCV、サブ秒pulse、複数SoC、複数温度試験は
+未取得である。MLE35のRint shape候補は証拠gateで棄却され、採用mapは
+grounded legacy Rint面を維持する。従って
+\sourcepath{research_only_not_pulse_certified}、
+\sourcepath{production_live_allowed=false}とする。
+旧MLE15の速度列、有限grid証明、adoption gateはMLE35へ継承しない。
+詳細は\sourcepath{docs/OCV_Rint_complete_visual_report.html}に保存する。
 
 向かい風成分は風速 $u$、風向 $\phi$、進行方位 $\psi$ から
 \[
@@ -576,9 +567,9 @@ type=vehicle_state,speed_kmh=71.8,soc=0.82,batt_voltage_v=97.4
 \section{現在の maps / coefficients 例}
 現時点で追跡しやすい fitted 例は次の package である。
 \par\smallskip
-\sourcepath{project_packages/bwsc2025_fitted_mle13_grounded_segmented/}
+\sourcepath{project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/}
 \par\smallskip
-この package の \sourcepath{current_maps_and_coefficients.md} 要約を参照すると、
+この package の \sourcepath{profile.yaml} と20図監査を参照すると、
 主な active asset は次である。
 
 \begin{center}

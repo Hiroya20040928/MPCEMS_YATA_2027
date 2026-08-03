@@ -1,0 +1,11 @@
+source_package: bwsc2025_fitted_mle18_regen_syncaware
+destination_package: bwsc2025_fitted_mle19_energywindow_inertia
+normalized_replay_log: data/observed/bwsc2025_observed_log_5s.csv
+replay_source: data/observed/bwsc2025_observed_log_5s.csv
+weather_cache_source: data/weather/route_weather_archive_components.csv
+weather_contract:
+  irradiance: independent Open-Meteo archive instantaneous GHI/DNI/DHI
+  radiation_temporal_semantics: instant_at_timestamp
+  weather_cache_schema_version: 3
+  wind_speed_unit: m/s
+  observed_pv_effective_irradiance_usage: diagnostic_only

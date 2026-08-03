@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import argparse
+import csv
 import copy
+import gzip
 import hashlib
 import html
 import json
@@ -15,6 +17,18 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 from datetime import datetime, timedelta, timezone
 
+# Avoid one OpenBLAS thread pool per simulator subprocess.  The upper solver
+# already controls its own parallel work, while oversized BLAS pools can fail
+# allocations when mesh cases or tests run concurrently.
+_numeric_threads = str(os.environ.get("SOLAR_NUMERIC_THREADS", "1"))
+for _thread_variable in (
+    "OPENBLAS_NUM_THREADS",
+    "OMP_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+):
+    os.environ[_thread_variable] = _numeric_threads
+
 import numpy as np
 import pandas as pd
 import yaml
@@ -24,7 +38,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from mpc_solarcar.model import SolarCarModel, Params
-from mpc_solarcar.route_utils import interpolate_profile
+from mpc_solarcar.route_utils import average_profile, interpolate_profile
 from mpc_solarcar.schedule_utils import DriveSchedule
 from mpc_solarcar.signal_utils import SmoothRateLimiter
 from mpc_solarcar.solar_profile import get_path, get_section, load_profile as load_workflow_profile
@@ -36,7 +50,14 @@ from mpc_solarcar.upper_cost import (
     upper_terminal_cost,
 )
 from mpc_solarcar.upper_horizon import build_upper_distance_horizon, plan_segment_index
+from mpc_solarcar.upper_policy import (
+    absolute_control_distances,
+    shift_upper_policy_warm_start,
+)
 from mpc_solarcar.upper_solver import hybrid_bounded_minimize
+
+
+DISTANCE_EPS_KM = 1.0e-6
 
 
 def load_yaml(path):
@@ -96,7 +117,7 @@ def limit_step_duration_to_distance(step_sec: float, speed_kmh: float, s0_km: fl
     if race_km is None:
         return step_sec
     remaining_km = max(0.0, float(race_km) - float(s0_km))
-    if remaining_km <= 0.0:
+    if remaining_km <= DISTANCE_EPS_KM:
         return 0.0
     speed_kmh = max(0.0, float(speed_kmh))
     if speed_kmh <= 1.0e-9:
@@ -105,10 +126,153 @@ def limit_step_duration_to_distance(step_sec: float, speed_kmh: float, s0_km: fl
     return min(step_sec, max_step_sec)
 
 
+def terminal_soc_predictions(upper_solve_log: list[dict]) -> tuple[float, float]:
+    """Return initial full-horizon and latest nontrivial terminal-SoC predictions."""
+    candidates = []
+    for row in upper_solve_log:
+        prediction = dict(row.get('selected_prediction', {}) or {})
+        terminal_soc = float(prediction.get('terminal_soc', math.nan))
+        if np.isfinite(terminal_soc):
+            candidates.append((int(row.get('prediction_steps', 0) or 0), terminal_soc))
+    if not candidates:
+        return math.nan, math.nan
+    initial_soc = candidates[0][1]
+    nontrivial = [terminal_soc for steps, terminal_soc in candidates if steps > 1]
+    latest_nontrivial_soc = nontrivial[-1] if nontrivial else candidates[-1][1]
+    return float(initial_soc), float(latest_nontrivial_soc)
+
+
+def advance_rate_limiter_to_distance_boundary(
+    limiter,
+    target_kmh: float,
+    *,
+    start_time_sec: float,
+    step_sec: float,
+    s0_km: float,
+    distance_limit_km: float | None,
+) -> tuple[float, float]:
+    """Advance a limiter by the actual substep, including a short boundary remainder."""
+    requested_dt = max(0.0, float(step_sec))
+    if requested_dt <= 0.0:
+        return float(limiter.value), 0.0
+
+    initial_value = float(limiter.value)
+    actual_dt = requested_dt
+    speed_kmh = initial_value
+    for _ in range(8):
+        limiter.value = initial_value
+        # The stored value is the state at the beginning of this substep.  Do
+        # not let a stale limiter timestamp add time to a short boundary step.
+        limiter.last_time = float(start_time_sec)
+        speed_kmh = float(
+            limiter.update(
+                target_kmh,
+                now=float(start_time_sec) + actual_dt,
+            )
+        )
+        limited_dt = limit_step_duration_to_distance(
+            requested_dt,
+            speed_kmh,
+            s0_km,
+            distance_limit_km,
+        )
+        next_dt = max(0.0, float(limited_dt))
+        if abs(next_dt - actual_dt) <= 1.0e-9:
+            return speed_kmh, next_dt
+        actual_dt = next_dt
+
+    limiter.value = initial_value
+    limiter.last_time = float(start_time_sec)
+    speed_kmh = float(
+        limiter.update(
+            target_kmh,
+            now=float(start_time_sec) + actual_dt,
+        )
+    )
+    return speed_kmh, actual_dt
+
+
+def snap_execution_stop_speed_kmh(
+    speed_kmh: float,
+    target_kmh: float,
+    *,
+    stop_requested: bool,
+    deadband_kmh: float,
+    quantize_step_kmh: float,
+) -> tuple[float, bool]:
+    """Remove the final quantized crawl once a stop command has nearly settled."""
+    speed = max(0.0, float(speed_kmh))
+    target = max(0.0, float(target_kmh))
+    threshold = max(1.0e-6, float(deadband_kmh), float(quantize_step_kmh))
+    if bool(stop_requested) and target <= 1.0e-9 and speed <= threshold + 1.0e-9:
+        return 0.0, True
+    return speed, False
+
+
 def choose_integration_step_seconds(simulation_step_sec: float, weather_step_sec: float) -> float:
     simulation_step = float(max(simulation_step_sec, 1.0))
     weather_step = float(max(weather_step_sec, 1.0))
     return max(60.0, min(simulation_step, weather_step))
+
+
+def choose_stationary_integration_step_seconds(
+    simulation_step_sec: float,
+    weather_step_sec: float,
+    requested_step_sec: float = 60.0,
+) -> float:
+    """Use a fine state step after weather interpolation during long stops."""
+    requested = max(1.0, float(requested_step_sec))
+    simulation_step = max(1.0, float(simulation_step_sec))
+    weather_step = max(1.0, float(weather_step_sec))
+    return min(requested, simulation_step, weather_step)
+
+
+def write_model_snapshot(detail_csv: str, parameters: dict, map_paths: dict) -> tuple[str, str]:
+    """Write immutable model provenance once instead of repeating map paths at 1 Hz."""
+    maps = {}
+    for key, raw_path in sorted((map_paths or {}).items()):
+        raw = str(raw_path or "")
+        path = Path(raw)
+        entry = {"path": raw, "exists": bool(path.is_file())}
+        if path.is_file():
+            digest = hashlib.sha256()
+            with path.open("rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(block)
+            entry["sha256"] = digest.hexdigest()
+            entry["size_bytes"] = int(path.stat().st_size)
+        else:
+            entry["sha256"] = ""
+            entry["size_bytes"] = 0
+        maps[str(key)] = entry
+    canonical = {
+        "parameters": dict(sorted((parameters or {}).items())),
+        "maps": maps,
+    }
+    snapshot_id = hashlib.sha256(
+        json.dumps(canonical, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")
+    ).hexdigest()[:16]
+    raw_base = str(detail_csv)
+    if raw_base.lower().endswith(".gz"):
+        raw_base = raw_base[:-3]
+    if raw_base.lower().endswith(".csv"):
+        raw_base = raw_base[:-4]
+    output = raw_base + "_model_snapshot.yaml"
+    payload = {
+        "schema_version": 1,
+        "model_snapshot_id": snapshot_id,
+        "detail_csv": str(detail_csv),
+        "parameters_repeated_in_detail_csv": True,
+        "maps_referenced_by_snapshot_id": True,
+        **canonical,
+    }
+    ensure_parent_dir(output)
+    Path(output).write_text(
+        yaml.safe_dump(payload, sort_keys=False, allow_unicode=True),
+        encoding="utf-8",
+        newline="\n",
+    )
+    return snapshot_id, output
 
 
 def get_workspace_revision(root_dir: Path) -> dict:
@@ -186,6 +350,8 @@ def load_stops(path):
                 's_km': s_km,
                 'dwell_sec': max(0.0, dwell_sec),
                 'label': str(item.get('label', item.get('name', '')) or ''),
+                'window_open_utc': str(item.get('window_open_utc', '') or ''),
+                'window_close_utc': str(item.get('window_close_utc', '') or ''),
             })
         else:
             try:
@@ -271,7 +437,18 @@ def build_forecast_grid_payload(df: pd.DataFrame) -> dict | None:
         return None
     work = work.drop_duplicates(subset=['time', dist_col], keep='last')
     matrices = {}
-    for col in ('GHI', 'Tamb_C', 'Tcell_C', 'headwind_ms'):
+    for col in (
+        'GHI',
+        'DNI',
+        'DHI',
+        'POA_drive',
+        'POA_stop_ideal',
+        'Tamb_C',
+        'Tcell_C',
+        'Tcell_drive_C',
+        'Tcell_stop_ideal_C',
+        'headwind_ms',
+    ):
         if col not in work.columns:
             continue
         pivot = (
@@ -369,6 +546,40 @@ def ensure_parent_dir(path):
         os.makedirs(parent, exist_ok=True)
 
 
+class DetailCsvStream:
+    """Write the 1 Hz execution trace without retaining the full race in RAM."""
+
+    def __init__(self, path):
+        self.path = str(path)
+        self._file = None
+        self._writer = None
+        self.fieldnames = []
+        self.row_count = 0
+
+    def write(self, row):
+        if self._writer is None:
+            ensure_parent_dir(self.path)
+            self.fieldnames = list(row.keys())
+            opener = gzip.open if self.path.lower().endswith('.gz') else open
+            self._file = opener(self.path, 'wt' if opener is gzip.open else 'w', encoding='utf-8', newline='')
+            self._writer = csv.DictWriter(self._file, fieldnames=self.fieldnames, extrasaction='ignore')
+            self._writer.writeheader()
+        self._writer.writerow(row)
+        self.row_count += 1
+
+    def close(self):
+        if self._file is not None:
+            self._file.flush()
+            self._file.close()
+            self._file = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self.close()
+
+
 def _deep_copy_cfg(cfg):
     return copy.deepcopy(cfg) if isinstance(cfg, dict) else {}
 
@@ -455,6 +666,8 @@ def apply_profile_cfg_to_args(profile_path, profile_cfg, args, *, force_output_d
     args.drive_eff_map = get_path(profile_cfg, profile_path, 'drive_eff_map', args.drive_eff_map)
     args.regen_eff_map = get_path(profile_cfg, profile_path, 'regen_eff_map', args.regen_eff_map)
     args.rint_map = get_path(profile_cfg, profile_path, 'rint_map', args.rint_map)
+    args.r1_map = get_path(profile_cfg, profile_path, 'r1_map', args.r1_map)
+    args.tau_map = get_path(profile_cfg, profile_path, 'tau_map', args.tau_map)
     args.panel_eff_map = get_path(profile_cfg, profile_path, 'panel_eff_map', args.panel_eff_map)
     args.mppt_eff_map = get_path(profile_cfg, profile_path, 'mppt_eff_map', args.mppt_eff_map)
     args.ocv_soc_map = get_path(profile_cfg, profile_path, 'ocv_soc_map', args.ocv_soc_map)
@@ -477,12 +690,25 @@ def apply_profile_cfg_to_args(profile_path, profile_cfg, args, *, force_output_d
     args.solar_gain = float(get_section(profile_cfg, 'mpc').get('solar_gain', args.solar_gain))
     args.poa_gain_drive = float(get_section(profile_cfg, 'mpc').get('poa_gain_drive', args.poa_gain_drive))
     args.poa_gain_stop = float(get_section(profile_cfg, 'mpc').get('poa_gain_stop', args.poa_gain_stop))
+    args.stop_tilt_fraction = float(
+        np.clip(get_section(profile_cfg, 'mpc').get('stop_tilt_fraction', args.stop_tilt_fraction), 0.0, 1.0)
+    )
+    args.control_stop_tilt_fraction = float(
+        np.clip(
+            get_section(profile_cfg, 'mpc').get(
+                'control_stop_tilt_fraction', args.control_stop_tilt_fraction
+            ),
+            0.0,
+            1.0,
+        )
+    )
     mpc_cfg = get_section(profile_cfg, 'mpc')
     live_cfg = get_section(profile_cfg, 'live')
     command_bridge_cfg = live_cfg.get('command_bridge', {}) if isinstance(live_cfg.get('command_bridge', {}), dict) else {}
     exec_cfg = sim_cfg.get('execution_model', {}) if isinstance(sim_cfg.get('execution_model', {}), dict) else {}
     args.exec_model_enabled = bool(exec_cfg.get('enabled', args.exec_model_enabled))
     args.exec_inner_dt_sec = float(exec_cfg.get('inner_dt_sec', args.exec_inner_dt_sec))
+    args.detail_rate_hz = float(sim_cfg.get('detail_rate_hz', args.detail_rate_hz))
     args.exec_tau_sec = float(
         exec_cfg.get(
             'tau_sec',
@@ -523,6 +749,9 @@ def apply_profile_cfg_to_args(profile_path, profile_cfg, args, *, force_output_d
             if detail_csv else
             tag_output_path(os.path.join(output_dir, f'{output_prefix}_detail.csv'), output_tag, '.csv')
         )
+    detail_compression = str(sim_cfg.get('detail_compression', '') or '').strip().lower()
+    if detail_compression in ('gzip', 'gz') and not args.out_detail_csv.lower().endswith('.gz'):
+        args.out_detail_csv += '.gz'
     if force_output_defaults or not args.out_plan_csv:
         plan_csv = str(sim_cfg.get('out_plan_csv', '') or '')
         args.out_plan_csv = (
@@ -574,6 +803,232 @@ def apply_profile_defaults(args):
     profile_path, profile_cfg = load_workflow_profile(args.profile_yaml)
     apply_profile_cfg_to_args(profile_path, profile_cfg, args)
     return profile_cfg
+
+
+def resolve_config_path(profile_path, value):
+    value = str(value or '').strip()
+    if not value:
+        return ''
+    path = Path(value)
+    if path.is_absolute():
+        return str(path)
+    profile_dir = Path(profile_path).resolve().parent if profile_path else ROOT
+    candidate = (profile_dir / path).resolve()
+    if candidate.exists():
+        return str(candidate)
+    return str((ROOT / path).resolve())
+
+
+def evaluate_model_validation_gate(cfg, profile_path):
+    identification = cfg.get('identification', {}) if isinstance(cfg, dict) else {}
+    gate_cfg = identification.get('validation_gate', {}) if isinstance(identification, dict) else {}
+    if not isinstance(gate_cfg, dict):
+        gate_cfg = {}
+    fit_summary_path = resolve_config_path(profile_path, identification.get('fit_summary_yaml', ''))
+    terminal_path = resolve_config_path(profile_path, identification.get('terminal_consistency_yaml', ''))
+    result = {
+        'available': False,
+        'fit_summary_yaml': fit_summary_path,
+        'terminal_consistency_yaml': terminal_path,
+        'gate_pass': False,
+        'checks': {},
+        'thresholds': {},
+    }
+    if not fit_summary_path or not Path(fit_summary_path).exists():
+        result['reason'] = 'fit summary is not configured or does not exist'
+        return result
+    summary = load_yaml(fit_summary_path)
+    metrics = summary.get('validation_metrics', {}) if isinstance(summary, dict) else {}
+    thresholds = {
+        'vehicle_power_rmse_max_w': float(gate_cfg.get('vehicle_power_rmse_max_w', 150.0)),
+        'vehicle_voltage_rmse_max_v': float(gate_cfg.get('vehicle_voltage_rmse_max_v', 1.0)),
+        'conditional_power_rmse_max_w': float(gate_cfg.get('conditional_power_rmse_max_w', 150.0)),
+        'conditional_voltage_rmse_max_v': float(gate_cfg.get('conditional_voltage_rmse_max_v', 1.0)),
+        'end_to_end_power_rmse_max_w': float(gate_cfg.get('end_to_end_power_rmse_max_w', 200.0)),
+        'end_to_end_voltage_rmse_max_v': float(gate_cfg.get('end_to_end_voltage_rmse_max_v', 2.0)),
+        'moving_pv_rmse_max_w': float(gate_cfg.get('moving_pv_rmse_max_w', 150.0)),
+        'pv_lodo_moving_rmse_max_w': float(gate_cfg.get('pv_lodo_moving_rmse_max_w', 150.0)),
+        'pv_lodo_deployed_stop_rmse_max_w': float(
+            gate_cfg.get('pv_lodo_deployed_stop_rmse_max_w', 200.0)
+        ),
+        'power_residual_mean_120s_rmse_max_w': float(
+            gate_cfg.get('power_residual_mean_120s_rmse_max_w', 150.0)
+        ),
+        'energy_error_25km_rmse_max_wh': float(gate_cfg.get('energy_error_25km_rmse_max_wh', 35.0)),
+        'terminal_soc_evidence_spread_max': float(gate_cfg.get('terminal_soc_evidence_spread_max', 0.05)),
+        'terminal_replay_soc_error_max': float(gate_cfg.get('terminal_replay_soc_error_max', 0.02)),
+        'terminal_replay_voltage_error_max_v': float(
+            gate_cfg.get('terminal_replay_voltage_error_max_v', 0.5)
+        ),
+        'vehicle_terminal_soc_error_max': float(gate_cfg.get('vehicle_terminal_soc_error_max', 0.02)),
+        'vehicle_terminal_voltage_error_max_v': float(
+            gate_cfg.get('vehicle_terminal_voltage_error_max_v', 0.5)
+        ),
+        'end_to_end_terminal_soc_error_max': float(
+            gate_cfg.get('end_to_end_terminal_soc_error_max', 0.03)
+        ),
+        'end_to_end_terminal_voltage_error_max_v': float(
+            gate_cfg.get('end_to_end_terminal_voltage_error_max_v', 1.0)
+        ),
+        'acceleration_validation_rmse_ratio_max': float(
+            gate_cfg.get('acceleration_validation_rmse_ratio_max', 1.02)
+        ),
+        'acceleration_validation_min_samples': int(
+            gate_cfg.get('acceleration_validation_min_samples', 100)
+        ),
+        'grade_validation_rmse_ratio_max': float(
+            gate_cfg.get('grade_validation_rmse_ratio_max', 1.02)
+        ),
+        'grade_validation_min_samples': int(
+            gate_cfg.get('grade_validation_min_samples', 100)
+        ),
+    }
+    values = {
+        'vehicle_power_rmse_w': float(metrics.get('power_rmse_clean_w', math.inf)),
+        'vehicle_voltage_rmse_v': float(metrics.get('voltage_rmse_clean_v', math.inf)),
+        'conditional_power_rmse_w': float(metrics.get('battery_conditional_power_rmse_clean_w', math.inf)),
+        'conditional_voltage_rmse_v': float(metrics.get('battery_conditional_voltage_rmse_clean_v', math.inf)),
+        'end_to_end_power_rmse_w': float(metrics.get('end_to_end_power_rmse_clean_w', math.inf)),
+        'end_to_end_voltage_rmse_v': float(metrics.get('end_to_end_voltage_rmse_clean_v', math.inf)),
+        'moving_pv_rmse_w': float(metrics.get('end_to_end_moving_pv_rmse_w', math.inf)),
+        'pv_lodo_moving_rmse_w': float(metrics.get('pv_lodo_moving_rmse_w', math.inf)),
+        'pv_lodo_deployed_stop_rmse_w': float(
+            metrics.get('pv_lodo_deployed_stop_rmse_w', math.inf)
+        ),
+        'power_residual_mean_120s_rmse_w': float(
+            metrics.get('end_to_end_power_residual_mean_120s_rmse_w', math.inf)
+        ),
+        'energy_error_25km_rmse_wh': float(metrics.get('end_to_end_energy_error_25km_rmse_wh', math.inf)),
+    }
+    terminal = load_yaml(terminal_path) if terminal_path and Path(terminal_path).exists() else {}
+    spread = float(terminal.get('evidence_interval_max', math.inf)) - float(terminal.get('evidence_interval_min', -math.inf))
+    values['terminal_soc_evidence_spread'] = spread
+    terminal_anchor_role = str(
+        ((summary.get('fit_plan', {}) or {}).get('terminal_anchor_role', 'unknown'))
+    ).strip().lower()
+    values['terminal_anchor_role'] = terminal_anchor_role
+    values['terminal_replay_soc_error'] = abs(
+        float(metrics.get('battery_conditional_retire_anchor_soc_error', math.inf))
+    )
+    terminal_voltage_observed = float(
+        metrics.get('battery_conditional_retire_anchor_voltage_obs_v', math.nan)
+    )
+    terminal_voltage_predicted = float(
+        metrics.get('battery_conditional_retire_anchor_voltage_pred_v', math.nan)
+    )
+    values['terminal_replay_voltage_error_v'] = abs(
+        terminal_voltage_predicted - terminal_voltage_observed
+    )
+    for label, prefix in (('vehicle', ''), ('end_to_end', 'end_to_end_')):
+        values[f'{label}_terminal_soc_error'] = abs(
+            float(metrics.get(f'{prefix}retire_anchor_soc_error', math.inf))
+        )
+        observed = float(metrics.get(f'{prefix}retire_anchor_voltage_obs_v', math.nan))
+        predicted = float(metrics.get(f'{prefix}retire_anchor_voltage_pred_v', math.nan))
+        values[f'{label}_terminal_voltage_error_v'] = abs(predicted - observed)
+    checks = {
+        'vehicle_power_rmse': values['vehicle_power_rmse_w'] <= thresholds['vehicle_power_rmse_max_w'],
+        'vehicle_voltage_rmse': values['vehicle_voltage_rmse_v'] <= thresholds['vehicle_voltage_rmse_max_v'],
+        'conditional_power_rmse': values['conditional_power_rmse_w'] <= thresholds['conditional_power_rmse_max_w'],
+        'conditional_voltage_rmse': values['conditional_voltage_rmse_v'] <= thresholds['conditional_voltage_rmse_max_v'],
+        'end_to_end_power_rmse': values['end_to_end_power_rmse_w'] <= thresholds['end_to_end_power_rmse_max_w'],
+        'end_to_end_voltage_rmse': values['end_to_end_voltage_rmse_v'] <= thresholds['end_to_end_voltage_rmse_max_v'],
+        'moving_pv_rmse': values['moving_pv_rmse_w'] <= thresholds['moving_pv_rmse_max_w'],
+        'pv_lodo_moving_rmse': (
+            values['pv_lodo_moving_rmse_w'] <= thresholds['pv_lodo_moving_rmse_max_w']
+        ),
+        'pv_lodo_deployed_stop_rmse': (
+            values['pv_lodo_deployed_stop_rmse_w']
+            <= thresholds['pv_lodo_deployed_stop_rmse_max_w']
+        ),
+        'power_residual_mean_120s_rmse': (
+            values['power_residual_mean_120s_rmse_w']
+            <= thresholds['power_residual_mean_120s_rmse_max_w']
+        ),
+        'energy_error_25km_rmse': (
+            values['energy_error_25km_rmse_wh'] <= thresholds['energy_error_25km_rmse_max_wh']
+        ),
+        'terminal_soc_evidence_spread': spread <= thresholds['terminal_soc_evidence_spread_max'],
+        'terminal_replay_soc': (
+            math.isfinite(values['terminal_replay_soc_error'])
+            and values['terminal_replay_soc_error'] <= thresholds['terminal_replay_soc_error_max']
+        ),
+        'terminal_replay_voltage': (
+            math.isfinite(values['terminal_replay_voltage_error_v'])
+            and values['terminal_replay_voltage_error_v']
+            <= thresholds['terminal_replay_voltage_error_max_v']
+        ),
+        'vehicle_terminal_soc': (
+            math.isfinite(values['vehicle_terminal_soc_error'])
+            and values['vehicle_terminal_soc_error'] <= thresholds['vehicle_terminal_soc_error_max']
+        ),
+        'vehicle_terminal_voltage': (
+            math.isfinite(values['vehicle_terminal_voltage_error_v'])
+            and values['vehicle_terminal_voltage_error_v']
+            <= thresholds['vehicle_terminal_voltage_error_max_v']
+        ),
+        'end_to_end_terminal_soc': (
+            math.isfinite(values['end_to_end_terminal_soc_error'])
+            and values['end_to_end_terminal_soc_error']
+            <= thresholds['end_to_end_terminal_soc_error_max']
+        ),
+        'end_to_end_terminal_voltage': (
+            math.isfinite(values['end_to_end_terminal_voltage_error_v'])
+            and values['end_to_end_terminal_voltage_error_v']
+            <= thresholds['end_to_end_terminal_voltage_error_max_v']
+        ),
+        'terminal_high_precision_evidence': bool(
+            terminal.get('high_precision_gate_pass', False)
+        ),
+        'terminal_anchor_role_operational': terminal_anchor_role in {
+            'independent_consensus',
+            'independent_measurement',
+        },
+    }
+    terminal_anchor = dict(summary.get('terminal_anchor', {}) or {})
+    if terminal_anchor:
+        checks['terminal_local_anchor_quality'] = bool(
+            terminal_anchor.get('quality_gate_pass', False)
+        )
+        checks['terminal_independent_cross_channel_consistency'] = bool(
+            terminal_anchor.get('weak_channel_cross_consistency_gate_pass', False)
+        )
+    acceleration_fit = dict(
+        ((summary.get('fit_plan', {}) or {}).get('acceleration_observation_fit', {}) or {})
+    )
+    if bool(acceleration_fit.get('enabled', False)):
+        validation_count = int(acceleration_fit.get('validation_sample_count', 0) or 0)
+        validation_ratio = float(acceleration_fit.get('validation_rmse_ratio', math.inf))
+        values['acceleration_validation_sample_count'] = validation_count
+        values['acceleration_validation_rmse_ratio'] = validation_ratio
+        checks['acceleration_timestamp_holdout'] = bool(
+            validation_count >= thresholds['acceleration_validation_min_samples']
+            and math.isfinite(validation_ratio)
+            and validation_ratio <= thresholds['acceleration_validation_rmse_ratio_max']
+        )
+    grade_fit = dict(
+        ((summary.get('fit_plan', {}) or {}).get('grade_observation_fit', {}) or {})
+    )
+    if bool(grade_fit.get('enabled', False)):
+        validation_count = int(grade_fit.get('validation_sample_count', 0) or 0)
+        validation_ratio = float(grade_fit.get('validation_rmse_ratio', math.inf))
+        values['grade_validation_sample_count'] = validation_count
+        values['grade_validation_rmse_ratio'] = validation_ratio
+        values['grade_observation_adopted'] = bool(grade_fit.get('adopted', False))
+        checks['grade_observation_holdout'] = bool(
+            validation_count >= thresholds['grade_validation_min_samples']
+            and math.isfinite(validation_ratio)
+            and validation_ratio <= thresholds['grade_validation_rmse_ratio_max']
+        )
+    result.update({
+        'available': True,
+        'values': values,
+        'thresholds': thresholds,
+        'checks': checks,
+        'gate_pass': bool(all(checks.values())),
+        'reason': 'all configured independent-validation limits passed' if all(checks.values()) else 'one or more independent-validation limits failed',
+    })
+    return result
 
 
 def get_profile_val(df, s_km, field, default=0.0):
@@ -865,15 +1320,31 @@ def mpc_solve(model, data, z0, Tb0, s0_km, v0_kmh, v_max_kmh, term_soc_min,
         for k in range(Np):
             d = data[k]
             v_k = float(v[k])
+            inertial_power_w = 0.5 * p.m * (v_k * v_k - v_prev * v_prev) / max(p.dt, 1.0e-9)
             out = model.electrical_balance(
-                v_k, d['slope_pct'], z, Tb, d['G_poa'], d['Tcell_C'], headwind_ms=d.get('headwind_ms', 0.0)
+                v_k,
+                d['slope_pct'],
+                z,
+                Tb,
+                d['G_poa'],
+                d['Tcell_C'],
+                headwind_ms=d.get('headwind_ms', 0.0),
+                inertial_power_w=inertial_power_w,
+                ambient_temp_c=d.get('Tamb_C'),
+                elevation_m=d.get('elevation_m', 0.0),
             )
             I = float(out['I'])
             V = float(out['V'])
             P_pack = float(out['P_pack'])
             loss_int = float(out['losses_int'])
 
-            z_next = model.soc_step(z, P_pack, p.dt)
+            z_next = model.soc_step(
+                z,
+                P_pack,
+                p.dt,
+                current_a=I,
+                Tbat_C=Tb,
+            )
             Tb_next = Tb + (p.dt / 1800.0) * (d['Tamb_C'] - Tb) + (loss_int * p.dt) / 50000.0
             s_km = s_km + v_k * (p.dt / 1000.0)
 
@@ -935,11 +1406,21 @@ def soc_guard_speed(model, v_kmh, z, Tb, s_km, d0, route_profile, mode, soc_guar
     target = model.p.soc_min + soc_guard
     slope_pct = get_profile_val(route_profile, s_km, 'slope_pct', d0.get('slope_pct', 0.0))
     headwind_ms = d0.get('headwind_ms', 0.0)
+    elevation_m = get_profile_val(route_profile, s_km, 'elev_m', d0.get('elevation_m', 0.0))
 
     def z_next_for(v_kmh_local):
-        out = model.electrical_balance(v_kmh_local / 3.6, slope_pct, z, Tb, d0['G_poa'], d0['Tcell_C'], headwind_ms=headwind_ms)
+        out = model.electrical_balance(
+            v_kmh_local / 3.6, slope_pct, z, Tb, d0['G_poa'], d0['Tcell_C'],
+            headwind_ms=headwind_ms, ambient_temp_c=d0.get('Tamb_C'), elevation_m=elevation_m,
+        )
         P_pack = float(out['P_pack'])
-        return model.soc_step(z, P_pack, model.p.dt)
+        return model.soc_step(
+            z,
+            P_pack,
+            model.p.dt,
+            current_a=float(out['I']),
+            Tbat_C=Tb,
+        )
 
     if z <= target:
         if mode == 'stop':
@@ -974,12 +1455,21 @@ def soc_day_guard_speed(model, v_kmh, z, Tb, s_km, d0, route_profile, target_soc
         return v_kmh
     slope_pct = get_profile_val(route_profile, s_km, 'slope_pct', d0.get('slope_pct', 0.0))
     headwind_ms = d0.get('headwind_ms', 0.0)
+    elevation_m = get_profile_val(route_profile, s_km, 'elev_m', d0.get('elevation_m', 0.0))
 
     def z_next_for(v_kmh_local):
-        out = model.electrical_balance(v_kmh_local / 3.6, slope_pct, z, Tb, d0['G_poa'], d0['Tcell_C'],
-                                       headwind_ms=headwind_ms)
+        out = model.electrical_balance(
+            v_kmh_local / 3.6, slope_pct, z, Tb, d0['G_poa'], d0['Tcell_C'],
+            headwind_ms=headwind_ms, ambient_temp_c=d0.get('Tamb_C'), elevation_m=elevation_m,
+        )
         P_pack = float(out['P_pack'])
-        return model.soc_step(z, P_pack, model.p.dt)
+        return model.soc_step(
+            z,
+            P_pack,
+            model.p.dt,
+            current_a=float(out['I']),
+            Tbat_C=Tb,
+        )
 
     if z_next_for(v_kmh) >= (target_soc - tol):
         return v_kmh
@@ -1013,6 +1503,8 @@ def main():
     ap.add_argument('--drive_eff_map', default='')
     ap.add_argument('--regen_eff_map', default='')
     ap.add_argument('--rint_map', default='')
+    ap.add_argument('--r1_map', default='')
+    ap.add_argument('--tau_map', default='')
     ap.add_argument('--drive_map_eco', default='')
     ap.add_argument('--drive_map_power', default='')
     ap.add_argument('--regen_map_eco', default='')
@@ -1040,9 +1532,12 @@ def main():
     ap.add_argument('--solar_gain', type=float, default=1.0)
     ap.add_argument('--poa_gain_drive', type=float, default=1.0)
     ap.add_argument('--poa_gain_stop', type=float, default=1.0)
+    ap.add_argument('--stop_tilt_fraction', type=float, default=0.0)
+    ap.add_argument('--control_stop_tilt_fraction', type=float, default=0.0)
     ap.add_argument('--energy_budget', action='store_true')
-    ap.add_argument('--exec_model_enabled', action='store_true')
+    ap.add_argument('--exec_model_enabled', action=argparse.BooleanOptionalAction, default=True)
     ap.add_argument('--exec_inner_dt_sec', type=float, default=1.0)
+    ap.add_argument('--detail_rate_hz', type=float, default=1.0)
     ap.add_argument('--exec_tau_sec', type=float, default=1.0)
     ap.add_argument('--exec_accel_limit_kmhps', type=float, default=1.5)
     ap.add_argument('--exec_decel_limit_kmhps', type=float, default=4.0)
@@ -1178,6 +1673,22 @@ def main():
     sim_log(f"loaded inputs: forecast_rows={len(df)} route={args.route_profile_csv}")
 
     cfg = resolved_profile_cfg if resolved_profile_cfg else load_yaml(args.params_yaml)
+    initial_upper_policy_df = None
+    initial_upper_policy_path = resolve_config_path(
+        getattr(args, 'profile_path_resolved', args.params_yaml),
+        cfg.get('paths', {}).get('initial_upper_policy_csv', ''),
+    )
+    if initial_upper_policy_path and Path(initial_upper_policy_path).exists():
+        try:
+            initial_upper_policy_df = pd.read_csv(initial_upper_policy_path)
+            if not {'s_km', 'v_kmh'}.issubset(initial_upper_policy_df.columns):
+                initial_upper_policy_df = None
+            else:
+                initial_upper_policy_df = initial_upper_policy_df.sort_values('s_km').drop_duplicates('s_km')
+                sim_log(f'initial upper policy loaded: {initial_upper_policy_path}')
+        except Exception as exc:
+            initial_upper_policy_df = None
+            sim_log(f'initial upper policy skipped: {exc}')
     model_cfg = cfg.get('model', cfg if isinstance(cfg, dict) else {})
     p = Params(dt=args.dt)
     for k, v in model_cfg.items():
@@ -1205,6 +1716,8 @@ def main():
         regen_map_eco_path=args.regen_map_eco or None,
         regen_map_power_path=args.regen_map_power or None,
         ocv_soc_map_path=ocv_map or None,
+        r1_map_path=args.r1_map or None,
+        tau_map_path=args.tau_map or None,
     )
     if 'model' in cfg:
         mc = cfg.get('model', {})
@@ -1227,6 +1740,9 @@ def main():
     w_current = float(cfg.get('mpc', {}).get('w_current', 0.02))
     soc_guard_margin = float(cfg.get('mpc', {}).get('soc_guard_margin', args.soc_guard_margin))
     soc_guard_mode = str(cfg.get('mpc', {}).get('soc_guard_mode', args.soc_guard_mode))
+    stationary_prediction_step_sec = float(
+        cfg.get('mpc', {}).get('stationary_prediction_step_sec', 60.0)
+    )
     upper_mode = str(cfg.get('mpc', {}).get('upper_mode', args.upper_mode)).lower()
     execution_soc_trajectory_guard_enabled = bool(
         cfg.get('mpc', {}).get('execution_soc_trajectory_guard_enabled', False)
@@ -1240,9 +1756,19 @@ def main():
     upper_adaptive_growth = float(cfg.get('mpc', {}).get('upper_adaptive_growth', args.upper_adaptive_growth))
     upper_replan_km = float(cfg.get('mpc', {}).get('upper_replan_km', args.upper_replan_km))
     upper_replan_sec = float(cfg.get('mpc', {}).get('upper_replan_sec', args.upper_replan_sec))
+    upper_replan_soc_delta = max(
+        0.0, float(cfg.get('mpc', {}).get('upper_replan_soc_delta', 0.02))
+    )
+    upper_replan_tb_delta_c = max(
+        0.0, float(cfg.get('mpc', {}).get('upper_replan_tb_delta_c', 5.0))
+    )
+    upper_replan_on_stop_transition = bool(
+        cfg.get('mpc', {}).get('upper_replan_on_stop_transition', True)
+    )
     upper_max_iter = int(cfg.get('mpc', {}).get('upper_max_iter', args.upper_max_iter))
     upper_global_search_enabled = bool(int(cfg.get('mpc', {}).get('upper_global_search_enabled', args.upper_global_search_enabled)))
     upper_global_search_mode = str(cfg.get('mpc', {}).get('upper_global_search_mode', args.upper_global_search_mode) or 'auto').strip().lower()
+    upper_lock_initial_policy = bool(cfg.get('mpc', {}).get('upper_lock_initial_policy', False))
     upper_cem_generations = int(cfg.get('mpc', {}).get('upper_cem_generations', args.upper_cem_generations))
     upper_cem_population = int(cfg.get('mpc', {}).get('upper_cem_population', args.upper_cem_population))
     upper_cem_elite = int(cfg.get('mpc', {}).get('upper_cem_elite', args.upper_cem_elite))
@@ -1465,26 +1991,27 @@ def main():
     log = []
     detail_log = []
     energy_power_keys = (
-        'P_pv_raw', 'P_pv', 'P_aux', 'P_mech_wheel', 'P_dc_to_drv',
+        'P_pv_raw', 'P_pv_unlimited', 'P_pv_limit_loss', 'P_pv', 'P_aux',
+        'P_road_load', 'P_inertia', 'P_mech_wheel', 'P_dc_to_drv',
         'P_reg_to_dc', 'P_pack', 'losses_int', 'losses_rint', 'losses_line', 'losses_polarization',
     )
     cumulative_energy_wh = {key: 0.0 for key in energy_power_keys}
-    detail_static = {
+    detail_parameters = {
         f'param_{key}': value
         for key, value in vars(model.p).items()
         if isinstance(value, (str, int, float, bool)) or value is None
     }
-    detail_static.update(
-        {
-            f'map_{key}': str(value)
-            for key, value in (cfg.get('paths', {}) or {}).items()
-            if 'map' in str(key).lower()
-        }
-    )
-    detail_static.update({
+    detail_map_paths = {
+        str(key): str(value)
+        for key, value in (cfg.get('paths', {}) or {}).items()
+        if 'map' in str(key).lower()
+    }
+    detail_map_paths.update({
         'map_drive_eff_map': str(args.drive_eff_map or ''),
         'map_regen_eff_map': str(args.regen_eff_map or ''),
         'map_rint_map': str(args.rint_map or ''),
+        'map_r1_map': str(args.r1_map or ''),
+        'map_tau_map': str(args.tau_map or ''),
         'map_panel_eff_map': str(args.panel_eff_map or ''),
         'map_mppt_eff_map': str(args.mppt_eff_map or ''),
         'map_drive_map_eco': str(args.drive_map_eco or ''),
@@ -1493,13 +2020,35 @@ def main():
         'map_regen_map_power': str(args.regen_map_power or ''),
         'map_ocv_soc_map': str(args.ocv_soc_map or ''),
     })
+    detail_csv = args.out_detail_csv or args.out_csv.replace('.csv', '_detail.csv')
+    model_snapshot_id, model_snapshot_yaml = write_model_snapshot(
+        detail_csv,
+        detail_parameters,
+        detail_map_paths,
+    )
+    detail_static = dict(detail_parameters)
+    detail_static['model_snapshot_id'] = model_snapshot_id
+    detail_stream = DetailCsvStream(detail_csv)
+    detail_tracking_errors = []
+    detail_min_soc = float(z)
+    lower_command_index = 0
+    soc_guard_intervention_rows = 0
+    soc_guard_intervention_sec = 0.0
+    try:
+        detail_local_tz = ZoneInfo(str(args.forecast_time_tz or 'UTC'))
+    except Exception:
+        detail_local_tz = ZoneInfo('UTC')
     plan_log = []
     upper_solve_log = []
     plan_segments = None
     plan_s0_km = float(s_km)
     last_plan_s_km = float(s_km)
     last_plan_time = sim_t
+    last_plan_soc = float(z)
+    last_plan_tb_c = float(Tb)
+    last_plan_control_stop = False
     last_upper_ctrl = None
+    last_upper_ctrl_s_km = None
     plan_id = 0
     day_start_soc = None
     day_start_time = None
@@ -1514,7 +2063,15 @@ def main():
     t_start = time.perf_counter()
     source_revision = get_workspace_revision(ROOT)
     exec_model_enabled = bool(args.exec_model_enabled)
-    exec_inner_dt_sec = max(0.05, float(args.exec_inner_dt_sec))
+    requested_detail_rate_hz = max(0.01, float(args.detail_rate_hz))
+    detail_rate_hz = max(1.0, requested_detail_rate_hz)
+    if requested_detail_rate_hz < 1.0:
+        sim_log(
+            f'detail_rate_hz={requested_detail_rate_hz:.6g} was raised to 1.0 Hz; '
+            'simulation detail CSV always records every lower-command cycle'
+        )
+    detail_interval_sec = 1.0 / detail_rate_hz
+    exec_inner_dt_sec = min(max(0.05, float(args.exec_inner_dt_sec)), detail_interval_sec)
     exec_tau_sec = max(0.0, float(args.exec_tau_sec))
     exec_accel_limit_kmhps = float(args.exec_accel_limit_kmhps)
     exec_decel_limit_kmhps = float(args.exec_decel_limit_kmhps)
@@ -1522,6 +2079,7 @@ def main():
     exec_quantize_step_kmh = max(0.0, float(args.exec_quantize_step_kmh))
     exec_reaction_delay_sec = max(0.0, float(args.exec_reaction_delay_sec))
     exec_sim_time_sec = 0.0
+    exec_polarization_v = 0.0
     exec_target_kmh = float(v_exec)
     exec_delay_queue = deque()
     exec_limiter = None
@@ -1572,7 +2130,11 @@ def main():
         hi = v_max_kmh
         for _ in range(24):
             mid = 0.5 * (lo + hi)
-            out = model.electrical_balance(mid / 3.6, d0['slope_pct'], z, Tb, d0['G_poa'], d0['Tcell_C'], headwind_ms=d0['headwind_ms'])
+            out = model.electrical_balance(
+                mid / 3.6, d0['slope_pct'], z, Tb, d0['G_poa'], d0['Tcell_C'],
+                headwind_ms=d0['headwind_ms'], ambient_temp_c=d0.get('Tamb_C'),
+                elevation_m=d0.get('elevation_m', 0.0),
+            )
             P_pack = float(out['P_pack'])
             if P_pack > P_allow:
                 hi = mid
@@ -1582,20 +2144,65 @@ def main():
 
     def forecast_at_time(t_utc, s_query_km=None, drive=True):
         if len(df) == 0:
-            return dict(G_raw=0.0, G_poa=0.0, Tcell_C=40.0, Tamb_C=30.0, headwind_ms=0.0)
+            return dict(
+                G_raw=0.0,
+                G_drive_poa=0.0,
+                G_stop_poa=0.0,
+                G_control_stop_poa=0.0,
+                G_poa=0.0,
+                Tcell_drive_C=40.0,
+                Tcell_stop_C=40.0,
+                Tcell_control_stop_C=40.0,
+                Tcell_C=40.0,
+                Tamb_C=30.0,
+                headwind_ms=0.0,
+                elevation_m=0.0,
+            )
         if forecast_grid is not None:
-            gain = args.poa_gain_drive if drive else args.poa_gain_stop
             ghi = interp_forecast_grid(forecast_grid, 'GHI', t_utc, s_query_km, 0.0)
+            poa_drive_raw = interp_forecast_grid(forecast_grid, 'POA_drive', t_utc, s_query_km, ghi)
+            poa_stop_ideal_raw = interp_forecast_grid(
+                forecast_grid, 'POA_stop_ideal', t_utc, s_query_km, poa_drive_raw
+            )
+            poa_stop_raw = poa_drive_raw + args.stop_tilt_fraction * (poa_stop_ideal_raw - poa_drive_raw)
+            poa_control_stop_raw = poa_drive_raw + args.control_stop_tilt_fraction * (
+                poa_stop_ideal_raw - poa_drive_raw
+            )
             tamb = interp_forecast_grid(forecast_grid, 'Tamb_C', t_utc, s_query_km, 30.0)
-            tcell = interp_forecast_grid(forecast_grid, 'Tcell_C', t_utc, s_query_km, tamb)
+            tcell_drive = interp_forecast_grid(
+                forecast_grid,
+                'Tcell_drive_C',
+                t_utc,
+                s_query_km,
+                interp_forecast_grid(forecast_grid, 'Tcell_C', t_utc, s_query_km, tamb),
+            )
+            tcell_stop_ideal = interp_forecast_grid(
+                forecast_grid, 'Tcell_stop_ideal_C', t_utc, s_query_km, tcell_drive
+            )
+            tcell_stop = tcell_drive + args.stop_tilt_fraction * (tcell_stop_ideal - tcell_drive)
+            tcell_control_stop = tcell_drive + args.control_stop_tilt_fraction * (
+                tcell_stop_ideal - tcell_drive
+            )
             headwind = interp_forecast_grid(forecast_grid, 'headwind_ms', t_utc, s_query_km, 0.0)
             G_raw = float(ghi) * args.solar_gain
+            G_drive_poa = float(poa_drive_raw) * args.solar_gain * args.poa_gain_drive
+            G_stop_poa = float(poa_stop_raw) * args.solar_gain * args.poa_gain_stop
+            G_control_stop_poa = (
+                float(poa_control_stop_raw) * args.solar_gain * args.poa_gain_stop
+            )
             return dict(
                 G_raw=G_raw,
-                G_poa=G_raw * gain,
-                Tcell_C=float(tcell),
+                G_drive_poa=G_drive_poa,
+                G_stop_poa=G_stop_poa,
+                G_control_stop_poa=G_control_stop_poa,
+                G_poa=G_drive_poa if drive else G_stop_poa,
+                Tcell_drive_C=float(tcell_drive),
+                Tcell_stop_C=float(tcell_stop),
+                Tcell_control_stop_C=float(tcell_control_stop),
+                Tcell_C=float(tcell_drive if drive else tcell_stop),
                 Tamb_C=float(tamb),
                 headwind_ms=float(headwind),
+                elevation_m=get_profile_val(route_profile, float(s_query_km or 0.0), 'elev_m', 0.0),
             )
         if forecast_time_ns is not None:
             idx = int(np.searchsorted(forecast_time_ns, timestamp_ns(t_utc)) - 1)
@@ -1604,15 +2211,44 @@ def main():
             elapsed = (t_utc - start_utc).total_seconds()
             idx = int(np.clip(elapsed / max(args.dt, 1e-3), 0, len(df) - 1))
         row = df.iloc[idx]
-        gain = args.poa_gain_drive if drive else args.poa_gain_stop
         G_raw = float(row.get('GHI', 0.0)) * args.solar_gain
+        poa_drive_raw = float(row.get('POA_drive', row.get('GHI', 0.0)))
+        poa_stop_ideal_raw = float(row.get('POA_stop_ideal', poa_drive_raw))
+        poa_stop_raw = poa_drive_raw + args.stop_tilt_fraction * (poa_stop_ideal_raw - poa_drive_raw)
+        poa_control_stop_raw = poa_drive_raw + args.control_stop_tilt_fraction * (
+            poa_stop_ideal_raw - poa_drive_raw
+        )
+        G_drive_poa = poa_drive_raw * args.solar_gain * args.poa_gain_drive
+        G_stop_poa = poa_stop_raw * args.solar_gain * args.poa_gain_stop
+        G_control_stop_poa = poa_control_stop_raw * args.solar_gain * args.poa_gain_stop
+        tcell_drive = float(row.get('Tcell_drive_C', row.get('Tcell_C', 40.0)))
+        tcell_stop_ideal = float(row.get('Tcell_stop_ideal_C', tcell_drive))
+        tcell_stop = tcell_drive + args.stop_tilt_fraction * (tcell_stop_ideal - tcell_drive)
+        tcell_control_stop = tcell_drive + args.control_stop_tilt_fraction * (
+            tcell_stop_ideal - tcell_drive
+        )
         return dict(
             G_raw=G_raw,
-            G_poa=G_raw * gain,
-            Tcell_C=float(row.get('Tcell_C', 40.0)),
+            G_drive_poa=G_drive_poa,
+            G_stop_poa=G_stop_poa,
+            G_control_stop_poa=G_control_stop_poa,
+            G_poa=G_drive_poa if drive else G_stop_poa,
+            Tcell_drive_C=tcell_drive,
+            Tcell_stop_C=tcell_stop,
+            Tcell_control_stop_C=tcell_control_stop,
+            Tcell_C=tcell_drive if drive else tcell_stop,
             Tamb_C=float(row.get('Tamb_C', 30.0)),
             headwind_ms=float(row.get('headwind_ms', 0.0)),
+            elevation_m=get_profile_val(route_profile, float(s_query_km or 0.0), 'elev_m', 0.0),
         )
+
+    def apply_stop_poa(env, *, control_stop=False):
+        irradiance_key = 'G_control_stop_poa' if control_stop else 'G_stop_poa'
+        temperature_key = 'Tcell_control_stop_C' if control_stop else 'Tcell_stop_C'
+        env['G_poa'] = float(env.get(irradiance_key, env.get('G_raw', env.get('G_poa', 0.0))))
+        env['Tcell_C'] = float(env.get(temperature_key, env.get('Tcell_C', env.get('Tamb_C', 30.0))))
+        env['panel_stop_mode'] = 'control_horizontal' if control_stop else 'camp_or_strategy_tilt'
+        return env
 
     def reference_speed_command(t_utc: datetime, s_now_km: float) -> float | None:
         if not ref_speed_tracking_enabled:
@@ -1644,12 +2280,16 @@ def main():
             return weather_value
         return get_profile_val(route_profile, s_query_km, 'headwind_ms', 0.0)
 
-    def integrate_stationary_duration(t_utc, z, Tb, s_km, dt_wait):
+    def integrate_stationary_duration(t_utc, z, Tb, s_km, dt_wait, *, control_stop=False):
         dt_wait = max(0.0, float(dt_wait))
         if dt_wait <= 0.0:
             return t_utc, z, Tb, 0.0
         slope_pct = get_profile_val(route_profile, s_km, 'slope_pct', 0.0)
-        dt_sample = integration_step_seconds()
+        dt_sample = choose_stationary_integration_step_seconds(
+            args.dt,
+            forecast_native_dt_sec,
+            stationary_prediction_step_sec,
+        )
         remaining = dt_wait
         t_cursor = t_utc
         z_cur = float(z)
@@ -1657,6 +2297,8 @@ def main():
         while remaining > 1.0e-9 and forecast_has_coverage(t_cursor):
             dt_local = min(dt_sample, remaining)
             env = forecast_at_time(t_cursor, s_km, drive=False)
+            if control_stop:
+                apply_stop_poa(env, control_stop=True)
             headwind_ms = resolved_headwind_ms(env, s_km)
             out = model.electrical_balance(
                 0.0,
@@ -1670,10 +2312,18 @@ def main():
                     is_driving=False,
                     irradiance_wm2=env['G_poa'],
                 ),
+                ambient_temp_c=env.get('Tamb_C'),
+                elevation_m=env.get('elevation_m', 0.0),
             )
             P_pack = float(out['P_pack'])
             loss_int = float(out['losses_int'])
-            z_cur = model.soc_step(z_cur, P_pack, dt_local)
+            z_cur = model.soc_step(
+                z_cur,
+                P_pack,
+                dt_local,
+                current_a=float(out['I']),
+                Tbat_C=Tb_cur,
+            )
             Tb_cur = Tb_cur + (dt_local / 1800.0) * (env['Tamb_C'] - Tb_cur) + (loss_int * dt_local) / 50000.0
             z_cur = float(np.clip(z_cur, p.soc_min, p.soc_max))
             Tb_cur = float(np.clip(Tb_cur, p.T_min, p.T_max))
@@ -1688,7 +2338,15 @@ def main():
         dt_wait = max(0.0, (t_start - t_utc).total_seconds())
         return integrate_stationary_duration(t_utc, z, Tb, s_km, dt_wait)
 
-    def mpc_solve_distance(t0_utc, s0_km, z0, Tb0, v0_kmh, v_init=None):
+    def mpc_solve_distance(
+        t0_utc,
+        s0_km,
+        z0,
+        Tb0,
+        v0_kmh,
+        v_init=None,
+        v_init_s_km=None,
+    ):
         horizon = build_upper_distance_horizon(
             mode=upper_horizon_mode,
             s0_km=s0_km,
@@ -1705,14 +2363,39 @@ def main():
         seg_s = np.array(horizon.seg_s_km, dtype=float)
         Np = int(len(ds_seq))
         if Np <= 0:
-            return v0_kmh, [{'v_kmh': v0_kmh, 'dt_sec': args.dt}], np.array([v0_kmh], dtype=float)
+            return (
+                v0_kmh,
+                [{'v_kmh': v0_kmh, 'dt_sec': args.dt}],
+                np.array([v0_kmh], dtype=float),
+                np.array([float(s0_km)], dtype=float),
+            )
 
         v_min_solver = max(0.1, float(upper_vmin_kmh))
         ctrl_s = np.array(horizon.ctrl_s_km, dtype=float)
+        ctrl_s_abs = absolute_control_distances(s0_km, ctrl_s)
         Nc = int(len(ctrl_s))
 
-        if v_init is not None and len(v_init) == Nc:
+        if (
+            v_init is not None
+            and v_init_s_km is not None
+            and len(v_init) == len(v_init_s_km)
+        ):
+            x0 = shift_upper_policy_warm_start(
+                v_init_s_km,
+                v_init,
+                ctrl_s_abs,
+                minimum_speed_kmh=v_min_solver,
+                maximum_speed_kmh=v_max_kmh,
+            )
+        elif v_init is not None and len(v_init) == Nc:
             x0 = np.array(v_init, dtype=float)
+        elif initial_upper_policy_df is not None and not initial_upper_policy_df.empty:
+            x0 = np.interp(
+                ctrl_s_abs,
+                initial_upper_policy_df['s_km'].to_numpy(dtype=float),
+                initial_upper_policy_df['v_kmh'].to_numpy(dtype=float),
+            )
+            x0 = np.clip(x0, v_min_solver, v_max_kmh)
         else:
             x0 = np.array([v_max_kmh] * Nc, dtype=float)
         bounds = [(v_min_solver, v_max_kmh)] * Nc
@@ -1752,7 +2435,11 @@ def main():
                 best_v = float(np.clip(v_prev_seed, vmin_local, vmax_local))
                 best_score = float("inf")
                 for v_test in candidate_grid:
-                    out = model.electrical_balance(v_test / 3.6, slope_pct, z_seed, Tb_seed, env['G_poa'], env['Tcell_C'], headwind_ms=headwind_ms)
+                    out = model.electrical_balance(
+                        v_test / 3.6, slope_pct, z_seed, Tb_seed, env['G_poa'], env['Tcell_C'],
+                        headwind_ms=headwind_ms, ambient_temp_c=env.get('Tamb_C'),
+                        elevation_m=env.get('elevation_m', 0.0),
+                    )
                     p_pack = float(out['P_pack'])
                     score = abs(p_pack) + 0.35 * ((float(v_test) - float(v_prev_seed)) ** 2)
                     if score < best_score:
@@ -1763,13 +2450,65 @@ def main():
                     ds_ctrl = max(0.0, float(ctrl_s[idx_ctrl + 1] - ctrl_s[idx_ctrl]))
                 else:
                     ds_ctrl = max(float(ds_seq[-1]), float(upper_ds_km))
-                dt_seed = ds_ctrl / max(best_v, 1.0e-3) * 3600.0
-                out = model.electrical_balance(best_v / 3.6, slope_pct, z_seed, Tb_seed, env['G_poa'], env['Tcell_C'], headwind_ms=headwind_ms)
-                z_seed = float(np.clip(model.soc_step(z_seed, float(out['P_pack']), dt_seed), p.soc_min, p.soc_max))
-                Tb_seed = float(np.clip(Tb_seed + (dt_seed / 1800.0) * (env['Tamb_C'] - Tb_seed) + (float(out['losses_int']) * dt_seed) / 50000.0, p.T_min, p.T_max))
-                t_seed = t_seed + timedelta(seconds=dt_seed)
-                s_seed += ds_ctrl
-                v_prev_seed = best_v
+                target_s_km = s_seed + ds_ctrl
+                crossed_stops = [
+                    stop
+                    for stop in stop_queue
+                    if s_seed + 1.0e-9 < float(stop.get('s_km', 0.0)) <= target_s_km + 1.0e-9
+                ]
+                stop_by_distance = {
+                    float(stop.get('s_km', 0.0)): stop for stop in crossed_stops
+                }
+                seed_edges = sorted(set([*stop_by_distance, float(target_s_km)]))
+                stopped_in_chunk = False
+                for edge_s_km in seed_edges:
+                    ds_leg_km = max(0.0, float(edge_s_km) - s_seed)
+                    if ds_leg_km > 1.0e-9:
+                        dt_seed = ds_leg_km / max(best_v, 1.0e-3) * 3600.0
+                        env_leg = forecast_at_time(t_seed, s_seed, drive=True)
+                        slope_leg = average_profile(
+                            route_profile, s_seed, edge_s_km, 'slope_pct', 0.0
+                        )
+                        headwind_leg = resolved_headwind_ms(env_leg, s_seed)
+                        out = model.electrical_balance(
+                            best_v / 3.6,
+                            slope_leg,
+                            z_seed,
+                            Tb_seed,
+                            env_leg['G_poa'],
+                            env_leg['Tcell_C'],
+                            headwind_ms=headwind_leg,
+                            ambient_temp_c=env_leg.get('Tamb_C'),
+                            elevation_m=env_leg.get('elevation_m', 0.0),
+                        )
+                        z_seed = float(np.clip(model.soc_step(
+                            z_seed,
+                            float(out['P_pack']),
+                            dt_seed,
+                            current_a=float(out['I']),
+                            Tbat_C=Tb_seed,
+                        ), p.soc_min, p.soc_max))
+                        Tb_seed = float(np.clip(
+                            Tb_seed + (dt_seed / 1800.0) * (env_leg['Tamb_C'] - Tb_seed)
+                            + (float(out['losses_int']) * dt_seed) / 50000.0,
+                            p.T_min,
+                            p.T_max,
+                        ))
+                        t_seed += timedelta(seconds=dt_seed)
+                        s_seed = float(edge_s_km)
+                    stop = stop_by_distance.get(float(edge_s_km))
+                    if stop is not None:
+                        dwell_sec = max(0.0, float(stop.get('dwell_sec', stop.get('dwell_s', 0.0))))
+                        t_seed, z_seed, Tb_seed, dwell_done = integrate_stationary_duration(
+                            t_seed,
+                            z_seed,
+                            Tb_seed,
+                            s_seed,
+                            dwell_sec,
+                            control_stop=True,
+                        )
+                        stopped_in_chunk = stopped_in_chunk or dwell_done > 1.0e-9
+                v_prev_seed = 0.0 if stopped_in_chunk else best_v
             return np.array(u_seed, dtype=float)
 
         selected_prediction = {}
@@ -1853,12 +2592,15 @@ def main():
                                 Tb,
                                 s_km,
                                 dwell_sec,
+                                control_stop=True,
                             )
                             dt_wait += dwell_done
                             predicted_stop_idx += 1
                     t_utc, z, Tb, schedule_wait = step_wait(t_utc, z, Tb, s_km)
                     dt_wait += schedule_wait
                     elapsed_plan_sec += dt_wait
+                    if dt_wait > 1.0e-9:
+                        v_prev = 0.0
                     if capture_trace and dt_wait > 1.0e-9:
                         prediction_trace.append(
                             {
@@ -1920,8 +2662,14 @@ def main():
                             ds_chunk_km = stop_s_km - s_km
                     dt_travel = ds_chunk_km / v_k * 3600.0
                     env = forecast_at_time(t_utc, s_km, drive=True)
-                    slope_pct = get_profile_val(route_profile, s_km, 'slope_pct', 0.0)
+                    slope_pct = average_profile(
+                        route_profile, s_km, s_km + ds_chunk_km, 'slope_pct', 0.0
+                    )
                     headwind_ms = resolved_headwind_ms(env, s_km)
+                    kinetic_delta_wh = 0.5 * p.m * (
+                        (v_k / 3.6) ** 2 - (v_prev / 3.6) ** 2
+                    ) / 3600.0
+                    inertial_power_w = kinetic_delta_wh * 3600.0 / max(dt_travel, 1.0e-9)
                     out = model.electrical_balance(
                         v_k / 3.6,
                         slope_pct,
@@ -1930,6 +2678,9 @@ def main():
                         env['G_poa'],
                         env['Tcell_C'],
                         headwind_ms=headwind_ms,
+                        inertial_power_w=inertial_power_w,
+                        ambient_temp_c=env.get('Tamb_C'),
+                        elevation_m=env.get('elevation_m', 0.0),
                     )
                     I = float(out['I'])
                     V = float(out['V'])
@@ -1938,18 +2689,24 @@ def main():
                     loss_int = float(out['losses_int'])
                     loss_line = float(out.get('losses_line', 0.0))
                     P_mech_wheel = float(out.get('P_mech_wheel', 0.0))
-                    kinetic_step_wh = 0.5 * p.m * max(
-                        0.0,
-                        (v_k / 3.6) ** 2 - (v_prev / 3.6) ** 2,
-                    ) / 3600.0
-                    z_next_raw = model.soc_step(z, P_pack, dt_travel)
+                    kinetic_step_wh = max(0.0, kinetic_delta_wh)
+                    z_next_raw = model.soc_step(
+                        z,
+                        P_pack,
+                        dt_travel,
+                        current_a=I,
+                        Tbat_C=Tb,
+                    )
                     min_predicted_soc = min(min_predicted_soc, float(z_next_raw))
                     soc_violation_sq += max(0.0, float(term_soc_min) - float(z_next_raw)) ** 2
                     # At the upper bound the MPPT/battery controller curtails PV;
                     # excess available solar is not a mission infeasibility.
                     z_next = float(np.clip(z_next_raw, p.soc_min, p.soc_max))
                     Tb_next = Tb + (dt_travel / 1800.0) * (env['Tamb_C'] - Tb) + (loss_int * dt_travel) / 50000.0
-                    forces = model.resistive_forces(v_k / 3.6, slope_pct, headwind_ms=headwind_ms)
+                    forces = model.resistive_forces(
+                        v_k / 3.6, slope_pct, headwind_ms=headwind_ms,
+                        ambient_temp_c=env.get('Tamb_C'), elevation_m=env.get('elevation_m', 0.0),
+                    )
                     if schedule is not None and soc_day_end_target > 0.0:
                         win = schedule.current_drive_window(t_utc)
                         if win is not None:
@@ -2032,6 +2789,8 @@ def main():
                                 'slope_pct': float(slope_pct),
                                 'headwind_ms': float(headwind_ms),
                                 'P_pv': float(P_pv),
+                                'P_road_load': float(out.get('P_road_load', 0.0)),
+                                'P_inertia': float(out.get('P_inertia', 0.0)),
                                 'P_pack': float(P_pack),
                                 'I': float(I),
                                 'V': float(V),
@@ -2085,29 +2844,66 @@ def main():
                 f"best={payload.get('best_fun', '')}"
             )
 
-        u_seq, solve_info = hybrid_bounded_minimize(
-            cost,
-            x0,
-            bounds,
-            maxiter=int(upper_max_iter),
-            structured_seeds=[("balance_seed", build_balance_seed())],
-            cem_enabled=bool(upper_global_search_enabled),
-            cem_mode=upper_global_search_mode,
-            cem_generations=int(upper_cem_generations),
-            cem_population=int(upper_cem_population),
-            cem_elite=int(upper_cem_elite),
-            local_refine_topk=int(upper_local_refine_topk),
-            rng_seed=int(max(0.0, round(s0_km * 10.0))),
-            shgo_samples=int(upper_shgo_samples),
-            shgo_iters=int(upper_shgo_iters),
-            cert_grid_levels=int(upper_cert_grid_levels),
-            cert_grid_values=[float(value) for value in upper_cert_grid_values],
-            cert_max_evaluations=int(upper_cert_max_evaluations),
-            cert_workers=int(upper_cert_workers),
-            progress_callback=save_solver_progress,
-            cert_progress_interval=int(cfg.get('mpc', {}).get('upper_cert_progress_interval', 25)),
-        )
+        if upper_lock_initial_policy:
+            if initial_upper_policy_df is None or initial_upper_policy_df.empty:
+                raise ValueError('mpc.upper_lock_initial_policy requires paths.initial_upper_policy_csv')
+            u_seq = np.asarray(x0, dtype=float)
+            solve_info = {
+                'success': True,
+                'method': 'locked_external_policy',
+                'label': 'mesh_validation_policy',
+                'message': 'optimization intentionally bypassed for fixed-policy mesh validation',
+                # The common trace pass below evaluates this fixed policy once.
+                # Re-evaluating here doubles the 100 m full-course replay cost.
+                'fun': float('nan'),
+                'nit': 0,
+                'cem_used': False,
+                'shgo_used': False,
+                'shgo_nfev': 0,
+                'shgo_local_minima': 0,
+                'discrete_global_proof': False,
+                'discrete_grid_levels': 0,
+                'discrete_grid_values': [],
+                'discrete_grid_candidates': 0,
+                'discrete_grid_nonfinite': 0,
+                'discrete_grid_best_fun': float('inf'),
+                'discrete_grid_best_x': [],
+                'deterministic_seed_candidates': 1,
+                'deterministic_seed_nonfinite': 0,
+                'finite_library_candidates': 1,
+                'selected_x': u_seq.tolist(),
+                'selected_no_worse_than_grid': False,
+                'finite_library_global_proof': False,
+                'continuous_global_proof': False,
+                'certificate_scope': 'fixed-policy mesh validation only',
+                'candidates_evaluated': 1,
+            }
+        else:
+            u_seq, solve_info = hybrid_bounded_minimize(
+                cost,
+                x0,
+                bounds,
+                maxiter=int(upper_max_iter),
+                structured_seeds=[("balance_seed", build_balance_seed())],
+                cem_enabled=bool(upper_global_search_enabled),
+                cem_mode=upper_global_search_mode,
+                cem_generations=int(upper_cem_generations),
+                cem_population=int(upper_cem_population),
+                cem_elite=int(upper_cem_elite),
+                local_refine_topk=int(upper_local_refine_topk),
+                rng_seed=int(max(0.0, round(s0_km * 10.0))),
+                shgo_samples=int(upper_shgo_samples),
+                shgo_iters=int(upper_shgo_iters),
+                cert_grid_levels=int(upper_cert_grid_levels),
+                cert_grid_values=[float(value) for value in upper_cert_grid_values],
+                cert_max_evaluations=int(upper_cert_max_evaluations),
+                cert_workers=int(upper_cert_workers),
+                progress_callback=save_solver_progress,
+                cert_progress_interval=int(cfg.get('mpc', {}).get('upper_cert_progress_interval', 25)),
+            )
         selected_cost_recheck = cost(np.asarray(u_seq, dtype=float), capture_trace=True)
+        if upper_lock_initial_policy:
+            solve_info['fun'] = float(selected_cost_recheck)
         prediction_trace_rows = list(selected_prediction.pop('trace', []))
         prediction_trace_path = checkpoint_base.with_name(
             f"upper_selected_prediction_trace_{int(round(float(s0_km) * 1000.0)):010d}.csv"
@@ -2230,7 +3026,7 @@ def main():
             t_utc = t_utc + timedelta(seconds=dt_travel)
             s_km += ds_step_km
         v0 = float(segments[0]['v_kmh']) if segments else v0_kmh
-        return v0, segments, u_seq
+        return v0, segments, u_seq, ctrl_s_abs
 
     def propagate_execution_step(
         cmd_kmh,
@@ -2242,15 +3038,16 @@ def main():
         force_stop=False,
         race_distance_km=None,
         max_elapsed_sec=None,
+        env_provider=None,
     ):
-        nonlocal exec_sim_time_sec, exec_target_kmh, v_exec
+        nonlocal exec_sim_time_sec, exec_polarization_v, exec_target_kmh, v_exec
         slope_pct = float(env['slope_pct'])
         headwind_ms = float(env['headwind_ms'])
         step_sec = max(1.0e-6, float(args.dt))
         if max_elapsed_sec is not None:
             step_sec = min(step_sec, max(1.0e-6, float(max_elapsed_sec)))
         cmd_kmh = float(np.clip(cmd_kmh, 0.0, v_max_kmh))
-        if race_distance_km is not None and s0_km >= (float(race_distance_km) - 1.0e-9):
+        if race_distance_km is not None and s0_km >= (float(race_distance_km) - DISTANCE_EPS_KM):
             return z0, Tb0, float(race_distance_km), {
                 'elapsed_sec': 0.0,
                 'v_exec_kmh': 0.0,
@@ -2258,71 +3055,14 @@ def main():
                 'v_exec_ms': 0.0,
                 'out': {},
                 'forces': {},
+                'substeps': [],
             }
-        if not exec_model_enabled:
-            v_exec = cmd_kmh
-            step_sec_eff = limit_step_duration_to_distance(step_sec, v_exec, s0_km, race_distance_km)
-            if step_sec_eff <= 1.0e-9:
-                return z0, Tb0, min(float(s0_km), float(race_distance_km)), {
-                    'elapsed_sec': 0.0,
-                    'v_exec_kmh': float(v_exec),
-                    'v_exec_target_kmh': float(cmd_kmh),
-                    'v_exec_ms': float(v_exec / 3.6),
-                    'out': {},
-                    'forces': {},
-                }
-            v_ms = v_exec / 3.6
-            out = model.electrical_balance(
-                v_ms,
-                slope_pct,
-                z0,
-                Tb0,
-                env['G_poa'],
-                env['Tcell_C'],
-                headwind_ms=headwind_ms,
-                aux_power_w=env.get('aux_power_w'),
-            )
-            loss_int = float(out['losses_int'])
-            z1 = model.soc_step(
-                z0,
-                float(out['P_pack']),
-                step_sec_eff,
-                current_a=float(out['I']),
-                Tbat_C=Tb0,
-            )
-            Tb1 = Tb0 + (step_sec_eff / 1800.0) * (env['Tamb_C'] - Tb0) + (loss_int * step_sec_eff) / 50000.0
-            z1 = float(np.clip(z1, model.p.soc_min, model.p.soc_max))
-            Tb1 = float(np.clip(Tb1, model.p.T_min, model.p.T_max))
-            s1 = s0_km + v_exec * (step_sec_eff / 3600.0)
-            if race_distance_km is not None:
-                s1 = min(float(race_distance_km), float(s1))
-            forces = model.resistive_forces(v_ms, slope_pct, headwind_ms=headwind_ms)
-            return z1, Tb1, s1, {
-                'elapsed_sec': float(step_sec_eff),
-                'v_exec_kmh': float(v_exec),
-                'v_exec_target_kmh': float(cmd_kmh),
-                'v_exec_ms': float(v_ms),
-                'out': out,
-                'forces': forces,
-            }
-
-        if force_stop or cmd_kmh <= 0.1:
-            exec_delay_queue.clear()
-            exec_delay_queue.append((exec_sim_time_sec, 0.0))
-        else:
-            exec_delay_queue.append((exec_sim_time_sec + exec_reaction_delay_sec, cmd_kmh))
-
-        z = float(z0)
-        Tb = float(Tb0)
-        s = float(s0_km)
-        remaining = step_sec
-        elapsed_sec = 0.0
-        sum_v_exec_dt = 0.0
-        sum_v_target_dt = 0.0
         out_metric_keys = (
-            'P_pv_raw', 'P_pv', 'eta_panel', 'eta_mppt', 'P_aux',
-            'P_mech', 'P_mech_wheel', 'P_dc_to_drv', 'P_reg_to_dc',
-            'P_pack', 'I', 'V', 'OCV', 'Rint', 'Rline', 'Rpolarization', 'Rtotal',
+            'P_pv_raw', 'P_pv_unlimited', 'P_pv_limit_loss', 'P_pv',
+            'eta_panel', 'eta_mppt', 'P_aux',
+            'P_road_load', 'P_inertia', 'P_mech', 'P_mech_wheel', 'P_dc_to_drv', 'P_reg_to_dc',
+            'P_pack', 'I', 'V', 'OCV', 'Rint', 'Rline', 'Rpolarization',
+            'polarization_v', 'polarization_tau_sec', 'Rtotal', 'Rsteady',
             'iv_discriminant', 'eta_charge', 'losses_int', 'losses_rint', 'losses_line', 'losses_polarization',
             'eff_drv', 'eff_reg', 'torque_drive_nm', 'torque_regen_nm',
             'omega_motor_radps', 'omega_wheel_radps',
@@ -2331,35 +3071,89 @@ def main():
             'F_aero', 'F_roll', 'F_grade', 'F_total', 'theta',
             'v_rel_ms', 'normal_force_n', 'Crr_eff', 'slope_scaled_pct',
         )
+
+        if exec_model_enabled:
+            if force_stop or cmd_kmh <= 0.1:
+                exec_delay_queue.clear()
+                exec_delay_queue.append((exec_sim_time_sec, 0.0))
+            else:
+                exec_delay_queue.append((exec_sim_time_sec + exec_reaction_delay_sec, cmd_kmh))
+
+        z = float(z0)
+        Tb = float(Tb0)
+        s = float(s0_km)
+        remaining = step_sec
+        elapsed_sec = 0.0
+        sum_v_exec_dt = 0.0
+        sum_v_target_dt = 0.0
         sum_metrics = {key: 0.0 for key in out_metric_keys + force_metric_keys}
+        substeps = []
 
         while remaining > 1.0e-9:
-            if race_distance_km is not None and s >= (float(race_distance_km) - 1.0e-9):
+            if race_distance_km is not None and s >= (float(race_distance_km) - DISTANCE_EPS_KM):
                 s = float(race_distance_km)
                 break
             dt_sub = min(exec_inner_dt_sec, remaining)
-            while exec_delay_queue and float(exec_delay_queue[0][0]) <= exec_sim_time_sec + 1.0e-9:
-                _, delayed_cmd = exec_delay_queue.popleft()
-                exec_target_kmh = float(np.clip(delayed_cmd, 0.0, v_max_kmh))
-            v_exec = float(exec_limiter.update(exec_target_kmh, now=exec_sim_time_sec))
-            dt_sub = limit_step_duration_to_distance(dt_sub, v_exec, s, race_distance_km)
+            v_previous_kmh = float(v_exec)
+            if exec_model_enabled:
+                while exec_delay_queue and float(exec_delay_queue[0][0]) <= exec_sim_time_sec + 1.0e-9:
+                    _, delayed_cmd = exec_delay_queue.popleft()
+                    exec_target_kmh = float(np.clip(delayed_cmd, 0.0, v_max_kmh))
+                v_exec, dt_sub = advance_rate_limiter_to_distance_boundary(
+                    exec_limiter,
+                    exec_target_kmh,
+                    start_time_sec=exec_sim_time_sec,
+                    step_sec=dt_sub,
+                    s0_km=s,
+                    distance_limit_km=race_distance_km,
+                )
+                v_exec, stop_snapped = snap_execution_stop_speed_kmh(
+                    v_exec,
+                    exec_target_kmh,
+                    stop_requested=bool(force_stop or cmd_kmh <= 0.1),
+                    deadband_kmh=exec_deadband_kmh,
+                    quantize_step_kmh=exec_quantize_step_kmh,
+                )
+                if stop_snapped:
+                    exec_limiter.reset(0.0, now=exec_sim_time_sec + dt_sub)
+            else:
+                exec_target_kmh = float(cmd_kmh)
+                v_exec = float(cmd_kmh)
+                dt_sub = limit_step_duration_to_distance(dt_sub, v_exec, s, race_distance_km)
             if dt_sub <= 1.0e-9:
                 if race_distance_km is not None:
                     s = min(float(race_distance_km), float(s))
                 break
+            env_sub = env_provider(elapsed_sec, s) if env_provider is not None else env
+            slope_pct = float(env_sub['slope_pct'])
+            headwind_ms = float(env_sub['headwind_ms'])
             v_ms = v_exec / 3.6
+            v_previous_ms = v_previous_kmh / 3.6
+            acceleration_ms2 = (v_ms - v_previous_ms) / max(dt_sub, 1.0e-9)
+            kinetic_delta_j = 0.5 * model.p.m * (v_ms * v_ms - v_previous_ms * v_previous_ms)
+            inertial_power_w = kinetic_delta_j / max(dt_sub, 1.0e-9)
+            z_before = float(z)
+            Tb_before = float(Tb)
+            s_before = float(s)
             out = model.electrical_balance(
                 v_ms,
                 slope_pct,
                 z,
                 Tb,
-                env['G_poa'],
-                env['Tcell_C'],
+                env_sub['G_poa'],
+                env_sub['Tcell_C'],
                 headwind_ms=headwind_ms,
-                aux_power_w=env.get('aux_power_w'),
+                aux_power_w=env_sub.get('aux_power_w'),
+                inertial_power_w=inertial_power_w,
+                ambient_temp_c=env_sub.get('Tamb_C'),
+                elevation_m=env_sub.get('elevation_m', 0.0),
+                battery_polarization_v=exec_polarization_v,
             )
             loss_int = float(out['losses_int'])
-            forces = model.resistive_forces(v_ms, slope_pct, headwind_ms=headwind_ms)
+            forces = model.resistive_forces(
+                v_ms, slope_pct, headwind_ms=headwind_ms,
+                ambient_temp_c=env_sub.get('Tamb_C'), elevation_m=env_sub.get('elevation_m', 0.0),
+            )
             z = model.soc_step(
                 z,
                 float(out['P_pack']),
@@ -2367,12 +3161,20 @@ def main():
                 current_a=float(out['I']),
                 Tbat_C=Tb,
             )
-            Tb = Tb + (dt_sub / 1800.0) * (env['Tamb_C'] - Tb) + (loss_int * dt_sub) / 50000.0
+            r1_ohm = float(model.R_polarization(Tb_before, z_before))
+            tau_sec = float(model.polarization_tau(Tb_before, z_before))
+            alpha_polarization = math.exp(-dt_sub / max(tau_sec, 1.0e-9))
+            exec_polarization_v = float(
+                alpha_polarization * exec_polarization_v
+                + (1.0 - alpha_polarization) * r1_ohm * float(out['I'])
+            )
+            Tb = Tb + (dt_sub / 1800.0) * (env_sub['Tamb_C'] - Tb) + (loss_int * dt_sub) / 50000.0
             z = float(np.clip(z, model.p.soc_min, model.p.soc_max))
             Tb = float(np.clip(Tb, model.p.T_min, model.p.T_max))
             s += v_exec * (dt_sub / 3600.0)
             if race_distance_km is not None:
-                s = min(float(race_distance_km), float(s))
+                race_distance = float(race_distance_km)
+                s = race_distance if s >= race_distance - DISTANCE_EPS_KM else min(race_distance, float(s))
             elapsed_sec += dt_sub
             sum_v_exec_dt += v_exec * dt_sub
             sum_v_target_dt += exec_target_kmh * dt_sub
@@ -2380,6 +3182,24 @@ def main():
                 sum_metrics[key] += float(out.get(key, 0.0)) * dt_sub
             for key in force_metric_keys:
                 sum_metrics[key] += float(forces.get(key, 0.0)) * dt_sub
+            substeps.append({
+                'elapsed_from_step_sec': float(elapsed_sec - dt_sub),
+                'dt_sec': float(dt_sub),
+                'z_start': z_before,
+                'z_end': float(z),
+                'Tb_start': Tb_before,
+                'Tb_end': float(Tb),
+                's_start_km': s_before,
+                's_end_km': float(s),
+                'v_cmd_kmh': float(cmd_kmh),
+                'v_exec_kmh': float(v_exec),
+                'v_exec_previous_kmh': float(v_previous_kmh),
+                'v_exec_target_kmh': float(exec_target_kmh),
+                'acceleration_ms2': float(acceleration_ms2),
+                'out': dict(out),
+                'forces': dict(forces),
+                'env': dict(env_sub),
+            })
             exec_sim_time_sec += dt_sub
             remaining -= dt_sub
 
@@ -2393,7 +3213,176 @@ def main():
             'v_exec_ms': float((sum_v_exec_dt / denom) / 3.6),
             'out': avg_out,
             'forces': avg_forces,
+            'substeps': substeps,
         }
+
+    def write_execution_detail(
+        substep,
+        outer_time_utc,
+        *,
+        drive_now,
+        hard_stop,
+        upper_speed_cmd_kmh,
+        speed_safety_override_active,
+        soc_guard_intervened,
+        plan_id,
+        outer_step_index,
+        outer_step_dt_sec,
+        outer_boundary_reason,
+    ):
+        nonlocal lower_command_index, detail_min_soc
+        nonlocal soc_guard_intervention_rows, soc_guard_intervention_sec
+        dt_sub = float(substep['dt_sec'])
+        step_time_utc = outer_time_utc + timedelta(seconds=float(substep['elapsed_from_step_sec']))
+        step_end_utc = step_time_utc + timedelta(seconds=dt_sub)
+        out_sub = substep['out']
+        forces_sub = substep['forces']
+        env_sub = substep['env']
+        z_start = float(substep['z_start'])
+        z_end = float(substep['z_end'])
+        s_start = float(substep['s_start_km'])
+        s_end = float(substep['s_end_km'])
+        v_cmd_sub = float(substep['v_cmd_kmh'])
+        v_exec_sub = float(substep['v_exec_kmh'])
+        v_exec_previous_sub = float(substep.get('v_exec_previous_kmh', v_exec_sub))
+        v_target_sub = float(substep['v_exec_target_kmh'])
+        v_exec_ms_sub = v_exec_sub / 3.6
+        acceleration_ms2_sub = float(substep.get('acceleration_ms2', 0.0))
+
+        energy_fields = {}
+        for power_key in energy_power_keys:
+            label = power_key[2:] if power_key.startswith('P_') else power_key
+            value_wh = float(out_sub.get(power_key, 0.0)) * dt_sub / 3600.0
+            cumulative_energy_wh[power_key] += value_wh
+            energy_fields[f'E_{label}_step_Wh'] = value_wh
+            energy_fields[f'E_{label}_cumulative_Wh'] = cumulative_energy_wh[power_key]
+
+        lower_command_index += 1
+        if soc_guard_intervened:
+            soc_guard_intervention_rows += 1
+            soc_guard_intervention_sec += dt_sub
+        detail_min_soc = min(detail_min_soc, z_start, z_end)
+        detail_tracking_errors.append(abs(v_cmd_sub - v_exec_sub))
+        torque_drive_nm = float(out_sub.get('torque_drive_nm', 0.0))
+        row = {
+            'lower_command_index': int(lower_command_index),
+            'outer_step_index': int(outer_step_index),
+            'time_utc': step_time_utc.isoformat(),
+            'time_end_utc': step_end_utc.isoformat(),
+            'time_local': step_time_utc.astimezone(detail_local_tz).isoformat(),
+            'step_dt_sec': dt_sub,
+            'detail_target_dt_sec': detail_interval_sec,
+            'detail_step_kind': (
+                'lower_command_cycle'
+                if abs(dt_sub - detail_interval_sec) <= 1.0e-9
+                else 'boundary_remainder'
+            ),
+            'lower_command_rate_hz': 1.0 / max(dt_sub, 1.0e-9),
+            'outer_step_requested_dt_sec': float(args.dt),
+            'outer_step_actual_dt_sec': float(outer_step_dt_sec),
+            'outer_step_boundary_reason': str(outer_boundary_reason or 'planner_step_complete'),
+            'is_drive_window': bool(drive_now),
+            'is_forced_stop': bool(hard_stop),
+            'plan_id': int(plan_id),
+            's_km': s_start,
+            's_end_km': s_end,
+            'ds_step_km': s_end - s_start,
+            'upper_speed_cmd_kmh': float(upper_speed_cmd_kmh),
+            'speed_safety_override_active': bool(speed_safety_override_active),
+            'soc_guard_intervened': bool(soc_guard_intervened),
+            'lower_reference_target_kmh': v_target_sub,
+            'lower_speed_cmd_kmh': v_exec_sub,
+            'v_cmd_kmh': v_cmd_sub,
+            'v_exec_kmh': v_exec_sub,
+            'v_exec_previous_kmh': v_exec_previous_sub,
+            'v_exec_target_kmh': v_target_sub,
+            'v_cmd_ms': v_cmd_sub / 3.6,
+            'v_exec_ms': v_exec_ms_sub,
+            'acceleration_ms2': acceleration_ms2_sub,
+            'soc': z_start,
+            'soc_end': z_end,
+            'usable_battery_start_Wh': max(0.0, (z_start - model.p.soc_min) * model.p.E_nom_Wh),
+            'usable_battery_end_Wh': max(0.0, (z_end - model.p.soc_min) * model.p.E_nom_Wh),
+            'battery_energy_used_step_Wh': float(out_sub.get('P_pack', 0.0)) * dt_sub / 3600.0,
+            'battery_charge_used_step_Ah': (z_start - z_end) * float(model.p.Q_nom_Ah),
+            'soc_state_definition': 'charge' if float(model.p.Q_nom_Ah) > 0.0 else 'energy',
+            'Tb_C': float(substep['Tb_start']),
+            'Tb_end_C': float(substep['Tb_end']),
+            'slope_pct': float(env_sub.get('slope_pct', 0.0)),
+            'slope_scaled_pct': float(forces_sub.get('slope_scaled_pct', env_sub.get('slope_pct', 0.0))),
+            'headwind_ms': float(env_sub.get('headwind_ms', 0.0)),
+            'v_rel_ms': float(forces_sub.get('v_rel_ms', v_exec_ms_sub + env_sub.get('headwind_ms', 0.0))),
+            'G_raw': float(env_sub.get('G_raw', env_sub.get('G_poa', 0.0))),
+            'G_drive_poa': float(env_sub.get('G_drive_poa', env_sub.get('G_raw', 0.0))),
+            'G_stop_poa': float(env_sub.get('G_stop_poa', env_sub.get('G_raw', 0.0))),
+            'G_control_stop_poa': float(env_sub.get('G_control_stop_poa', env_sub.get('G_raw', 0.0))),
+            'G_poa': float(env_sub.get('G_poa', 0.0)),
+            'Tamb_C': float(env_sub.get('Tamb_C', 30.0)),
+            'Tcell_drive_C': float(env_sub.get('Tcell_drive_C', env_sub.get('Tcell_C', 40.0))),
+            'Tcell_stop_C': float(env_sub.get('Tcell_stop_C', env_sub.get('Tcell_C', 40.0))),
+            'Tcell_control_stop_C': float(env_sub.get('Tcell_control_stop_C', env_sub.get('Tcell_C', 40.0))),
+            'Tcell_C': float(env_sub.get('Tcell_C', 40.0)),
+            'panel_stop_mode': str(env_sub.get('panel_stop_mode', 'drive')),
+            'P_pv_raw': float(out_sub.get('P_pv_raw', 0.0)),
+            'P_pv_unlimited': float(out_sub.get('P_pv_unlimited', out_sub.get('P_pv', 0.0))),
+            'P_pv_limit_loss': float(out_sub.get('P_pv_limit_loss', 0.0)),
+            'eta_panel': float(out_sub.get('eta_panel', 0.0)),
+            'eta_mppt': float(out_sub.get('eta_mppt', 0.0)),
+            'P_pv': float(out_sub.get('P_pv', 0.0)),
+            'P_solar_w': float(out_sub.get('P_pv', 0.0)),
+            'P_aux': float(out_sub.get('P_aux', 0.0)),
+            'P_road_load': float(out_sub.get('P_road_load', 0.0)),
+            'P_inertia': float(out_sub.get('P_inertia', 0.0)),
+            'P_mech': float(out_sub.get('P_mech', 0.0)),
+            'P_mech_wheel': float(out_sub.get('P_mech_wheel', 0.0)),
+            'P_dc_to_drv': float(out_sub.get('P_dc_to_drv', 0.0)),
+            'P_reg_to_dc': float(out_sub.get('P_reg_to_dc', 0.0)),
+            'P_pack': float(out_sub.get('P_pack', 0.0)),
+            'P_vehicle_load_w': (
+                float(out_sub.get('P_dc_to_drv', 0.0))
+                - float(out_sub.get('P_reg_to_dc', 0.0))
+                + float(out_sub.get('P_aux', 0.0))
+            ),
+            'P_net_battery_w': float(out_sub.get('P_pack', 0.0)),
+            'P_battery_terminal': float(out_sub.get('I', 0.0)) * float(out_sub.get('V', 0.0)),
+            'power_balance_residual_W': float(out_sub.get('P_pack', 0.0)) - float(out_sub.get('I', 0.0)) * float(out_sub.get('V', 0.0)),
+            'I': float(out_sub.get('I', 0.0)),
+            'V': float(out_sub.get('V', 0.0)),
+            'OCV': float(out_sub.get('OCV', 0.0)),
+            'Rint': float(out_sub.get('Rint', 0.0)),
+            'Rline': float(out_sub.get('Rline', 0.0)),
+            'Rpolarization': float(out_sub.get('Rpolarization', 0.0)),
+            'battery_polarization_v': float(out_sub.get('polarization_v', 0.0)),
+            'battery_polarization_tau_sec': float(out_sub.get('polarization_tau_sec', 0.0)),
+            'Rtotal': float(out_sub.get('Rtotal', 0.0)),
+            'Rsteady': float(out_sub.get('Rsteady', out_sub.get('Rtotal', 0.0))),
+            'iv_discriminant': float(out_sub.get('iv_discriminant', 0.0)),
+            'eta_charge': float(out_sub.get('eta_charge', 1.0)),
+            'losses_int': float(out_sub.get('losses_int', 0.0)),
+            'losses_rint': float(out_sub.get('losses_rint', 0.0)),
+            'losses_line': float(out_sub.get('losses_line', 0.0)),
+            'losses_polarization': float(out_sub.get('losses_polarization', 0.0)),
+            'eff_drv': float(out_sub.get('eff_drv', 0.0)),
+            'eff_reg': float(out_sub.get('eff_reg', 0.0)),
+            'torque_drive_nm': torque_drive_nm,
+            'torque_regen_nm': float(out_sub.get('torque_regen_nm', 0.0)),
+            'omega_motor_radps': float(out_sub.get('omega_motor_radps', 0.0)),
+            'omega_wheel_radps': float(out_sub.get('omega_wheel_radps', 0.0)),
+            'drive_mode_selected': model.select_drive_mode(v_exec_ms_sub, torque_drive_nm),
+            'F_aero': float(forces_sub.get('F_aero', 0.0)),
+            'F_roll': float(forces_sub.get('F_roll', 0.0)),
+            'F_grade': float(forces_sub.get('F_grade', 0.0)),
+            'F_total': float(forces_sub.get('F_total', 0.0)),
+            'normal_force_n': float(forces_sub.get('normal_force_n', 0.0)),
+            'theta_rad': float(forces_sub.get('theta', 0.0)),
+            'Crr_eff': float(forces_sub.get('Crr_eff', model.p.Crr)),
+            'elevation_m': float(env_sub.get('elevation_m', 0.0)),
+            'air_density_kgm3': float(forces_sub.get('air_density_kgm3', model.p.rho)),
+        }
+        row.update(energy_fields)
+        row.update(detail_static)
+        detail_stream.write(row)
+        return row
 
     while s_km < race_km and forecast_has_coverage(sim_t):
         k = time_to_index(sim_t)
@@ -2417,18 +3406,48 @@ def main():
                 slope_pct=get_profile_val(route_profile, s_km, 'slope_pct', 0.0),
                 Tamb_C=float(env_j.get('Tamb_C', 30.0)),
                 headwind_ms=float(env_j.get('headwind_ms', 0.0)),
+                elevation_m=float(env_j.get('elevation_m', 0.0)),
             ))
 
         ref_v_cmd = reference_speed_command(sim_t, s_km)
         if ref_v_cmd is not None:
             v_cmd = float(ref_v_cmd)
         elif upper_mode == 'distance':
+            control_stop_state_now = bool(
+                stop_timer > 0.0
+                or (
+                    next_stop_idx < len(stop_queue)
+                    and s_km
+                    >= float(stop_queue[next_stop_idx].get('s_km', race_km))
+                    - DISTANCE_EPS_KM
+                )
+            )
             need_plan = plan_segments is None
             if not need_plan and upper_replan_km > 0.0 and (s_km - last_plan_s_km) >= upper_replan_km:
                 need_plan = True
             if not need_plan and upper_replan_sec > 0.0:
                 if (sim_t - last_plan_time).total_seconds() >= upper_replan_sec:
                     need_plan = True
+            if (
+                not need_plan
+                and upper_replan_soc_delta > 0.0
+                and abs(float(z) - last_plan_soc) >= upper_replan_soc_delta
+            ):
+                need_plan = True
+            if (
+                not need_plan
+                and upper_replan_tb_delta_c > 0.0
+                and abs(float(Tb) - last_plan_tb_c) >= upper_replan_tb_delta_c
+            ):
+                need_plan = True
+            if (
+                not need_plan
+                and upper_replan_on_stop_transition
+                and bool(last_plan_control_stop)
+                and not control_stop_state_now
+            ):
+                need_plan = True
+            last_plan_control_stop = control_stop_state_now
             if not need_plan and plan_segments is not None:
                 idx = plan_segment_index(plan_segments, s_km)
                 if idx < 0 or s_km >= float(plan_segments[-1].get('s_end_km', s_km)):
@@ -2442,12 +3461,20 @@ def main():
             ):
                 need_plan = False
             if need_plan:
-                v_cmd, plan_segments, last_upper_ctrl = mpc_solve_distance(
-                    sim_t, s_km, z, Tb, v_cmd, v_init=last_upper_ctrl
+                v_cmd, plan_segments, last_upper_ctrl, last_upper_ctrl_s_km = mpc_solve_distance(
+                    sim_t,
+                    s_km,
+                    z,
+                    Tb,
+                    v_cmd,
+                    v_init=last_upper_ctrl,
+                    v_init_s_km=last_upper_ctrl_s_km,
                 )
                 plan_s0_km = float(s_km)
                 last_plan_s_km = float(s_km)
                 last_plan_time = sim_t
+                last_plan_soc = float(z)
+                last_plan_tb_c = float(Tb)
                 plan_id += 1
                 if plan_segments is not None:
                     for idx, seg in enumerate(plan_segments):
@@ -2472,6 +3499,8 @@ def main():
                 soc_finish_target, soc_finish_tol, w_soc_progress, w_soc_terminal, race_km,
                 soc_day_end_target, soc_day_end_tol, w_soc_day_track
             )
+
+        upper_speed_cmd_kmh = float(v_cmd)
 
         # schedule-based clamp
         hard_stop = False
@@ -2512,14 +3541,28 @@ def main():
 
         # control stop dwell
         if next_stop_idx < len(stop_queue) and s_km >= float(stop_queue[next_stop_idx].get('s_km', 0.0)):
-            stop_timer = max(stop_timer, float(stop_queue[next_stop_idx].get('dwell_sec', 1800.0)))
+            stop_item = stop_queue[next_stop_idx]
+            open_utc = parse_utc_arg(stop_item.get('window_open_utc', ''))
+            open_wait_sec = (
+                max(0.0, (open_utc - sim_t).total_seconds())
+                if open_utc is not None
+                else 0.0
+            )
+            stop_timer = max(
+                stop_timer,
+                open_wait_sec + float(stop_item.get('dwell_sec', 1800.0)),
+            )
             next_stop_idx += 1
         control_stop_active = stop_timer > 0.0
+        if control_stop_active:
+            last_plan_control_stop = True
         if control_stop_active:
             v_cmd = 0.0
             hard_stop = True
 
+        speed_before_soc_guard_kmh = float(v_cmd)
         v_cmd = soc_guard_speed(model, v_cmd, z, Tb, s_km, data[0], route_profile, soc_guard_mode, soc_guard_margin)
+        soc_guard_intervened = abs(float(v_cmd) - speed_before_soc_guard_kmh) > 1.0e-9
         if (
             execution_soc_trajectory_guard_enabled
             and (not hard_stop)
@@ -2546,45 +3589,73 @@ def main():
                     v_cmd = soc_day_guard_speed(model, v_cmd, z, Tb, s_km, data[0], route_profile, soc_line, soc_day_end_tol)
         if hard_stop:
             v_cmd = 0.0
+        speed_safety_override_active = abs(float(v_cmd) - upper_speed_cmd_kmh) > 1.0e-9
 
         # Apply POA gain based on actual stop/drive state
         if schedule is not None:
             limits = schedule.speed_limits(sim_t)
             if limits is not None and limits[1] <= 0.0:
-                data[0]['G_poa'] = float(data[0].get('G_raw', data[0]['G_poa'])) * args.poa_gain_stop
-        if v_cmd <= 0.1 or stop_timer > 0.0:
-            data[0]['G_poa'] = float(data[0].get('G_raw', data[0]['G_poa'])) * args.poa_gain_stop
+                apply_stop_poa(data[0], control_stop=False)
+        if stop_timer > 0.0:
+            apply_stop_poa(data[0], control_stop=True)
+        elif v_cmd <= 0.1 and drive_now:
+            # A short unscheduled halt does not provide time for array tilting.
+            apply_stop_poa(data[0], control_stop=True)
 
         s_step_km = float(s_km)
         z_step = float(z)
         Tb_step = float(Tb)
         execution_distance_limit_km = float(race_km)
+        execution_distance_boundary_reason = 'race_finish'
         if plan_segments is not None:
             active_plan_idx = plan_segment_index(plan_segments, s_km)
             if active_plan_idx >= 0:
                 active_plan_end_km = float(plan_segments[active_plan_idx].get('s_end_km', race_km))
                 if active_plan_end_km > s_km + 1.0e-9:
-                    execution_distance_limit_km = min(execution_distance_limit_km, active_plan_end_km)
+                    if active_plan_end_km < execution_distance_limit_km:
+                        execution_distance_limit_km = active_plan_end_km
+                        execution_distance_boundary_reason = 'upper_plan_segment_end'
         if next_stop_idx < len(stop_queue):
             next_stop_km = float(stop_queue[next_stop_idx].get('s_km', race_km))
             if next_stop_km > s_km + 1.0e-9:
-                execution_distance_limit_km = min(execution_distance_limit_km, next_stop_km)
+                if next_stop_km < execution_distance_limit_km:
+                    execution_distance_limit_km = next_stop_km
+                    execution_distance_boundary_reason = 'control_stop_arrival'
         execution_time_limit_sec = float(args.dt)
+        execution_time_boundary_reason = 'planner_step_complete'
         if control_stop_active:
-            execution_time_limit_sec = min(execution_time_limit_sec, max(1.0e-6, float(stop_timer)))
+            stop_limit_sec = max(1.0e-6, float(stop_timer))
+            if stop_limit_sec < execution_time_limit_sec:
+                execution_time_limit_sec = stop_limit_sec
+                execution_time_boundary_reason = 'control_stop_dwell_end'
         if drive_now and schedule is not None:
             current_window = schedule.current_drive_window(sim_t)
             if current_window is not None:
-                execution_time_limit_sec = min(
-                    execution_time_limit_sec,
-                    max(1.0e-6, (current_window[1] - sim_t).total_seconds()),
-                )
+                window_limit_sec = max(1.0e-6, (current_window[1] - sim_t).total_seconds())
+                if window_limit_sec < execution_time_limit_sec:
+                    execution_time_limit_sec = window_limit_sec
+                    execution_time_boundary_reason = 'drive_window_end'
         elif schedule is not None:
             next_drive_start = schedule.next_drive_start(sim_t)
-            execution_time_limit_sec = min(
-                execution_time_limit_sec,
-                max(1.0e-6, (next_drive_start - sim_t).total_seconds()),
+            window_limit_sec = max(1.0e-6, (next_drive_start - sim_t).total_seconds())
+            if window_limit_sec < execution_time_limit_sec:
+                execution_time_limit_sec = window_limit_sec
+                execution_time_boundary_reason = 'drive_window_start'
+        def execution_env_provider(elapsed_from_step_sec, s_query_km):
+            sub_time = sim_t + timedelta(seconds=float(elapsed_from_step_sec))
+            sub_drive = schedule.is_drive_time(sub_time) if schedule is not None else True
+            env_sub = forecast_at_time(sub_time, s_query_km, drive=sub_drive)
+            env_sub['slope_pct'] = get_profile_val(route_profile, s_query_km, 'slope_pct', 0.0)
+            env_sub['aux_power_w'] = model.scheduled_auxiliary_power(
+                is_driving=sub_drive,
+                irradiance_wm2=env_sub.get('G_poa', 0.0),
             )
+            if stop_timer > 0.0:
+                apply_stop_poa(env_sub, control_stop=True)
+            elif (hard_stop or v_cmd <= 0.1) and sub_drive:
+                apply_stop_poa(env_sub, control_stop=True)
+            return env_sub
+
         z, Tb, s_km, exec_metrics = propagate_execution_step(
             v_cmd,
             z,
@@ -2594,8 +3665,19 @@ def main():
             force_stop=hard_stop,
             race_distance_km=execution_distance_limit_km,
             max_elapsed_sec=execution_time_limit_sec,
+            env_provider=execution_env_provider,
         )
         step_elapsed_sec = float(max(exec_metrics.get('elapsed_sec', args.dt), 0.0))
+        outer_boundary_reason = 'planner_step_complete'
+        if step_elapsed_sec + 1.0e-9 < float(args.dt):
+            reached_distance_boundary = abs(float(s_km) - float(execution_distance_limit_km)) <= 1.0e-6
+            reached_time_boundary = abs(step_elapsed_sec - float(execution_time_limit_sec)) <= 1.0e-6
+            if reached_distance_boundary:
+                outer_boundary_reason = execution_distance_boundary_reason
+            elif reached_time_boundary:
+                outer_boundary_reason = execution_time_boundary_reason
+            else:
+                outer_boundary_reason = 'integration_boundary_remainder'
         if control_stop_active:
             stop_timer = max(0.0, float(stop_timer) - step_elapsed_sec)
         s_km = min(float(s_km), float(race_km))
@@ -2607,101 +3689,69 @@ def main():
         v_exec_step_kmh = float(exec_metrics['v_exec_kmh'])
         v_exec_target_step_kmh = float(exec_metrics['v_exec_target_kmh'])
         v_exec_step_ms = float(exec_metrics['v_exec_ms'])
-        step_energy_wh = {}
-        for power_key in energy_power_keys:
-            label = power_key[2:] if power_key.startswith('P_') else power_key
-            value_wh = float(out.get(power_key, 0.0)) * step_elapsed_sec / 3600.0
-            step_energy_wh[f'E_{label}_step_Wh'] = value_wh
-            cumulative_energy_wh[power_key] += value_wh
-            step_energy_wh[f'E_{label}_cumulative_Wh'] = cumulative_energy_wh[power_key]
+        last_detail_row = None
+        for substep in exec_metrics.get('substeps', []):
+            last_detail_row = write_execution_detail(
+                substep,
+                sim_t,
+                drive_now=drive_now,
+                hard_stop=hard_stop,
+                upper_speed_cmd_kmh=upper_speed_cmd_kmh,
+                speed_safety_override_active=speed_safety_override_active,
+                soc_guard_intervened=soc_guard_intervened,
+                plan_id=plan_id,
+                outer_step_index=len(log) + 1,
+                outer_step_dt_sec=step_elapsed_sec,
+                outer_boundary_reason=outer_boundary_reason,
+            )
+        if last_detail_row is not None:
+            # Keep only one row per outer planner step for the lightweight HTML report.
+            detail_log.append(last_detail_row)
 
-        torque_drive_nm = float(out.get('torque_drive_nm', 0.0))
-        detail_row = {
-            'time_utc': sim_t.isoformat(),
-            'time_end_utc': (sim_t + timedelta(seconds=step_elapsed_sec)).isoformat(),
-            'step_dt_sec': step_elapsed_sec,
-            'is_drive_window': bool(drive_now),
-            'is_forced_stop': bool(hard_stop),
-            'plan_id': int(plan_id),
-            's_km': s_step_km,
-            's_end_km': float(s_km),
-            'ds_step_km': float(s_km - s_step_km),
-            'v_cmd_kmh': float(v_cmd),
-            'v_exec_kmh': v_exec_step_kmh,
-            'v_exec_target_kmh': v_exec_target_step_kmh,
-            'v_cmd_ms': float(v_cmd / 3.6),
-            'v_exec_ms': v_exec_step_ms,
-            'soc': z_step,
-            'soc_end': float(z),
-            'usable_battery_start_Wh': max(0.0, (z_step - model.p.soc_min) * model.p.E_nom_Wh),
-            'usable_battery_end_Wh': max(0.0, (z - model.p.soc_min) * model.p.E_nom_Wh),
-            'battery_energy_used_step_Wh': float(out.get('P_pack', 0.0)) * step_elapsed_sec / 3600.0,
-            'battery_charge_used_step_Ah': float(z_step - z) * float(model.p.Q_nom_Ah),
-            'soc_state_definition': 'charge' if float(model.p.Q_nom_Ah) > 0.0 else 'energy',
-            'Tb_C': Tb_step,
-            'Tb_end_C': float(Tb),
-            'slope_pct': float(data[0]['slope_pct']),
-            'slope_scaled_pct': float(forces.get('slope_scaled_pct', data[0]['slope_pct'])),
-            'headwind_ms': float(data[0]['headwind_ms']),
-            'v_rel_ms': float(forces.get('v_rel_ms', v_exec_step_ms + data[0]['headwind_ms'])),
-            'G_raw': float(data[0].get('G_raw', data[0]['G_poa'])),
-            'G_poa': float(data[0]['G_poa']),
-            'Tamb_C': float(data[0]['Tamb_C']),
-            'Tcell_C': float(data[0]['Tcell_C']),
-            'P_pv_raw': float(out.get('P_pv_raw', 0.0)),
-            'eta_panel': float(out.get('eta_panel', 0.0)),
-            'eta_mppt': float(out.get('eta_mppt', 0.0)),
-            'P_pv': float(out.get('P_pv', 0.0)),
-            'P_aux': float(out.get('P_aux', 0.0)),
-            'P_mech': float(out.get('P_mech', 0.0)),
-            'P_mech_wheel': float(out.get('P_mech_wheel', 0.0)),
-            'P_dc_to_drv': float(out.get('P_dc_to_drv', 0.0)),
-            'P_reg_to_dc': float(out.get('P_reg_to_dc', 0.0)),
-            'P_pack': float(out.get('P_pack', 0.0)),
-            'P_battery_terminal': float(out.get('I', 0.0)) * float(out.get('V', 0.0)),
-            'power_balance_residual_W': float(out.get('P_pack', 0.0)) - float(out.get('I', 0.0)) * float(out.get('V', 0.0)),
-            'I': float(out.get('I', 0.0)),
-            'V': float(out.get('V', 0.0)),
-            'OCV': float(out.get('OCV', 0.0)),
-            'Rint': float(out.get('Rint', 0.0)),
-            'Rline': float(out.get('Rline', 0.0)),
-            'Rpolarization': float(out.get('Rpolarization', 0.0)),
-            'Rtotal': float(out.get('Rtotal', 0.0)),
-            'iv_discriminant': float(out.get('iv_discriminant', 0.0)),
-            'eta_charge': float(out.get('eta_charge', 1.0)),
-            'losses_int': float(out.get('losses_int', 0.0)),
-            'losses_rint': float(out.get('losses_rint', 0.0)),
-            'losses_line': float(out.get('losses_line', 0.0)),
-            'losses_polarization': float(out.get('losses_polarization', 0.0)),
-            'eff_drv': float(out.get('eff_drv', 0.0)),
-            'eff_reg': float(out.get('eff_reg', 0.0)),
-            'torque_drive_nm': torque_drive_nm,
-            'torque_regen_nm': float(out.get('torque_regen_nm', 0.0)),
-            'omega_motor_radps': float(out.get('omega_motor_radps', 0.0)),
-            'omega_wheel_radps': float(out.get('omega_wheel_radps', 0.0)),
-            'drive_mode_selected': model.select_drive_mode(v_exec_step_ms, torque_drive_nm),
-            'F_aero': float(forces.get('F_aero', 0.0)),
-            'F_roll': float(forces.get('F_roll', 0.0)),
-            'F_grade': float(forces.get('F_grade', 0.0)),
-            'F_total': float(forces.get('F_total', 0.0)),
-            'normal_force_n': float(forces.get('normal_force_n', 0.0)),
-            'theta_rad': float(forces.get('theta', 0.0)),
-            'Crr_eff': float(forces.get('Crr_eff', model.p.Crr)),
-        }
-        detail_row.update(step_energy_wh)
-        detail_row.update(detail_static)
-        detail_log.append(detail_row)
-
-        log.append([sim_t.isoformat(), s_km, v_cmd, v_exec_step_kmh, z, Tb, data[0]['G_poa'], data[0]['Tamb_C'], data[0]['headwind_ms']])
+        log.append([
+            sim_t.isoformat(),
+            (sim_t + timedelta(seconds=step_elapsed_sec)).isoformat(),
+            float(args.dt),
+            step_elapsed_sec,
+            outer_boundary_reason,
+            'end_of_outer_step',
+            s_km,
+            v_cmd,
+            v_exec_step_kmh,
+            z,
+            Tb,
+            data[0]['G_poa'],
+            data[0]['Tamb_C'],
+            data[0]['headwind_ms'],
+        ])
         # plan_log is appended only when a new plan is generated
         sim_t += timedelta(seconds=step_elapsed_sec)
 
-        if s_km >= (race_km - 1.0e-9):
+        if s_km >= (race_km - DISTANCE_EPS_KM):
+            s_km = float(race_km)
             break
 
     t_end = time.perf_counter()
     ensure_parent_dir(args.out_csv)
-    out_df = pd.DataFrame(log, columns=['time_utc', 's_km', 'v_cmd_kmh', 'v_exec_kmh', 'soc', 'Tb_C', 'G_poa', 'Tamb_C', 'headwind_ms'])
+    out_df = pd.DataFrame(
+        log,
+        columns=[
+            'time_utc',
+            'time_end_utc',
+            'outer_step_requested_dt_sec',
+            'outer_step_actual_dt_sec',
+            'outer_step_boundary_reason',
+            'state_sample_semantics',
+            's_km',
+            'v_cmd_kmh',
+            'v_exec_kmh',
+            'soc',
+            'Tb_C',
+            'G_poa',
+            'Tamb_C',
+            'headwind_ms',
+        ],
+    )
     tzname = str(args.forecast_time_tz or 'UTC')
     try:
         local_tz = ZoneInfo(tzname) if tzname.upper() != 'UTC' else ZoneInfo('UTC')
@@ -2711,19 +3761,11 @@ def main():
     except Exception:
         pass
     out_df.to_csv(args.out_csv, index=False)
+    detail_stream.close()
     if detail_log:
-        detail_csv = args.out_detail_csv or args.out_csv.replace('.csv', '_detail.csv')
         detail_df = pd.DataFrame(detail_log)
-        try:
-            tzname = str(args.forecast_time_tz or 'UTC')
-            local_tz = ZoneInfo(tzname) if tzname.upper() != 'UTC' else ZoneInfo('UTC')
-            detail_df['time_local'] = pd.to_datetime(
-                detail_df['time_utc'], format='mixed', utc=True, errors='coerce'
-            ).dt.tz_convert(local_tz)
-        except Exception:
-            pass
-        ensure_parent_dir(detail_csv)
-        detail_df.to_csv(detail_csv, index=False)
+    else:
+        detail_df = pd.DataFrame()
     if upper_mode == 'distance':
         plan_csv = args.out_plan_csv or args.out_csv.replace('.csv', '_upper_plan.csv')
         plan_df = pd.DataFrame(
@@ -2763,20 +3805,20 @@ def main():
         with open(args.resolved_yaml, 'w', encoding='utf-8') as f:
             yaml.safe_dump(resolved_payload, f, sort_keys=False, allow_unicode=True)
 
-    finish_reached = bool(s_km >= (race_km - 1.0e-9))
+    finish_reached = bool(s_km >= (race_km - DISTANCE_EPS_KM))
     elapsed_hours = sim_elapsed_sec / 3600.0 if log else 0.0
     avg_speed_kmh = (s_km / elapsed_hours) if elapsed_hours > 0.0 else 0.0
-    if not detail_df.empty and 'v_exec_kmh' in detail_df.columns and 'v_cmd_kmh' in detail_df.columns:
-        tracking_err = (detail_df['v_cmd_kmh'].astype(float) - detail_df['v_exec_kmh'].astype(float)).abs()
-        mean_tracking_error_kmh = float(tracking_err.mean()) if len(tracking_err) else 0.0
-        p95_tracking_error_kmh = float(tracking_err.quantile(0.95)) if len(tracking_err) else 0.0
+    if detail_tracking_errors:
+        tracking_err = np.asarray(detail_tracking_errors, dtype=float)
+        mean_tracking_error_kmh = float(np.mean(tracking_err))
+        p95_tracking_error_kmh = float(np.quantile(tracking_err, 0.95))
     else:
         mean_tracking_error_kmh = 0.0
         p95_tracking_error_kmh = 0.0
     final_soc_value = float(out_df['soc'].iloc[-1]) if not out_df.empty else math.nan
     min_soc_value = float(out_df['soc'].min()) if not out_df.empty else math.nan
-    if not detail_df.empty and 'soc_end' in detail_df.columns:
-        min_soc_value = float(min(min_soc_value, float(detail_df['soc_end'].min())))
+    if detail_stream.row_count:
+        min_soc_value = float(min(min_soc_value, detail_min_soc))
     terminal_usable_energy_wh = (
         max(0.0, final_soc_value - float(model.p.soc_min)) * float(model.p.E_nom_Wh)
         if np.isfinite(final_soc_value) else math.nan
@@ -2835,13 +3877,17 @@ def main():
     prediction_execution_soc_tolerance = float(
         cfg.get('mpc', {}).get('prediction_execution_soc_tolerance', 0.005)
     )
-    selected_terminal_prediction = (
-        dict(upper_solve_log[-1].get('selected_prediction', {})) if upper_solve_log else {}
+    predicted_terminal_soc, latest_predicted_terminal_soc = terminal_soc_predictions(
+        upper_solve_log
     )
-    predicted_terminal_soc = float(selected_terminal_prediction.get('terminal_soc', math.nan))
     prediction_execution_terminal_soc_error = (
         float(final_soc_value - predicted_terminal_soc)
         if np.isfinite(final_soc_value) and np.isfinite(predicted_terminal_soc)
+        else math.nan
+    )
+    prediction_execution_latest_terminal_soc_error = (
+        float(final_soc_value - latest_predicted_terminal_soc)
+        if np.isfinite(final_soc_value) and np.isfinite(latest_predicted_terminal_soc)
         else math.nan
     )
     prediction_execution_sync_gate_pass = bool(
@@ -2864,13 +3910,28 @@ def main():
             else 'no exhaustive finite-grid certificate for every upper solve'
         )
     )
-    adoption_gate_pass = bool(
+    profile_path_for_validation = getattr(args, 'profile_path_resolved', '')
+    model_validation = evaluate_model_validation_gate(cfg, profile_path_for_validation)
+    require_model_validation_gate = bool(
+        cfg.get('simulation', {}).get('require_model_validation_gate', False)
+    )
+    if require_model_validation_gate and not bool(model_validation.get('gate_pass', False)):
+        model_warning = (
+            'vehicle-model independent-validation gate failed; planner results are conditional research outputs '
+            'and must not be adopted for production operation.'
+        )
+        warning = f'{warning} {model_warning}'.strip()
+    planner_adoption_gate_pass = bool(
         finish_reached
         and terminal_soc_target_met
         and mission_feasible_all
         and not failed_upper_solves
         and prediction_execution_sync_gate_pass
         and finite_library_global_all_proven
+    )
+    adoption_gate_pass = bool(
+        planner_adoption_gate_pass
+        and (not require_model_validation_gate or bool(model_validation.get('gate_pass', False)))
     )
     summary = {
         'profile_name': str(cfg.get('meta', {}).get('name', 'simulation')) if isinstance(cfg, dict) else 'simulation',
@@ -2899,7 +3960,7 @@ def main():
         'avg_speed_kmh': float(avg_speed_kmh),
         'elapsed_hours': float(elapsed_hours),
         'execution_model_enabled': bool(exec_model_enabled),
-        'execution_inner_dt_sec': float(exec_inner_dt_sec if exec_model_enabled else args.dt),
+        'execution_inner_dt_sec': float(exec_inner_dt_sec),
         'mean_tracking_error_kmh': float(mean_tracking_error_kmh),
         'p95_tracking_error_kmh': float(p95_tracking_error_kmh),
         'upper_solve_count': int(len(upper_solve_log)),
@@ -2913,9 +3974,16 @@ def main():
         'upper_finite_grid_nonfinite_total': finite_grid_nonfinite_total,
         'upper_finite_library_candidates_total': finite_library_candidates_total,
         'upper_predicted_terminal_soc': predicted_terminal_soc,
+        'upper_initial_predicted_terminal_soc': predicted_terminal_soc,
+        'upper_latest_nontrivial_predicted_terminal_soc': latest_predicted_terminal_soc,
         'prediction_execution_terminal_soc_error': prediction_execution_terminal_soc_error,
+        'prediction_execution_latest_terminal_soc_error': prediction_execution_latest_terminal_soc_error,
         'prediction_execution_soc_tolerance': prediction_execution_soc_tolerance,
         'prediction_execution_sync_gate_pass': prediction_execution_sync_gate_pass,
+        'planner_adoption_gate_pass': planner_adoption_gate_pass,
+        'require_model_validation_gate': require_model_validation_gate,
+        'model_validation': model_validation,
+        'model_validation_gate_pass': bool(model_validation.get('gate_pass', False)),
         'adoption_gate_pass': adoption_gate_pass,
         'upper_global_certificate_scope': certificate_scope,
         'global_optimality_statement': (
@@ -2930,11 +3998,18 @@ def main():
         'upper_solver_diagnostics': upper_solve_log,
         'cpu_sec': float(t_end - t_start),
         'rows': int(len(out_df)),
-        'detail_rows': int(len(detail_df)),
+        'detail_rows': int(detail_stream.row_count),
+        'detail_rate_hz': float(detail_rate_hz),
+        'detail_streamed': True,
+        'soc_guard_intervention_rows': int(soc_guard_intervention_rows),
+        'soc_guard_intervention_sec': float(soc_guard_intervention_sec),
+        'soc_guard_intervention_occurred': bool(soc_guard_intervention_rows > 0),
         'override_count': int(len(applied_overrides)),
         'overrides': applied_overrides,
         'out_csv': args.out_csv,
         'detail_csv': detail_csv,
+        'model_snapshot_id': model_snapshot_id,
+        'model_snapshot_yaml': model_snapshot_yaml,
         'plan_csv': plan_csv,
         'report_html': args.report_html,
         'resolved_yaml': args.resolved_yaml,
@@ -2958,14 +4033,14 @@ def main():
         print(f'avg_speed_kmh: {s_km / total_time_h:.2f}')
         print(f'min_soc: {out_df["soc"].min():.3f}')
         print(f'cpu_sec: {t_end - t_start:.2f}')
-        if s_km < (race_km - 1.0e-9):
+        if s_km < (race_km - DISTANCE_EPS_KM):
             print('WARN: finish not reached; plan is infeasible under current assumptions.')
 
 
 if __name__ == '__main__':
     try:
         main()
-    except BaseException:
+    except Exception:
         crash_path = ROOT / 'outputs' / 'solar_sim_last_crash.log'
         crash_path.parent.mkdir(parents=True, exist_ok=True)
         report = f"[{datetime.now(timezone.utc).isoformat()}]\n{traceback.format_exc()}\n"

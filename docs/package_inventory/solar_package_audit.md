@@ -1,12 +1,12 @@
 # Solar package static audit
 
-- Generated UTC: 2026-07-14T23:08:42.180545+00:00
-- Python files parsed: 69
-- PASS/WARN/ERROR: 41/0/0
+- Generated UTC: 2026-08-02T06:06:20.057745+00:00
+- Python files parsed: 72
+- PASS/WARN/ERROR: 31/0/0
 
 | Result | Check | Path | Detail |
 |---|---|---|---|
-| PASS | python_parse | . | 69 Python files parsed |
+| PASS | python_parse | . | 72 Python files parsed |
 | PASS | launch_entrypoint | mpc_solarcar/dashboard_node.py | dashboard_node -> mpc_solarcar.dashboard_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/distance_node.py | distance_node -> mpc_solarcar.distance_node:main |
 | PASS | launch_entrypoint | mpc_solarcar/gps_sim_node.py | gps_sim_node -> mpc_solarcar.gps_sim_node:main |
@@ -24,21 +24,11 @@
 | PASS | soc_contract | config/solar/bwsc_2027_demo.yaml | soc0=0.95 <= soc_max=1.0 |
 | PASS | aux_contract | config/solar/bwsc_2027_demo.yaml | driving/day-stop=0.0 W, night=0 W |
 | PASS | wifi_time_contract | config/solar/bwsc_2027_demo.yaml | UTC required; age/future/order gates enabled |
-| PASS | soc_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml | soc0=0.98 <= soc_max=0.98 |
-| PASS | aux_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml | driving/day-stop=20.896 W, night=0 W |
-| PASS | wifi_time_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml | UTC required; age/future/order gates enabled |
-| PASS | soc_state_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml | charge SoC with Q_nom_Ah=33.0 |
-| PASS | full_course_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile.yaml | full course=3026.9 km |
-| PASS | soc_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml | soc0=0.98 <= soc_max=0.98 |
-| PASS | aux_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml | driving/day-stop=20.896 W, night=0 W |
-| PASS | wifi_time_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml | UTC required; age/future/order gates enabled |
-| PASS | soc_state_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml | charge SoC with Q_nom_Ah=33.0 |
-| PASS | full_course_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_dcir_uncertain_terminal.yaml | full course=3026.9 km |
-| PASS | soc_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml | soc0=0.98 <= soc_max=0.98 |
-| PASS | aux_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml | driving/day-stop=20.896 W, night=0 W |
-| PASS | wifi_time_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml | UTC required; age/future/order gates enabled |
-| PASS | soc_state_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml | charge SoC with Q_nom_Ah=33.0 |
-| PASS | full_course_contract | project_packages/bwsc2025_fitted_mle13_grounded_segmented/profile_mle15_fastest_certified.yaml | full course=3026.9 km |
+| PASS | soc_contract | project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml | soc0=0.98 <= soc_max=0.98 |
+| PASS | aux_contract | project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml | driving/day-stop=21.021 W, night=0 W |
+| PASS | wifi_time_contract | project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml | UTC required; age/future/order gates enabled |
+| PASS | soc_state_contract | project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml | charge SoC with Q_nom_Ah=33.0 |
+| PASS | full_course_contract | project_packages/bwsc2025_fitted_mle35_expanded_grade_single_source/profile.yaml | full course=3026.9 km |
 | PASS | soc_contract | project_packages/bwsc2027_template/profile.yaml | soc0=0.95 <= soc_max=1.0 |
 | PASS | aux_contract | project_packages/bwsc2027_template/profile.yaml | driving/day-stop=0.0 W, night=0 W |
 | PASS | wifi_time_contract | project_packages/bwsc2027_template/profile.yaml | UTC required; age/future/order gates enabled |

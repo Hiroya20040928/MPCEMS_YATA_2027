@@ -1,0 +1,41 @@
+method: healthy-moving observed-PV effective/API irradiance ratio applied by historical
+  UTC time
+role: historical counterfactual replay only
+independent_forecast_validation_allowed: false
+spatial_assumption: one route-observation ratio is applied across each simultaneous
+  route grid slice
+post_observation_mean_reversion_hours: 3.0
+reference_array_gain_removed_from_weather_ratio: 0.712687
+runtime_array_gain_application_count: 1
+raw_weather_grid_csv: data/weather/bwsc2025_nominal_fullcourse_weather_grid.csv
+observed_replay_csv: data/observed/bwsc2025_observed_log_5s.csv
+corrected_weather_grid_csv: data/weather/bwsc2025_historical_pv_conditioned_weather_grid.csv
+grid_rows: 24696
+ratio_trace_rows: 243
+ratio_min: 0.47056145768706437
+ratio_median: 1.0
+ratio_max: 1.5
+raw_ghi_mean_wm2: 214.4949263038549
+corrected_ghi_mean_wm2: 233.24419100947512
+physical_radiation_limits_wm2:
+  GHI: 1200.0
+  DNI: 1400.0
+  DHI: 800.0
+  POA_drive: 1200.0
+  POA_stop_ideal: 1400.0
+physical_clip_counts:
+  GHI: 161
+  DNI: 47
+  DHI: 0
+  POA_drive: 161
+  POA_stop_ideal: 365
+physical_clip_count_total: 734
+limitations:
+- The correction uses vehicle PV telemetry and therefore is not an independent PV-map
+  validation target.
+- Cloud fields away from the actual vehicle trajectory are not observed; the same-time
+  spatial scaling is an explicit approximation.
+- After the last observation, the ratio exponentially returns to the independent API
+  value.
+- Latent effective irradiance is retained in *_effective_unclipped; ordinary radiation
+  columns are clipped to declared physical bounds before simulator use.

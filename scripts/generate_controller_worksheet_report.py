@@ -18,7 +18,7 @@ from mpc_solarcar.upper_cost import active_upper_cost_terms, load_upper_cost_con
 from mpc_solarcar.upper_horizon import build_upper_distance_horizon
 from tune_upper_planner_weights import upper_cost_specs
 
-DEFAULT_PROFILE = ROOT / "project_packages" / "bwsc2025_fitted_mle13_grounded_segmented" / "profile.yaml"
+DEFAULT_PROFILE = ROOT / "project_packages" / "bwsc2025_fitted_mle35_expanded_grade_single_source" / "profile.yaml"
 
 LITERATURE = [
     {

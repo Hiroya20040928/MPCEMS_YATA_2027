@@ -1,0 +1,1690 @@
+builder: generic_replay_mle
+manifest_yaml: data/identification/identification_manifest.yaml
+profile_yaml: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/profile_candidate.yaml
+active_maps:
+  drive_eff_map: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/drive_eff_map.csv
+  drive_map_eco: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/drive_eff_map_eco.csv
+  drive_map_power: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/drive_eff_map_power.csv
+  regen_eff_map: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/regen_eff_map.csv
+  regen_map_eco: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/regen_eff_map_eco.csv
+  regen_map_power: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/regen_eff_map_power.csv
+  panel_eff_map: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/panel_eff_map.csv
+  mppt_eff_map: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/mppt_eff_map.csv
+  rint_map: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/Rint_T_by_soc_fitted_grounded.csv
+  ocv_soc_map: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_maps/ocv_soc_curve.csv
+pv_fit:
+  panel_gain: 0.7126874667712837
+  tcell_gain_c_per_wm2: 0.015
+  objective: 3938.126731587322
+  solar_rmse_w: 103.80881134140328
+  irradiance_source: GHI_archive
+  operating_state: moving
+  sample_count: 2217
+  stop_tilt_fraction: 1.0
+  stop_solar_rmse_w: 194.6331297695508
+  stop_sample_count: 793
+battery_fit:
+  soc0: 0.9662187773809537
+  e_nom_wh: 3011.0
+  rint_scale: 0.9
+  r_line_ohm: 0.008289161703963996
+  eta_charge: 0.97
+  objective: 458.9013682572813
+  voltage_rmse_v: 3.191484842565963
+battery_dynamic_fit:
+  adopted: true
+  reason: bounded_1rc_improves_training_and_last_day_holdout_rmse
+  sample_count: 43687
+  training_sample_count: 38836
+  validation_sample_count: 4851
+  holdout_group: 6.0
+  r_polarization_ohm: 0.08425235095368058
+  tau_sec: 73.5950720077949
+  rmse_before_v: 0.8409039455346159
+  rmse_after_v: 0.7547581111052435
+  rmse_improvement_v: 0.0861458344293724
+  validation_rmse_before_v: 2.0248375867030384
+  validation_rmse_after_v: 1.9701064427084034
+  validation_rmse_ratio: 0.9729701066623563
+  validation_rmse_ratio_max: 1.0
+  method: bounded deterministic tau grid with closed-form least-squares Rp on earlier
+    race days; last race day is an untouched adoption holdout
+motion_fit:
+  cda: 0.1111671057430661
+  crr: 0.006262337589332216
+  p_aux_w: 21.02114698118174
+  grade_scale: 0.8307367736955957
+  drive_eff_scale: 1.0342955078067417
+  headwind_gain: 0.22880510958952904
+  objective: 8887.202811639361
+  power_rmse_w: 136.54865287382037
+  residual_sigma_w: 136.6237736444276
+  regen_utilization: 5.9608609865491405e-06
+  regen_sample_count: 333
+  regen_fit_rmse_w: 551.615820801028
+validation_metrics:
+  power_rmse_clean_w: 201.34428944860247
+  power_mae_clean_w: 112.62107204781442
+  power_rmse_all_w: 238.4873880331414
+  voltage_rmse_clean_v: 1.7540957306343465
+  voltage_mae_clean_v: 1.3745370369562777
+  voltage_rmse_all_v: 2.811542358684542
+  final_soc_pred: 0.48230086428852625
+  final_distance_km: 2831.0
+  power_rmse_fit_window_w: 106.97710942264996
+  power_mae_fit_window_w: 66.58740667570189
+  voltage_rmse_fit_window_v: 1.7208086741462107
+  power_residual_mean_60s_rmse_w: 141.13445019175072
+  power_residual_mean_120s_rmse_w: 111.7145144840921
+  power_residual_mean_300s_rmse_w: 81.41608496398058
+  power_residual_mean_600s_rmse_w: 68.40327920706655
+  moving_pv_rmse_w: 0.0
+  moving_pv_sample_count: 24916
+  energy_error_1km_rmse_wh: 4.3568043489221235
+  energy_error_1km_bias_wh: 0.6661065392986859
+  energy_error_5km_rmse_wh: 8.733386459941775
+  energy_error_5km_bias_wh: 0.45380442643330027
+  energy_error_10km_rmse_wh: 13.620643796483341
+  energy_error_10km_bias_wh: 0.1966673459147943
+  energy_error_25km_rmse_wh: 30.114252562062067
+  energy_error_25km_bias_wh: -1.1796883472849
+  retire_anchor_s_km: 2830.6887450570766
+  retire_anchor_voltage_obs_v: 88.35
+  retire_anchor_voltage_pred_v: 91.1104487455076
+  retire_anchor_soc_obs: 0.4347590883866299
+  retire_anchor_soc_pred: 0.4827342734555044
+  retire_anchor_soc_error: 0.04797518506887449
+  battery_conditional_power_rmse_clean_w: 201.34428944860247
+  battery_conditional_power_mae_clean_w: 112.62107204781442
+  battery_conditional_power_rmse_all_w: 238.4873880331414
+  battery_conditional_voltage_rmse_clean_v: 0.968187041575387
+  battery_conditional_voltage_mae_clean_v: 0.7620754654423797
+  battery_conditional_voltage_rmse_all_v: 2.4366745631599644
+  battery_conditional_final_soc_pred: 0.4409032979267047
+  battery_conditional_final_distance_km: 2831.0
+  battery_conditional_power_rmse_fit_window_w: 106.97710942264996
+  battery_conditional_power_mae_fit_window_w: 66.58740667570189
+  battery_conditional_voltage_rmse_fit_window_v: 0.9532271004293673
+  battery_conditional_power_residual_mean_60s_rmse_w: 141.13445019175072
+  battery_conditional_power_residual_mean_120s_rmse_w: 111.7145144840921
+  battery_conditional_power_residual_mean_300s_rmse_w: 81.41608496398058
+  battery_conditional_power_residual_mean_600s_rmse_w: 68.40327920706655
+  battery_conditional_moving_pv_rmse_w: 0.0
+  battery_conditional_moving_pv_sample_count: 24916
+  battery_conditional_energy_error_1km_rmse_wh: 4.3568043489221235
+  battery_conditional_energy_error_1km_bias_wh: 0.6661065392986859
+  battery_conditional_energy_error_5km_rmse_wh: 8.733386459941775
+  battery_conditional_energy_error_5km_bias_wh: 0.45380442643330027
+  battery_conditional_energy_error_10km_rmse_wh: 13.620643796483341
+  battery_conditional_energy_error_10km_bias_wh: 0.1966673459147943
+  battery_conditional_energy_error_25km_rmse_wh: 30.114252562062067
+  battery_conditional_energy_error_25km_bias_wh: -1.1796883472849
+  battery_conditional_retire_anchor_s_km: 2830.6887450570766
+  battery_conditional_retire_anchor_voltage_obs_v: 88.35
+  battery_conditional_retire_anchor_voltage_pred_v: 89.92444191323993
+  battery_conditional_retire_anchor_soc_obs: 0.4347590883866299
+  battery_conditional_retire_anchor_soc_pred: 0.4415798551657619
+  battery_conditional_retire_anchor_soc_error: 0.006820766779132015
+  battery_conditional_source: observed_pack_power_and_current
+  end_to_end_power_rmse_clean_w: 246.087581673775
+  end_to_end_power_mae_clean_w: 170.7719578407814
+  end_to_end_power_rmse_all_w: 279.06859124339485
+  end_to_end_voltage_rmse_clean_v: 2.1128822496987785
+  end_to_end_voltage_mae_clean_v: 1.6836366534320213
+  end_to_end_voltage_rmse_all_v: 3.1401220260627625
+  end_to_end_final_soc_pred: 0.492268354009247
+  end_to_end_final_distance_km: 2831.0
+  end_to_end_power_rmse_fit_window_w: 174.86322607860484
+  end_to_end_power_mae_fit_window_w: 127.4116114384525
+  end_to_end_voltage_rmse_fit_window_v: 2.080187581302905
+  end_to_end_power_residual_mean_60s_rmse_w: 194.53060667407644
+  end_to_end_power_residual_mean_120s_rmse_w: 169.71824586376079
+  end_to_end_power_residual_mean_300s_rmse_w: 141.88935008495193
+  end_to_end_power_residual_mean_600s_rmse_w: 127.12517261061724
+  end_to_end_moving_pv_rmse_w: 120.66358529479778
+  end_to_end_moving_pv_sample_count: 24916
+  end_to_end_energy_error_1km_rmse_wh: 85.32875626758714
+  end_to_end_energy_error_1km_bias_wh: -28.852437917287673
+  end_to_end_energy_error_5km_rmse_wh: 88.17707653478622
+  end_to_end_energy_error_5km_bias_wh: -28.69238582448581
+  end_to_end_energy_error_10km_rmse_wh: 91.18901720613884
+  end_to_end_energy_error_10km_bias_wh: -29.156835699354843
+  end_to_end_energy_error_25km_rmse_wh: 102.94368282053405
+  end_to_end_energy_error_25km_bias_wh: -31.237543720971875
+  end_to_end_retire_anchor_s_km: 2830.6887450570766
+  end_to_end_retire_anchor_voltage_obs_v: 88.35
+  end_to_end_retire_anchor_voltage_pred_v: 91.86358173716964
+  end_to_end_retire_anchor_soc_obs: 0.4347590883866299
+  end_to_end_retire_anchor_soc_pred: 0.4924477491047255
+  end_to_end_retire_anchor_soc_error: 0.057688660718095586
+  vehicle_fit_solar_source: measured_when_available
+  end_to_end_solar_source: weather_and_pv_model
+  battery_polarization_r_ohm: 0.08425235095368058
+  battery_polarization_tau_sec: 73.5950720077949
+  dcir_observation_count: 6550
+  dcir_observed_median_ohm: 0.166453265044814
+  dcir_observed_q10_ohm: 0.11627906976744018
+  dcir_observed_q90_ohm: 0.2192982456140351
+  dcir_fitted_25c_mid_soc_ohm: 0.15828916170396395
+  dcir_fitted_5s_with_polarization_ohm: 0.16382309577877613
+  solar_measurement_gain_to_pack: 0.9226130046278406
+  solar_measurement_calibration_sample_count: 11005
+  solar_measurement_calibration_accepted: true
+  pv_lodo_fold_count: 6
+  pv_lodo_moving_rmse_w: 131.80644482695715
+  pv_lodo_moving_sample_count: 26561
+  pv_lodo_deployed_stop_rmse_w: 185.89485716327638
+  pv_lodo_deployed_stop_sample_count: 12063
+validation_protocol:
+  vehicle_conditional_replay_csv: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/replay_validation.csv
+  battery_conditioned_replay_csv: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/replay_validation_battery_conditioned.csv
+  end_to_end_replay_csv: outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/replay_validation_end_to_end.csv
+  vehicle_fit_solar_source: measured_when_available
+  battery_conditioned_source: observed_pack_power_and_current
+  end_to_end_solar_source: independent_GHI_archive_and_moving_PV_model
+  restart_soc_anchor: median_of_valid_stationary_window
+terminal_anchor:
+  count: 6
+  s_km: 2831.0
+  time_utc: '2025-08-29T05:16:00Z'
+  voltage_v: 88.3
+  current_a: 6.3
+  temp_c: 11.266667
+  soc_target: 0.4347590883866299
+  soc_sigma: 0.0982157863448273
+  soc_evidence_min: 0.3322356991079173
+  soc_evidence_max: 0.5286672717975719
+  voltage_sigma_v: 1.5
+  notes:
+  - The three channels disagree by 19.64 percentage points, so 0.3356 must not be
+    forced as an exact terminal truth.
+  - The broad soc_sigma prevents the fit from hiding OCV/Rint or current-integration
+    error inside a falsely precise endpoint constraint.
+  - A rested multi-SoC pulse test and calibrated pack current integral are required
+    before this evidence interval can be narrowed.
+  source_documents:
+  - inputs/external_docs/bwsc2025_20260713/extracted/BWSC2025バッテリーSoC推測.txt
+  - inputs/external_docs/bwsc2025_20260713/extracted/報告会資料_2025_山下将矢_slides.txt
+  method: Uncertainty-aware fusion of the BWSC2025 battery analysis, observed end-state
+    voltage/current/temperature, and Day6 signed net-energy integration.
+  soc_target_basis: Unweighted center of loaded-voltage, team remaining-energy, and
+    Day6 net-energy channels; the interval, not the center alone, is authoritative.
+stage_anchors:
+- time_utc: '2025-08-24T08:42:35Z'
+  s_km: 535.0
+  voltage_v: 95.7
+  current_a: -0.295
+  temp_c: 31.763486111111114
+  soc_target: 0.6221574518561912
+  dwell_sec: 1470.0
+- time_utc: '2025-08-27T08:43:25Z'
+  s_km: 2088.0
+  voltage_v: 91.1
+  current_a: -1.01
+  temp_c: 16.651583333333335
+  soc_target: 0.4304466988266832
+  dwell_sec: 970.0
+- time_utc: '2025-08-28T08:18:50Z'
+  s_km: 2562.0
+  voltage_v: 89.5
+  current_a: -0.77
+  temp_c: 14.847266666666666
+  soc_target: 0.33282240920535644
+  dwell_sec: 1395.0
+day_metrics:
+- day: 1
+  distance_end_km: 535.0
+  final_soc_pred: 0.6859516052654628
+  power_rmse_clean_w: 307.87598798335864
+  voltage_rmse_clean_v: 1.5417140431002623
+  excluded_power_points: 218
+  excluded_voltage_points: 0
+- day: 2
+  distance_end_km: 1074.0
+  final_soc_pred: 0.2531402762622601
+  power_rmse_clean_w: 138.37672992741886
+  voltage_rmse_clean_v: 1.3818004815049159
+  excluded_power_points: 4490
+  excluded_voltage_points: 35
+- day: 3
+  distance_end_km: 1605.0
+  final_soc_pred: 0.2633077246102852
+  power_rmse_clean_w: 181.83799240855754
+  voltage_rmse_clean_v: 0.7387635320685179
+  excluded_power_points: 124
+  excluded_voltage_points: 6
+- day: 4
+  distance_end_km: 2088.0
+  final_soc_pred: 0.6476357081208487
+  power_rmse_clean_w: 161.90693913815608
+  voltage_rmse_clean_v: 2.621768129194045
+  excluded_power_points: 626
+  excluded_voltage_points: 0
+- day: 5
+  distance_end_km: 2562.0
+  final_soc_pred: 0.29544261790722315
+  power_rmse_clean_w: 166.252121289776
+  voltage_rmse_clean_v: 1.3160107289666743
+  excluded_power_points: 155
+  excluded_voltage_points: 0
+- day: 6
+  distance_end_km: 2831.0
+  final_soc_pred: 0.48230086428852625
+  power_rmse_clean_w: 172.7909425846208
+  voltage_rmse_clean_v: 2.4380390089014945
+  excluded_power_points: 1522
+  excluded_voltage_points: 192
+map_shape_fit:
+  panel_mppt_combined:
+    name: panel_mppt_combined
+    sample_count: 1967
+    reason: fitted
+    optimizer_success: true
+    optimizer_message: 'CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL'
+    global_log_gain: -0.01577547824218051
+    row_offsets:
+    - -0.007386725695571841
+    - -0.01729277329379974
+    - -0.025620805067175133
+    - -0.00447942978173583
+    - 0.025167895107679597
+    - 0.029611838730602944
+    col_offsets:
+    - -0.006229553929730206
+    - -0.008747097844770615
+    - 0.006811297677460551
+    - 0.00816535409704027
+    ratio_bounds: &id001
+    - 0.7
+    - 1.35
+    rmse_before: 106.21477446166976
+    rmse_after: 98.51412442350224
+    correction_min: 0.9510930459052841
+    correction_max: 1.022245537196273
+    adopted: true
+    adoption_reason: training_and_last_group_holdout_improved
+    holdout_group: 6.0
+    training_sample_count: 1967
+    validation_sample_count: 250
+    validation_rmse_before: 341.9775898913489
+    validation_rmse_after: 336.54996684466
+    validation_rmse_ratio: 0.9841287171816921
+    validation_rmse_ratio_max: 1.0
+  panel_eff_map:
+    name: panel_eff_map
+    sample_count: 1967
+    reason: shared_from_panel_mppt_combined
+    optimizer_success: true
+    optimizer_message: 'CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL'
+    global_log_gain: -0.013409156505853434
+    row_offsets:
+    - -0.0062787168412360645
+    - -0.014698857299729778
+    - -0.021777684307098862
+    - -0.0038075153144754553
+    - 0.021392710841527655
+    - 0.025170062921012502
+    col_offsets:
+    - -0.005295120840270675
+    - -0.007435033168055023
+    - 0.005789603025841469
+    - 0.006940550982484229
+    ratio_bounds: *id001
+    rmse_before: 106.21477446166976
+    rmse_after: 98.51412442350224
+    correction_min: 0.9510930459052841
+    correction_max: 1.022245537196273
+    adopted: true
+    adoption_reason: training_and_last_group_holdout_improved
+    holdout_group: 6.0
+    training_sample_count: 1967
+    validation_sample_count: 250
+    validation_rmse_before: 341.9775898913489
+    validation_rmse_after: 336.54996684466
+    validation_rmse_ratio: 0.9841287171816921
+    validation_rmse_ratio_max: 1.0
+    share_of_combined_log_correction: 0.85
+    identifiability_note: Race logs identify the total solar chain more strongly than
+      the panel/MPPT split; the combined correction is distributed with a strong panel-side
+      preference.
+  mppt_eff_map:
+    name: mppt_eff_map
+    sample_count: 1967
+    reason: shared_from_panel_mppt_combined
+    optimizer_success: true
+    optimizer_message: 'CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL'
+    global_log_gain: -0.002366321736327077
+    row_offsets:
+    - -0.0011080088543357763
+    - -0.0025939159940699614
+    - -0.003843120760076271
+    - -0.0006719144672603746
+    - 0.00377518426615194
+    - 0.004441775809590443
+    col_offsets:
+    - -0.000934433089459531
+    - -0.0013120646767155924
+    - 0.0010216946516190828
+    - 0.0012248031145560407
+    ratio_bounds: *id001
+    rmse_before: 106.21477446166976
+    rmse_after: 98.51412442350224
+    correction_min: 0.9510930459052841
+    correction_max: 1.022245537196273
+    adopted: true
+    adoption_reason: training_and_last_group_holdout_improved
+    holdout_group: 6.0
+    training_sample_count: 1967
+    validation_sample_count: 250
+    validation_rmse_before: 341.9775898913489
+    validation_rmse_after: 336.54996684466
+    validation_rmse_ratio: 0.9841287171816921
+    validation_rmse_ratio_max: 1.0
+    share_of_combined_log_correction: 0.15000000000000002
+    identifiability_note: Race logs identify the total solar chain more strongly than
+      the panel/MPPT split; the combined correction is distributed with a strong panel-side
+      preference.
+  drive_eff_map:
+    name: drive_eff_map
+    sample_count: 649
+    reason: fitted
+    optimizer_success: true
+    optimizer_message: 'CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL'
+    global_log_gain: -0.010116990263074187
+    row_offsets:
+    - 0.005157931516007451
+    - 0.004965974790854719
+    - 0.004479347501937937
+    - 0.00360514111505619
+    - 0.002035018140879489
+    - -0.0008211323044004267
+    - -0.005320805705565983
+    - -0.011673062096463599
+    - -0.018804948558592407
+    - -0.024328672198235486
+    - -0.004390967983891657
+    - 0.00016032557603212636
+    - 0.0031323795457514477
+    - 0.004247423625329199
+    - 0.004849574153162842
+    - 0.005193788002389512
+    - 0.005370420242244913
+    - 0.0054687423940906685
+    - 0.005533595313986783
+    - 0.0055535598598877665
+    - 0.00558636706953851
+    col_offsets:
+    - 0.004440261114722186
+    - 0.0039016123571348994
+    - 0.0027100279627578455
+    - 0.0005123252646919449
+    - -0.0035157213122845757
+    - -0.010152231693207465
+    - -0.017829495638909596
+    - -0.028138853656112784
+    - -0.03368709143613769
+    - -0.03613770042701617
+    - -0.03454680778555148
+    - -0.009253963481637498
+    - 0.0006413904802560504
+    - 0.0016960471938099846
+    - 0.0029862550534752405
+    - 0.00344105337333733
+    - 0.0018500043453722069
+    - 0.0012856971558006533
+    - 0.002128783002239864
+    - 0.0037118741477346067
+    - 0.004598415763940341
+    - 0.005084723814272219
+    - 0.005340963630997782
+    - 0.005472517112296201
+    - 0.005541819557593329
+    - 0.0055805780049293
+    - 0.0056020762162807035
+    - 0.00561250220803997
+    - 0.0056165381646500695
+    - 0.005617732315520053
+    - 0.005617996192066287
+    - 0.005618038796315369
+    - 0.005618043554654485
+    - 0.005618043866892724
+    - 0.005618043866892724
+    - 0.005618043866892724
+    - 0.005618043866892724
+    - 0.005618043866892724
+    - 0.005618044023011843
+    - 0.00561804452844841
+    - 0.005618045019786182
+    - 0.005618045185690063
+    - 0.0056180455132444065
+    - 0.005618046106843169
+    - 0.00561804812450373
+    - 0.005618050811976908
+    ratio_bounds:
+    - 0.85
+    - 1.15
+    rmse_before: 0.11236838801825066
+    rmse_after: 0.09669499066821614
+    correction_min: 0.9318500545757883
+    correction_max: 1.0010880190822258
+    adopted: true
+    adoption_reason: training_and_last_group_holdout_improved
+    holdout_group: 6.0
+    training_sample_count: 649
+    validation_sample_count: 47
+    validation_rmse_before: 0.16032287456793445
+    validation_rmse_after: 0.1308713121037351
+    validation_rmse_ratio: 0.8162984381138969
+    validation_rmse_ratio_max: 1.0
+  regen_eff_map:
+    name: regen_eff_map
+    sample_count: 0
+    reason: no_independent_holdout
+    global_log_gain: 0.0
+    row_offsets:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    col_offsets:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    ratio_bounds:
+    - 1.0
+    - 1.0
+    rmse_before: .nan
+    rmse_after: .nan
+    correction_min: 1.0
+    correction_max: 1.0
+    adopted: false
+    adoption_reason: at_least_two_independent_groups_are_required
+    training_sample_count: 0
+    validation_sample_count: 0
+  rint_map:
+    name: rint_map
+    sample_count: 0
+    reason: reference_normalized_holdout_gate_rejected
+    global_log_gain: 0.0
+    row_offsets:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    col_offsets:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    ratio_bounds:
+    - 1.0
+    - 1.0
+    rmse_before: .nan
+    rmse_after: .nan
+    correction_min: 1.0
+    correction_max: 1.0
+    adopted: false
+    adoption_reason: reference_normalization_failed_last_group_holdout
+    holdout_group: 6
+    training_sample_count: 22297
+    validation_sample_count: 1687
+    validation_rmse_before: 0.16952825543172417
+    validation_rmse_after: 0.17010660011460849
+    validation_rmse_ratio: 1.0034114943341539
+    candidate_fit:
+      rmse_before: 0.15556878213350653
+      rmse_after: 0.14661300114299364
+      correction_min: 1.0464719101013287
+      correction_max: 1.1188989042747408
+      validation_rmse_before: 0.16952825543172417
+      validation_rmse_after: 0.17010660011460849
+      validation_rmse_ratio: 1.0034114943341539
+    rmse_after_reference_normalization: 0.1565913639272148
+  ocv_soc_map:
+    name: ocv_soc_map
+    reason: fitted
+    sample_count: 15063
+    optimizer_success: true
+    optimizer_message: 'CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH'
+    soc_knots:
+    - 0.0
+    - 0.05
+    - 0.1
+    - 0.15000000000000002
+    - 0.2
+    - 0.25
+    - 0.30000000000000004
+    - 0.35000000000000003
+    - 0.4
+    - 0.45
+    - 0.5
+    - 0.55
+    - 0.6000000000000001
+    - 0.65
+    - 0.7000000000000001
+    - 0.75
+    - 0.8
+    - 0.8500000000000001
+    - 0.9
+    - 0.9500000000000001
+    - 1.0
+    voltage_offsets_v:
+    - 0.0
+    - -0.3003943439257756
+    - -0.5719966938694432
+    - -0.7793546621532442
+    - -0.8743663161315786
+    - -0.839098726731976
+    - -0.7194045839690276
+    - -0.5952500880470982
+    - -0.5371182979163385
+    - -0.5518648441490133
+    - -0.5994052440849226
+    - -0.6383652416317536
+    - -0.6885715586947638
+    - -0.753806021212505
+    - -0.8054157890485569
+    - -0.8617875868618328
+    - -0.9263928565222476
+    - -0.9361000522286136
+    - -0.802692624310754
+    - -0.4776466119272738
+    - 0.0
+    endpoint_offsets_fixed_v:
+    - 0.0
+    - 0.0
+    weighted_rmse_before_v: 1.2252324140689526
+    weighted_rmse_after_v: 0.7599937674400672
+    correction_min_v: -0.9361000522286136
+    correction_max_v: 0.0
+    evidence: valid low-current race-log voltage residuals with equal SoC-bin weighting
+    adopted: false
+    adoption_reason: Race-log SoC is inferred through the same OCV curve, so an OCV
+      update would be circular without an independent coulomb-counter or rested pulse-test
+      SoC reference.
+  adoption_status: accepted
+  baseline_score: 341.3890005911394
+  adopted_score: 332.17487922684097
+post_refine:
+  panel_gain_factor: 1.0
+  cda_factor: 1.0
+  crr_factor: 1.0
+  drive_eff_factor: 1.0
+  headwind_gain_factor: 1.0
+  e_nom_factor: 1.0
+  rint_factor: 1.0
+  objective: .nan
+  accepted: false
+  power_rmse_clean_w: 201.34428944860247
+  voltage_rmse_clean_v: 1.7540957306343465
+  retire_anchor_soc_error: 0.04797518506887449
+  retire_anchor_voltage_error_v: 2.7604487455076026
+fit_plan:
+  battery_restart_count: 8
+  battery_maxiter: 220
+  motion_restart_count: 10
+  motion_maxiter: 260
+  joint_restart_count: 8
+  joint_random_start_count: 28
+  joint_local_topk: 8
+  joint_maxiter: 120
+  fit_stride: 1
+  allow_map_shape_fit: true
+  post_refine_enabled: true
+  panel_deployment_stopped_speed_kmh: 2.0
+  panel_deployment_min_dwell_sec: 300.0
+  panel_deployment_max_sample_gap_sec: 60.0
+  panel_control_stop_tolerance_km: 1.0
+  quality: ultra
+  terminal_anchor_role: independent_consensus
+  sensor_filter: {}
+  acceleration_observation:
+    enabled: true
+    candidate_filters:
+    - method: median
+      window_samples: 5
+    - method: median
+      window_samples: 9
+    - method: median
+      window_samples: 15
+    - method: savgol
+      window_samples: 11
+    - method: savgol
+      window_samples: 15
+    - method: savgol
+      window_samples: 21
+    candidate_lag_sec:
+    - -120
+    - -90
+    - -60
+    - -45
+    - -30
+    - -20
+    - -15
+    - -10
+    - -5
+    - 0
+    - 5
+    - 10
+    - 15
+    - 20
+    - 30
+    - 45
+    - 60
+    - 90
+    - 120
+    holdout_day: 6
+    min_speed_kmh: 12.0
+    minimum_train_samples: 500
+    minimum_validation_samples: 100
+    minimum_training_improvement_w: 2.0
+    maximum_validation_rmse_ratio: 1.02
+  grade_observation:
+    enabled: true
+    smoothing_windows_km:
+    - 0.5
+    - 1.1
+    - 2.1
+    - 3.1
+    - 5.1
+    - 7.1
+    - 10.1
+    distance_offsets_km:
+    - -0.5
+    - -0.4
+    - -0.3
+    - -0.2
+    - -0.1
+    - 0.0
+    - 0.1
+    - 0.2
+    - 0.3
+    - 0.4
+    - 0.5
+    grade_scales:
+    - 0.5
+    - 0.55
+    - 0.6
+    - 0.65
+    - 0.7
+    - 0.75
+    - 0.8
+    - 0.85
+    - 0.9
+    - 0.95
+    - 1.0
+    holdout_day: 6
+    minimum_train_samples: 500
+    minimum_validation_samples: 100
+    minimum_training_improvement_w: 5.0
+    maximum_validation_rmse_ratio: 1.02
+  solar_measurement_calibration:
+    method: stationary DC-bus balance P_batt=P_aux-gain*P_solar_raw with robust Huber
+      loss
+    known_aux_power_w: 20.891
+    sample_count: 11005
+    minimum_samples: 500
+    gain_bounds:
+    - 0.7
+    - 1.05
+    accepted: true
+    gain_to_pack: 0.9226130046278406
+    raw_column: solar_power_w_obs
+    corrected_column: solar_power_w_obs
+    free_intercept_w: 22.459556459474292
+    free_intercept_error_w: 1.5685564594742942
+    residual_rmse_w: 19.773710328303633
+    residual_mae_w: 1.9612651222223982
+    residual_median_w: 0.19320595510902194
+    daily_gain_to_pack:
+      '1': 0.9240661254950138
+      '2': 0.9223692905447232
+      '3': 0.922869008731219
+      '4': 0.9232663505144584
+      '5': 0.921407353001214
+      '6': 0.9221523949895741
+    daily_gain_std: 0.0009268211776584135
+    physical_basis: independent ZP solar-current and battery-current channels at zero
+      traction power
+  acceleration_observation_fit:
+    enabled: true
+    adopted: true
+    method: fixed-mass GNSS acceleration filter/lag selection with last-race-day holdout
+    sample_period_sec: 5.0
+    selected_filter_method: savgol
+    selected_filter_window_samples: 15
+    selected_filter_window_sec: 75.0
+    selected_lag_sec: -20.0
+    lag_search_min_sec: -120.0
+    lag_search_max_sec: 120.0
+    lag_search_boundary_hit: false
+    holdout_day: 6
+    training_sample_count: 23248
+    validation_sample_count: 1668
+    baseline_training_rmse_w: 320.3544616862251
+    selected_training_rmse_w: 289.9767871915413
+    baseline_validation_rmse_w: 343.9623120526079
+    selected_validation_rmse_w: 280.0709931096923
+    training_improvement_w: 30.377674494683788
+    validation_rmse_ratio: 0.8142490711797995
+    candidates:
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: -120.0
+      sample_shift: -24
+      training_rmse_w: 359.2030480702114
+      validation_rmse_w: 371.8963801805504
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: -90.0
+      sample_shift: -18
+      training_rmse_w: 356.77208548969236
+      validation_rmse_w: 362.44100807521596
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: -60.0
+      sample_shift: -12
+      training_rmse_w: 346.6000426173388
+      validation_rmse_w: 338.14729404167576
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: -45.0
+      sample_shift: -9
+      training_rmse_w: 337.7108014947779
+      validation_rmse_w: 326.0631557938236
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: -30.0
+      sample_shift: -6
+      training_rmse_w: 321.45105509947393
+      validation_rmse_w: 305.9751870225506
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: -20.0
+      sample_shift: -4
+      training_rmse_w: 307.70838353161446
+      validation_rmse_w: 295.9137605779683
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: -15.0
+      sample_shift: -3
+      training_rmse_w: 301.5129594083094
+      validation_rmse_w: 295.801891751497
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: -10.0
+      sample_shift: -2
+      training_rmse_w: 299.62066280837564
+      validation_rmse_w: 304.4785349772126
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: -5.0
+      sample_shift: -1
+      training_rmse_w: 305.76642056182203
+      validation_rmse_w: 320.6906974773813
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: 0.0
+      sample_shift: 0
+      training_rmse_w: 320.3544616862251
+      validation_rmse_w: 343.9623120526079
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: 5.0
+      sample_shift: 1
+      training_rmse_w: 340.2049401599645
+      validation_rmse_w: 362.7951351687521
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: 10.0
+      sample_shift: 2
+      training_rmse_w: 357.2861868801334
+      validation_rmse_w: 383.16479871768905
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: 15.0
+      sample_shift: 3
+      training_rmse_w: 367.87948052850055
+      validation_rmse_w: 397.22976312881525
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: 20.0
+      sample_shift: 4
+      training_rmse_w: 371.39710227221934
+      validation_rmse_w: 407.27113012453515
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: 30.0
+      sample_shift: 6
+      training_rmse_w: 369.6339691025391
+      validation_rmse_w: 409.48144812432247
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: 45.0
+      sample_shift: 9
+      training_rmse_w: 367.73825929014595
+      validation_rmse_w: 397.97656567602587
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: 60.0
+      sample_shift: 12
+      training_rmse_w: 368.37269755123015
+      validation_rmse_w: 383.45601000615807
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: 90.0
+      sample_shift: 18
+      training_rmse_w: 366.9018921983655
+      validation_rmse_w: 385.7332928217503
+    - filter_method: median
+      filter_window_samples: 5
+      lag_sec: 120.0
+      sample_shift: 24
+      training_rmse_w: 377.1902007918704
+      validation_rmse_w: 387.94466755484916
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: -120.0
+      sample_shift: -24
+      training_rmse_w: 338.36879192754265
+      validation_rmse_w: 344.3434394970654
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: -90.0
+      sample_shift: -18
+      training_rmse_w: 336.20664663255195
+      validation_rmse_w: 335.1584558904216
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: -60.0
+      sample_shift: -12
+      training_rmse_w: 326.5645648164303
+      validation_rmse_w: 311.5064895513125
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: -45.0
+      sample_shift: -9
+      training_rmse_w: 318.05052229603837
+      validation_rmse_w: 297.6963419179647
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: -30.0
+      sample_shift: -6
+      training_rmse_w: 301.90427659047134
+      validation_rmse_w: 283.23317336109653
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: -20.0
+      sample_shift: -4
+      training_rmse_w: 291.8009243609398
+      validation_rmse_w: 277.9790148557662
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: -15.0
+      sample_shift: -3
+      training_rmse_w: 292.356493030295
+      validation_rmse_w: 282.59062541133375
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: -10.0
+      sample_shift: -2
+      training_rmse_w: 295.9295539812124
+      validation_rmse_w: 294.20504186370187
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: -5.0
+      sample_shift: -1
+      training_rmse_w: 301.36649841737415
+      validation_rmse_w: 308.97042859837916
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: 0.0
+      sample_shift: 0
+      training_rmse_w: 308.06381370971167
+      validation_rmse_w: 327.44194053146873
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: 5.0
+      sample_shift: 1
+      training_rmse_w: 316.7623946073457
+      validation_rmse_w: 339.5607550719277
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: 10.0
+      sample_shift: 2
+      training_rmse_w: 324.7962105236225
+      validation_rmse_w: 353.9642979915518
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: 15.0
+      sample_shift: 3
+      training_rmse_w: 332.2681364696726
+      validation_rmse_w: 364.5170601752285
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: 20.0
+      sample_shift: 4
+      training_rmse_w: 338.79021637747906
+      validation_rmse_w: 375.2167464960111
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: 30.0
+      sample_shift: 6
+      training_rmse_w: 344.6249469417626
+      validation_rmse_w: 383.0565850485091
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: 45.0
+      sample_shift: 9
+      training_rmse_w: 342.35819246844915
+      validation_rmse_w: 372.2711082097227
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: 60.0
+      sample_shift: 12
+      training_rmse_w: 342.08423858031074
+      validation_rmse_w: 357.0081432542539
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: 90.0
+      sample_shift: 18
+      training_rmse_w: 342.1452110498393
+      validation_rmse_w: 359.0020634305384
+    - filter_method: median
+      filter_window_samples: 9
+      lag_sec: 120.0
+      sample_shift: 24
+      training_rmse_w: 351.08449012678795
+      validation_rmse_w: 360.894281774063
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: -120.0
+      sample_shift: -24
+      training_rmse_w: 322.10679157994923
+      validation_rmse_w: 312.94461659475047
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: -90.0
+      sample_shift: -18
+      training_rmse_w: 320.2564757371457
+      validation_rmse_w: 312.42621086016356
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: -60.0
+      sample_shift: -12
+      training_rmse_w: 313.5775081812582
+      validation_rmse_w: 294.5427456802447
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: -45.0
+      sample_shift: -9
+      training_rmse_w: 303.5207046682082
+      validation_rmse_w: 287.38109923293905
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: -30.0
+      sample_shift: -6
+      training_rmse_w: 295.2937639678773
+      validation_rmse_w: 277.9360030026081
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: -20.0
+      sample_shift: -4
+      training_rmse_w: 296.1063139242526
+      validation_rmse_w: 280.9583087180237
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: -15.0
+      sample_shift: -3
+      training_rmse_w: 297.3729899570512
+      validation_rmse_w: 286.2795413078676
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: -10.0
+      sample_shift: -2
+      training_rmse_w: 298.5143668619004
+      validation_rmse_w: 293.89227659828475
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: -5.0
+      sample_shift: -1
+      training_rmse_w: 299.57339755469667
+      validation_rmse_w: 301.7459962990932
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: 0.0
+      sample_shift: 0
+      training_rmse_w: 300.5936789607091
+      validation_rmse_w: 310.5185092727994
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: 5.0
+      sample_shift: 1
+      training_rmse_w: 302.0589700434135
+      validation_rmse_w: 314.02219943667143
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: 10.0
+      sample_shift: 2
+      training_rmse_w: 303.5730109102254
+      validation_rmse_w: 320.2228510706154
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: 15.0
+      sample_shift: 3
+      training_rmse_w: 306.21369153654035
+      validation_rmse_w: 324.6218729467941
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: 20.0
+      sample_shift: 4
+      training_rmse_w: 309.82839947973355
+      validation_rmse_w: 332.85216978112845
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: 30.0
+      sample_shift: 6
+      training_rmse_w: 318.12762908681685
+      validation_rmse_w: 342.88687932747433
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: 45.0
+      sample_shift: 9
+      training_rmse_w: 326.2931228600255
+      validation_rmse_w: 346.22609214733836
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: 60.0
+      sample_shift: 12
+      training_rmse_w: 324.8321584859877
+      validation_rmse_w: 337.69006703597734
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: 90.0
+      sample_shift: 18
+      training_rmse_w: 326.7665117904585
+      validation_rmse_w: 338.5780861221972
+    - filter_method: median
+      filter_window_samples: 15
+      lag_sec: 120.0
+      sample_shift: 24
+      training_rmse_w: 331.1772099504734
+      validation_rmse_w: 340.07648238208765
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: -120.0
+      sample_shift: -24
+      training_rmse_w: 360.9568055443297
+      validation_rmse_w: 374.54780652232216
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: -90.0
+      sample_shift: -18
+      training_rmse_w: 358.2966162268467
+      validation_rmse_w: 368.25784065584475
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: -60.0
+      sample_shift: -12
+      training_rmse_w: 346.1530250529882
+      validation_rmse_w: 347.66287434725035
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: -45.0
+      sample_shift: -9
+      training_rmse_w: 333.73777144614337
+      validation_rmse_w: 329.922321612758
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: -30.0
+      sample_shift: -6
+      training_rmse_w: 316.0221752451626
+      validation_rmse_w: 299.3305741183474
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: -20.0
+      sample_shift: -4
+      training_rmse_w: 298.4931528092605
+      validation_rmse_w: 285.94507534616196
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: -15.0
+      sample_shift: -3
+      training_rmse_w: 294.6655154186195
+      validation_rmse_w: 288.00259911706695
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: -10.0
+      sample_shift: -2
+      training_rmse_w: 297.09480258272663
+      validation_rmse_w: 299.07313937610746
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: -5.0
+      sample_shift: -1
+      training_rmse_w: 306.333368082784
+      validation_rmse_w: 318.3465688257968
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: 0.0
+      sample_shift: 0
+      training_rmse_w: 320.60177792925674
+      validation_rmse_w: 340.09970344110553
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: 5.0
+      sample_shift: 1
+      training_rmse_w: 337.513390899043
+      validation_rmse_w: 362.87160997645987
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: 10.0
+      sample_shift: 2
+      training_rmse_w: 353.9434802570942
+      validation_rmse_w: 380.3810081736251
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: 15.0
+      sample_shift: 3
+      training_rmse_w: 366.8492899908234
+      validation_rmse_w: 395.8912924255779
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: 20.0
+      sample_shift: 4
+      training_rmse_w: 373.5009026046215
+      validation_rmse_w: 405.2570803112058
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: 30.0
+      sample_shift: 6
+      training_rmse_w: 371.87963944455305
+      validation_rmse_w: 410.01064637874043
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: 45.0
+      sample_shift: 9
+      training_rmse_w: 368.4444418072174
+      validation_rmse_w: 391.4764759823894
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: 60.0
+      sample_shift: 12
+      training_rmse_w: 367.01168125174325
+      validation_rmse_w: 379.6202986859871
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: 90.0
+      sample_shift: 18
+      training_rmse_w: 365.07230894983104
+      validation_rmse_w: 381.91357259911695
+    - filter_method: savgol
+      filter_window_samples: 11
+      lag_sec: 120.0
+      sample_shift: 24
+      training_rmse_w: 375.32590978188153
+      validation_rmse_w: 382.2568967389083
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: -120.0
+      sample_shift: -24
+      training_rmse_w: 351.9356992393993
+      validation_rmse_w: 365.71334575298334
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: -90.0
+      sample_shift: -18
+      training_rmse_w: 349.31340508049954
+      validation_rmse_w: 357.8581643882992
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: -60.0
+      sample_shift: -12
+      training_rmse_w: 335.4641908625306
+      validation_rmse_w: 340.3560636657807
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: -45.0
+      sample_shift: -9
+      training_rmse_w: 323.33092084063014
+      validation_rmse_w: 317.8780635254269
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: -30.0
+      sample_shift: -6
+      training_rmse_w: 300.3564705202951
+      validation_rmse_w: 286.48434403084
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: -20.0
+      sample_shift: -4
+      training_rmse_w: 289.9767871915413
+      validation_rmse_w: 280.0709931096923
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: -15.0
+      sample_shift: -3
+      training_rmse_w: 291.6215707621253
+      validation_rmse_w: 284.57815025699324
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: -10.0
+      sample_shift: -2
+      training_rmse_w: 296.98691681257793
+      validation_rmse_w: 295.30975749019865
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: -5.0
+      sample_shift: -1
+      training_rmse_w: 305.4328218429112
+      validation_rmse_w: 311.3958755797432
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: 0.0
+      sample_shift: 0
+      training_rmse_w: 315.99438177152047
+      validation_rmse_w: 330.6583315945445
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: 5.0
+      sample_shift: 1
+      training_rmse_w: 326.9996722579574
+      validation_rmse_w: 350.13424061067957
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: 10.0
+      sample_shift: 2
+      training_rmse_w: 337.97801729465425
+      validation_rmse_w: 368.32005159251304
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: 15.0
+      sample_shift: 3
+      training_rmse_w: 348.4858409983197
+      validation_rmse_w: 382.97685984305906
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: 20.0
+      sample_shift: 4
+      training_rmse_w: 357.12135541869
+      validation_rmse_w: 391.56664225172534
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: 30.0
+      sample_shift: 6
+      training_rmse_w: 364.49693838708146
+      validation_rmse_w: 395.5738002043194
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: 45.0
+      sample_shift: 9
+      training_rmse_w: 357.09273481350834
+      validation_rmse_w: 383.8110571244033
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: 60.0
+      sample_shift: 12
+      training_rmse_w: 353.81423072058374
+      validation_rmse_w: 368.7156200416723
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: 90.0
+      sample_shift: 18
+      training_rmse_w: 353.9872752702159
+      validation_rmse_w: 369.7680197740445
+    - filter_method: savgol
+      filter_window_samples: 15
+      lag_sec: 120.0
+      sample_shift: 24
+      training_rmse_w: 362.11659056304126
+      validation_rmse_w: 370.13934896440674
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: -120.0
+      sample_shift: -24
+      training_rmse_w: 341.41717097307514
+      validation_rmse_w: 349.1070636225094
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: -90.0
+      sample_shift: -18
+      training_rmse_w: 338.31665244363444
+      validation_rmse_w: 341.2137123833015
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: -60.0
+      sample_shift: -12
+      training_rmse_w: 324.1593678238345
+      validation_rmse_w: 325.0533826164366
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: -45.0
+      sample_shift: -9
+      training_rmse_w: 306.9475357603781
+      validation_rmse_w: 301.50256887977
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: -30.0
+      sample_shift: -6
+      training_rmse_w: 290.0709396535663
+      validation_rmse_w: 277.7001282865597
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: -20.0
+      sample_shift: -4
+      training_rmse_w: 290.55626831260093
+      validation_rmse_w: 278.02492290925323
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: -15.0
+      sample_shift: -3
+      training_rmse_w: 293.7510953805802
+      validation_rmse_w: 285.34564799353
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: -10.0
+      sample_shift: -2
+      training_rmse_w: 297.95223041713155
+      validation_rmse_w: 295.6587215452739
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: -5.0
+      sample_shift: -1
+      training_rmse_w: 303.11545699239156
+      validation_rmse_w: 307.07133830446486
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: 0.0
+      sample_shift: 0
+      training_rmse_w: 309.0991423986833
+      validation_rmse_w: 319.17162237311715
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: 5.0
+      sample_shift: 1
+      training_rmse_w: 315.88126172577125
+      validation_rmse_w: 332.51962401563543
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: 10.0
+      sample_shift: 2
+      training_rmse_w: 322.98334554813454
+      validation_rmse_w: 345.1480956378043
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: 15.0
+      sample_shift: 3
+      training_rmse_w: 330.1327810120461
+      validation_rmse_w: 356.07012439394873
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: 20.0
+      sample_shift: 4
+      training_rmse_w: 336.75611399555277
+      validation_rmse_w: 365.42612282039715
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: 30.0
+      sample_shift: 6
+      training_rmse_w: 347.24101206513143
+      validation_rmse_w: 375.7643323950933
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: 45.0
+      sample_shift: 9
+      training_rmse_w: 349.6748383033154
+      validation_rmse_w: 370.2842011453512
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: 60.0
+      sample_shift: 12
+      training_rmse_w: 340.5280201612736
+      validation_rmse_w: 358.191252528033
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: 90.0
+      sample_shift: 18
+      training_rmse_w: 342.06944835164853
+      validation_rmse_w: 350.98831335340714
+    - filter_method: savgol
+      filter_window_samples: 21
+      lag_sec: 120.0
+      sample_shift: 24
+      training_rmse_w: 348.25126176517455
+      validation_rmse_w: 353.3411397291317
+  grade_observation_fit:
+    enabled: true
+    adopted: true
+    reason: training_improvement_and_last_day_holdout_passed
+    method: Savitzky-Golay DEM elevation differentiation with last-day holdout
+    source_route_profile_csv: /home/sys/s2310310/solar_mpc_mle24_20260715/project_packages/bwsc2025_fitted_mle19_energywindow_inertia/data/route/bwsc2025_fitted_mle8_mass235_mapfit_route_profile.csv
+    adopted_route_profile_csv: /home/sys/s2310310/solar_mpc_mle24_20260715/project_packages/bwsc2025_fitted_mle19_energywindow_inertia/outputs/identification/runs/mle35_expanded_grade_single_source_ultra_v1/adopted_route_profile.csv
+    holdout_day: 6
+    training_sample_count: 23248
+    validation_sample_count: 1668
+    selected_smoothing_window_km: 7.1
+    smoothing_search_max_km: 10.1
+    smoothing_search_boundary_hit: false
+    selected_distance_offset_km: -0.2
+    selected_provisional_grade_scale: 0.75
+    baseline_training_rmse_w: 289.9767871915413
+    selected_training_rmse_w: 244.34724809410855
+    training_improvement_w: 45.62953909743274
+    baseline_validation_rmse_w: 280.0709931096923
+    selected_validation_rmse_w: 253.98591164131577
+    validation_rmse_ratio: 0.9068626094450271
+    candidate_count: 847
+    top_candidates:
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.2
+      provisional_grade_scale: 0.75
+      training_rmse_w: 244.34724809410855
+      validation_rmse_w: 253.98591164131577
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.1
+      provisional_grade_scale: 0.75
+      training_rmse_w: 244.3861082663624
+      validation_rmse_w: 253.49649991189318
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.2
+      provisional_grade_scale: 0.8
+      training_rmse_w: 244.40262624432913
+      validation_rmse_w: 252.55293439807306
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.3
+      provisional_grade_scale: 0.75
+      training_rmse_w: 244.41457469559919
+      validation_rmse_w: 254.8252127252287
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.1
+      provisional_grade_scale: 0.8
+      training_rmse_w: 244.44729555979688
+      validation_rmse_w: 252.04725254699923
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.3
+      provisional_grade_scale: 0.8
+      training_rmse_w: 244.4778831918023
+      validation_rmse_w: 253.4682215829553
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.2
+      provisional_grade_scale: 0.7
+      training_rmse_w: 244.50473199308692
+      validation_rmse_w: 255.944244291285
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.1
+      provisional_grade_scale: 0.7
+      training_rmse_w: 244.533954751035
+      validation_rmse_w: 255.51251481648382
+    - smoothing_window_km: 7.1
+      distance_offset_km: 0.0
+      provisional_grade_scale: 0.75
+      training_rmse_w: 244.53941909239197
+      validation_rmse_w: 253.4218009521164
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.3
+      provisional_grade_scale: 0.7
+      training_rmse_w: 244.5655705145942
+      validation_rmse_w: 256.6756530859452
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.4
+      provisional_grade_scale: 0.75
+      training_rmse_w: 244.56636384287617
+      validation_rmse_w: 255.80923788081049
+    - smoothing_window_km: 7.1
+      distance_offset_km: 0.0
+      provisional_grade_scale: 0.8
+      training_rmse_w: 244.6116597495598
+      validation_rmse_w: 252.0505237001098
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.4
+      provisional_grade_scale: 0.8
+      training_rmse_w: 244.64745280698403
+      validation_rmse_w: 254.40032342468757
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.2
+      provisional_grade_scale: 0.85
+      training_rmse_w: 244.6688421489902
+      validation_rmse_w: 251.70686783099146
+    - smoothing_window_km: 7.1
+      distance_offset_km: 0.0
+      provisional_grade_scale: 0.7
+      training_rmse_w: 244.6772761940156
+      validation_rmse_w: 255.45280099872207
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.4
+      provisional_grade_scale: 0.7
+      training_rmse_w: 244.69792689905884
+      validation_rmse_w: 257.4478245586296
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.1
+      provisional_grade_scale: 0.85
+      training_rmse_w: 244.71345146363814
+      validation_rmse_w: 251.10235795958945
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.3
+      provisional_grade_scale: 0.85
+      training_rmse_w: 244.7522765338348
+      validation_rmse_w: 252.44758155461318
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.5
+      provisional_grade_scale: 0.75
+      training_rmse_w: 244.81797976598833
+      validation_rmse_w: 256.65523939175324
+    - smoothing_window_km: 7.1
+      distance_offset_km: 0.1
+      provisional_grade_scale: 0.75
+      training_rmse_w: 244.84326120953747
+      validation_rmse_w: 253.8041277804401
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.2
+      provisional_grade_scale: 0.65
+      training_rmse_w: 244.86284270332598
+      validation_rmse_w: 258.4071284675802
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.1
+      provisional_grade_scale: 0.65
+      training_rmse_w: 244.88626792239805
+      validation_rmse_w: 258.0925616731859
+    - smoothing_window_km: 7.1
+      distance_offset_km: 0.0
+      provisional_grade_scale: 0.85
+      training_rmse_w: 244.89185602534843
+      validation_rmse_w: 251.09481677564017
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.5
+      provisional_grade_scale: 0.8
+      training_rmse_w: 244.914115201522
+      validation_rmse_w: 255.302775861783
+    - smoothing_window_km: 7.1
+      distance_offset_km: -0.3
+      provisional_grade_scale: 0.65
+      training_rmse_w: 244.91791412124624
+      validation_rmse_w: 258.9371867687988
+evidence_bundle:
+  actual_event_yaml: data/identification/evidence/actual_event_annotations.yaml
+  counterfactual_event_yaml: data/identification/evidence/counterfactual_no_trouble.yaml
+  terminal_anchor_yaml: data/identification/evidence/terminal_anchor.yaml
+  grounded_map_summary_yaml: data/identification/evidence/grounded_map_sources.yaml
+  source_inventory_json: data/identification/evidence/document_inventory.json
+  notes_markdown: data/identification/evidence/evidence_notes.md
+  explicit_grounded_assets:
+    drive_eff_map: outputs/identification/grounded_base_maps/drive_eff_map.csv
+    drive_map_eco: outputs/identification/grounded_base_maps/drive_eff_map_eco.csv
+    drive_map_power: outputs/identification/grounded_base_maps/drive_eff_map_power.csv
+    regen_eff_map: outputs/identification/grounded_base_maps/regen_eff_map.csv
+    regen_map_eco: outputs/identification/grounded_base_maps/regen_eff_map_eco.csv
+    regen_map_power: outputs/identification/grounded_base_maps/regen_eff_map_power.csv
+    rint_map: outputs/identification/grounded_base_maps/Rint_T_by_soc_grounded.csv
+    panel_eff_map: outputs/identification/grounded_base_maps/panel_eff_map.csv
+    mppt_eff_map: outputs/identification/grounded_base_maps/mppt_eff_map.csv
+    ocv_soc_map: outputs/identification/grounded_base_maps/ocv_soc_curve.csv
+  external_documents:
+  - inputs/external_docs/bwsc2025_20260713/analysis_zip
+  - inputs/external_docs/bwsc2025_20260713/text_zip
+  - inputs/external_docs/bwsc2025_20260713/pptx/報告会資料_2025_山下将矢.pptx

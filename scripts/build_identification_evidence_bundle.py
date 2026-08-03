@@ -11,7 +11,7 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_PROFILE = ROOT / "project_packages" / "bwsc2025_fitted_mle13_grounded_segmented" / "profile.yaml"
+DEFAULT_PROFILE = ROOT / "project_packages" / "bwsc2025_fitted_mle35_expanded_grade_single_source" / "profile.yaml"
 DEFAULT_INVENTORY_JSON = ROOT / "inputs" / "external_docs" / "bwsc2025_20260713" / "extracted" / "inventory_summary.json"
 DEFAULT_DOC_ROOT = ROOT / "inputs" / "external_docs" / "bwsc2025_20260713"
 

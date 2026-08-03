@@ -63,13 +63,11 @@ def test_blank_project_identification_manifests_reference_existing_evidence_temp
         assert (package / manifest["evidence"]["notes_markdown"]).is_file()
 
 
-def test_mle15_no_trouble_simulation_inputs_are_separate_from_historical_replay():
+def test_mle35_no_trouble_simulation_inputs_are_separate_from_historical_replay():
     package = ROOT / "project_packages" / CURRENT_FITTED_PACKAGE
     if not package.is_dir():
         pytest.skip("BWSC2025 fitted replay is intentionally absent from the blank release")
-    profile = yaml.safe_load(
-        (package / "profile_mle15_dcir_uncertain_terminal.yaml").read_text(encoding="utf-8")
-    )
+    profile = yaml.safe_load((package / "profile.yaml").read_text(encoding="utf-8"))
     paths = profile["paths"]
 
     assert paths["stop_yaml"].endswith("bwsc2025_control_stops.yaml")

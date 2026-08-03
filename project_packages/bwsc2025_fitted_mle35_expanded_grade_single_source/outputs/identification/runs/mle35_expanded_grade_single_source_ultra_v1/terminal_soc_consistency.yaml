@@ -1,0 +1,40 @@
+source: terminal_anchor evidence envelope
+terminal_distance_km: 2831.0
+evidence_interval_min: 0.3322356991079173
+evidence_interval_max: 0.5286672717975719
+unweighted_central_estimate: 0.4347590883866299
+spread_percentage_points: 19.64315726896546
+high_precision_gate_pass: false
+high_precision_checks:
+  terminal_evidence_spread: false
+  local_terminal_anchor_quality: false
+  independent_cross_channel_consistency: false
+  conditional_replay_terminal_soc: true
+  conditional_replay_terminal_voltage: false
+  vehicle_replay_terminal: false
+  end_to_end_replay_terminal: false
+conditional_replay_terminal_soc_error: 0.006820766779132015
+conditional_replay_terminal_soc_error_max: 0.02
+conditional_replay_terminal_voltage_error_v: 1.5744419132399372
+conditional_replay_terminal_voltage_error_max_v: 0.5
+vehicle_replay_terminal_soc_error: 0.04797518506887449
+vehicle_replay_terminal_soc_error_max: 0.02
+vehicle_replay_terminal_voltage_error_v: 2.7604487455076026
+vehicle_replay_terminal_voltage_error_max_v: 0.5
+end_to_end_replay_terminal_soc_error: 0.057688660718095586
+end_to_end_replay_terminal_soc_error_max: 0.03
+end_to_end_replay_terminal_voltage_error_v: 3.5135817371696447
+end_to_end_replay_terminal_voltage_error_max_v: 1.0
+random_effects_soc: 0.4347590883866299
+random_effects_standard_error: 0.0982157863448273
+random_effects_ci95_min: 0.2422561471507684
+random_effects_ci95_max: 0.6272620296224914
+method: Uncertainty-aware fusion of the BWSC2025 battery analysis, observed end-state
+  voltage/current/temperature, and Day6 signed net-energy integration.
+source_documents:
+- inputs/external_docs/bwsc2025_20260713/extracted/BWSC2025バッテリーSoC推測.txt
+- inputs/external_docs/bwsc2025_20260713/extracted/報告会資料_2025_山下将矢_slides.txt
+fusion_caution: The center summarizes the declared evidence envelope. A narrow conditional
+  pulse interval cannot override cross-channel disagreement or replay mismatch.
+interpretation: One or more independent-evidence or replay checks failed; do not claim
+  high-precision terminal SoC.

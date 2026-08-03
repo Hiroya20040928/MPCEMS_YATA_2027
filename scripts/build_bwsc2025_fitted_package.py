@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
+import io
 import json
 import math
+import multiprocessing as mp
 import os
 import shutil
 import stat
@@ -26,7 +29,7 @@ import numpy as np
 import pandas as pd
 import yaml
 from scipy.interpolate import RegularGridInterpolator, griddata
-from scipy.optimize import minimize
+from scipy.optimize import minimize, minimize_scalar
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +39,70 @@ if str(ROOT) not in sys.path:
 from mpc_solarcar.model import Params, SolarCarModel
 from mpc_solarcar.route_utils import interpolate_profile, interpolate_route, interpolate_route_heading
 from mpc_solarcar.utils_maps import bilinear_interp
+
+
+_FORK_JOINT_OBJECTIVE = None
+
+
+def _fork_joint_minimize(payload: tuple[int, int, np.ndarray, list[tuple[float, float]], int]) -> dict:
+    """Optimize one joint-fit start in a forked Slurm worker.
+
+    The objective closes over large replay arrays and cannot be pickled. Linux
+    fork inherits it copy-on-write; Windows keeps the deterministic serial path.
+    """
+    start_index, start_count, start, bounds, maxiter = payload
+    if _FORK_JOINT_OBJECTIVE is None:
+        raise RuntimeError("forked joint objective is not initialized")
+    nfev = 0
+    best = float("inf")
+    started = time.monotonic()
+
+    def tracked_objective(x: np.ndarray) -> float:
+        nonlocal nfev, best
+        score = float(_FORK_JOINT_OBJECTIVE(x))
+        nfev += 1
+        best = min(best, score)
+        if nfev == 1 or nfev % 100 == 0:
+            print(
+                "[joint-fit] local optimization "
+                f"{start_index}/{start_count} heartbeat "
+                f"(nfev={nfev}, best={best:.6g}, "
+                f"elapsed_s={time.monotonic() - started:.1f}, pid={os.getpid()})",
+                flush=True,
+            )
+        return score
+
+    start_score = tracked_objective(start)
+    print(
+        "[joint-fit] local optimization "
+        f"{start_index}/{start_count} started "
+        f"(objective={start_score:.6g}, maxiter={int(maxiter)}, pid={os.getpid()})",
+        flush=True,
+    )
+    result = None
+    error = ""
+    try:
+        result = minimize(
+            tracked_objective,
+            start,
+            method="L-BFGS-B",
+            bounds=bounds,
+            options={"maxiter": int(maxiter)},
+        )
+    except Exception as exc:  # pragma: no cover - compute-node diagnostic path
+        error = f"{type(exc).__name__}: {exc}"
+    candidate, used_optimizer_iterate = finite_optimizer_candidate(result, start)
+    score = float(_FORK_JOINT_OBJECTIVE(candidate))
+    return {
+        "index": int(start_index),
+        "x": np.asarray(candidate, dtype=float),
+        "score": score,
+        "nit": int(getattr(result, "nit", 0) or 0),
+        "nfev": int(getattr(result, "nfev", nfev) or nfev),
+        "success": bool(result is not None and result.success),
+        "candidate_used": bool(used_optimizer_iterate),
+        "error": error,
+    }
 
 DEFAULT_SRC_PACKAGE_NAME = "bwsc2025_public"
 DEFAULT_PACKAGE_NAME = "bwsc2025_fitted_mle4"
@@ -50,6 +117,7 @@ SCRUTINEERING_ROOT = ROOT / "docs" / "車検資料-20260624T134045Z-3-001" / "�
 REFERENCE_DOC_ROOT = ROOT / "docs" / "資料-20260624T134114Z-3-001" / "資料"
 TIMEZONE_LOCAL = ZoneInfo("Australia/Darwin")
 OPENMETEO_ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
+WEATHER_CACHE_SCHEMA_VERSION = 3
 ACTUAL_RACE_END_KM = 2831.0
 OFFICIAL_CLASSIFIED_DISTANCE_KM = 2720.0
 RACE_START_LOCAL = datetime(2025, 8, 24, 8, 21, 0, tzinfo=TIMEZONE_LOCAL)
@@ -76,6 +144,9 @@ JOINT_LOCAL_TOPK = 10
 JOINT_OBJECTIVE_POWER_WEIGHT = 14.0
 JOINT_OBJECTIVE_VOLTAGE_WEIGHT = 9.0
 JOINT_OBJECTIVE_POWER_BIAS_WEIGHT = 3.0
+JOINT_OBJECTIVE_DISTANCE_ENERGY_WEIGHT = 12.0
+JOINT_OBJECTIVE_DISTANCE_ENERGY_SCALE_WH = 35.0
+JOINT_OBJECTIVE_DISTANCE_ENERGY_WINDOW_KM = 25.0
 JOINT_OBJECTIVE_STAGE_ANCHOR_WEIGHT = 2.0
 JOINT_ACCEPT_POWER_RMSE_MARGIN_W = 8.0
 JOINT_ACCEPT_VOLTAGE_RMSE_MARGIN_V = 0.75
@@ -145,17 +216,14 @@ MAP_SHAPE_REGEN_RATIO_BOUNDS = (0.80, 1.20)
 MAP_SHAPE_RINT_RATIO_BOUNDS = (0.60, 1.80)
 MAP_SHAPE_LOG_BOUND = 0.35
 MAP_SHAPE_MIN_SAMPLES = 16
+MAP_SHAPE_HOLDOUT_RMSE_RATIO_MAX = 1.0
 BATTERY_TEST_DISCHARGE_CURRENT_A = 10.0
 BATTERY_TEST_PARALLEL_COUNT = 9.0
 BATTERY_PACK_SERIES_COUNT = 25.0
 BATTERY_PACK_PARALLEL_COUNT = 6.0
+BATTERY_CELL_MAX_CHARGE_V = 4.35
+BATTERY_PACK_MAX_CHARGE_V = BATTERY_CELL_MAX_CHARGE_V * BATTERY_PACK_SERIES_COUNT
 BATTERY_CELL_AC_IMPEDANCE_OHM = 0.010
-# The product sheet value above is a 1 kHz AC impedance and is not the
-# Thevenin resistance seen by a seconds-to-minutes vehicle load.  Until a
-# dedicated pulse test is available, use the team's 40 mOhm/cell engineering
-# prior for the DC/pulse map and retain both values in provenance.
-BATTERY_CELL_DC_RESISTANCE_OHM_REF = 0.040
-BATTERY_RINT_SOC_SHAPE_EXPONENT = 0.60
 PANEL_BARE_EFF_REF = 0.242
 PANEL_TEMP_COEFF_PER_C = -0.0032
 MPPT_BASE_EFF = 0.970
@@ -318,6 +386,12 @@ class PvFitResult:
     tcell_gain_c_per_wm2: float
     objective: float
     solar_rmse_w: float
+    irradiance_source: str = "GHI_archive"
+    operating_state: str = "moving"
+    sample_count: int = 0
+    stop_tilt_fraction: float = 0.0
+    stop_solar_rmse_w: float = float("nan")
+    stop_sample_count: int = 0
 
 
 @dataclass
@@ -342,6 +416,9 @@ class MotionFitResult:
     objective: float
     power_rmse_w: float
     residual_sigma_w: float
+    regen_utilization: float = 1.0
+    regen_sample_count: int = 0
+    regen_fit_rmse_w: float = float("nan")
 
 
 @dataclass
@@ -415,7 +492,63 @@ def read_excel_any(path: Path, **kwargs) -> pd.DataFrame:
             return pd.read_excel(path, engine=engine, **kwargs)
         except Exception as exc:  # pragma: no cover - diagnostic path
             errors.append(f"{engine or 'default'}: {exc}")
+    try:
+        payload = read_bytes_with_writer_sharing(path)
+    except Exception as exc:  # pragma: no cover - diagnostic path
+        errors.append(f"shared-read snapshot: {exc}")
+    else:
+        for engine in (None, "openpyxl"):
+            try:
+                stream = io.BytesIO(payload)
+                if engine is None:
+                    return pd.read_excel(stream, **kwargs)
+                return pd.read_excel(stream, engine=engine, **kwargs)
+            except Exception as exc:  # pragma: no cover - diagnostic path
+                errors.append(f"shared-read {engine or 'default'}: {exc}")
     raise RuntimeError(f"failed to read excel {path}: {' | '.join(errors)}")
+
+
+def read_bytes_with_writer_sharing(path: Path) -> bytes:
+    """Read a Windows evidence file without replacing it when Excel holds it open."""
+    try:
+        return Path(path).read_bytes()
+    except PermissionError:
+        if os.name != "nt":
+            raise
+    import ctypes
+    import msvcrt
+    from ctypes import wintypes
+
+    create_file = ctypes.WinDLL("kernel32", use_last_error=True).CreateFileW
+    create_file.argtypes = [
+        wintypes.LPCWSTR,
+        wintypes.DWORD,
+        wintypes.DWORD,
+        wintypes.LPVOID,
+        wintypes.DWORD,
+        wintypes.DWORD,
+        wintypes.HANDLE,
+    ]
+    create_file.restype = wintypes.HANDLE
+    handle = create_file(
+        os.fspath(Path(path).resolve()),
+        0x80000000,  # GENERIC_READ
+        0x00000001 | 0x00000002 | 0x00000004,  # SHARE_READ | WRITE | DELETE
+        None,
+        3,  # OPEN_EXISTING
+        0x80,  # FILE_ATTRIBUTE_NORMAL
+        None,
+    )
+    invalid_handle = ctypes.c_void_p(-1).value
+    if handle == invalid_handle:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        descriptor = msvcrt.open_osfhandle(int(handle), os.O_RDONLY)
+    except Exception:
+        ctypes.WinDLL("kernel32", use_last_error=True).CloseHandle(handle)
+        raise
+    with os.fdopen(descriptor, "rb") as stream:
+        return stream.read()
 
 
 def find_column(columns: Iterable[object], *tokens: str) -> str:
@@ -630,7 +763,9 @@ def load_route_dem() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     dem["slope_pct"] = pd.to_numeric(dem["grade_smoothed_pct"], errors="coerce").fillna(
         pd.to_numeric(dem["grade_raw_pct"], errors="coerce")
     )
-    route_profile = dem[["dist_km", "slope_pct"]].copy()
+    # Keep the source elevation beside the derived grade so later identification
+    # can test DEM smoothing without inventing a vehicle-force coefficient.
+    route_profile = dem[["dist_km", "elev_m", "slope_pct"]].copy()
     route_profile["headwind_ms"] = 0.0
     route_waypoints = dem.iloc[::100, :][["dist_km", "lat", "lon", "elev_m"]].copy()
     route_waypoints = pd.concat([route_waypoints, dem.iloc[[-1]][["dist_km", "lat", "lon", "elev_m"]]], ignore_index=True)
@@ -728,7 +863,11 @@ def archive_url(latitude, longitude, start_date: str, end_date: str) -> str:
         "start_date": start_date,
         "end_date": end_date,
         "timezone": "GMT",
-        "hourly": "temperature_2m,shortwave_radiation,wind_speed_10m,wind_direction_10m",
+        "wind_speed_unit": "ms",
+        "hourly": (
+            "temperature_2m,shortwave_radiation_instant,direct_normal_irradiance_instant,"
+            "diffuse_radiation_instant,direct_radiation_instant,wind_speed_10m,wind_direction_10m"
+        ),
     }
     return OPENMETEO_ARCHIVE_URL + "?" + urllib.parse.urlencode(params)
 
@@ -747,19 +886,44 @@ def fetch_route_weather_cache(
     end_date: str,
     *,
     max_s_km: float | None = None,
+    include_bwsc2025_event_anchors: bool = True,
 ) -> pd.DataFrame:
     sample_limit_km = float(max_s_km if max_s_km is not None else pd.to_numeric(dem["dist_km"], errors="coerce").max())
+    required_weather_columns = {
+        "weather_cache_schema_version",
+        "radiation_temporal_semantics",
+        "GHI_archive",
+        "DNI_archive",
+        "DHI_archive",
+        "BHI_archive",
+        "Tamb_archive_C",
+        "headwind_archive_ms",
+    }
     if cache_csv.exists():
         cached = pd.read_csv(cache_csv, parse_dates=["time_utc"])
         cached["time_utc"] = pd.to_datetime(cached["time_utc"], format="mixed", utc=True)
         cached_max_s = float(pd.to_numeric(cached.get("s_km"), errors="coerce").max()) if "s_km" in cached.columns else -1.0
         cached_max_date = cached["time_utc"].max().date().isoformat() if "time_utc" in cached.columns and not cached.empty else ""
-        if cached_max_s + 1.0 >= sample_limit_km and cached_max_date >= end_date:
+        cache_schema_ok = required_weather_columns.issubset(cached.columns) and bool(
+            len(cached)
+            and pd.to_numeric(cached["weather_cache_schema_version"], errors="coerce")
+            .eq(WEATHER_CACHE_SCHEMA_VERSION)
+            .all()
+        )
+        if cache_schema_ok and cached_max_s + 1.0 >= sample_limit_km and cached_max_date >= end_date:
             return cached
+    anchor_samples = []
+    if include_bwsc2025_event_anchors:
+        anchor_samples = [
+            round(float(a["s_km"]), 1)
+            for a in load_event_anchors()
+            if 0.0 <= float(a["s_km"]) <= sample_limit_km
+        ]
     sample_ds = sorted(
         set(
             [round(x, 1) for x in np.arange(0.0, sample_limit_km + 1.0, WEATHER_SAMPLE_STEP_KM)]
-            + [round(float(a["s_km"]), 1) for a in load_event_anchors()]
+            + [round(sample_limit_km, 3)]
+            + anchor_samples
         )
     )
     rows: List[dict] = []
@@ -784,20 +948,31 @@ def fetch_route_weather_cache(
         for meta, point_payload in zip(batch, payload_list):
             hourly = point_payload.get("hourly", {})
             times = hourly.get("time", []) or []
-            ghi = hourly.get("shortwave_radiation", []) or []
+            ghi = hourly.get("shortwave_radiation_instant", []) or []
+            dni = hourly.get("direct_normal_irradiance_instant", []) or [float("nan")] * len(times)
+            dhi = hourly.get("diffuse_radiation_instant", []) or [float("nan")] * len(times)
+            bhi = hourly.get("direct_radiation_instant", []) or [float("nan")] * len(times)
             tamb = hourly.get("temperature_2m", []) or []
             ws = hourly.get("wind_speed_10m", []) or hourly.get("windspeed_10m", []) or []
             wd = hourly.get("wind_direction_10m", []) or hourly.get("winddirection_10m", []) or []
-            for ts_text, ghi_v, tamb_v, ws_v, wd_v in zip(times, ghi, tamb, ws, wd):
+            for ts_text, ghi_v, dni_v, dhi_v, bhi_v, tamb_v, ws_v, wd_v in zip(
+                times, ghi, dni, dhi, bhi, tamb, ws, wd
+            ):
                 ts_utc = datetime.fromisoformat(ts_text).replace(tzinfo=timezone.utc)
                 rows.append(
                     {
                         "time_utc": ts_utc,
+                        "weather_cache_schema_version": WEATHER_CACHE_SCHEMA_VERSION,
+                        "radiation_temporal_semantics": "instant_at_timestamp",
+                        "weather_api_model": "openmeteo_best_match_reanalysis",
                         "s_km": meta["s_km"],
                         "lat": meta["lat"],
                         "lon": meta["lon"],
                         "route_heading_deg": meta["heading"],
                         "GHI_archive": float(ghi_v or 0.0),
+                        "DNI_archive": float(dni_v or 0.0),
+                        "DHI_archive": float(dhi_v or 0.0),
+                        "BHI_archive": float(bhi_v or 0.0),
                         "Tamb_archive_C": float(tamb_v or 0.0),
                         "wind_speed_ms": float(ws_v or 0.0),
                         "wind_dir_deg": float(wd_v or 0.0),
@@ -814,7 +989,18 @@ def build_weather_interpolators(weather_df: pd.DataFrame) -> Dict[str, RegularGr
     time_grid = np.array(sorted(series_timestamp_s(weather_df["time_utc"].drop_duplicates())), dtype=float)
     s_grid = np.array(sorted(weather_df["s_km"].drop_duplicates()), dtype=float)
     interpolators = {}
-    for col in ("GHI_archive", "Tamb_archive_C", "headwind_archive_ms", "wind_speed_ms", "wind_dir_deg"):
+    for col in (
+        "GHI_archive",
+        "DNI_archive",
+        "DHI_archive",
+        "BHI_archive",
+        "Tamb_archive_C",
+        "headwind_archive_ms",
+        "wind_speed_ms",
+        "wind_dir_deg",
+    ):
+        if col not in weather_df.columns:
+            continue
         pivot = (
             weather_df.assign(time_key=series_timestamp_s(weather_df["time_utc"]))
             .pivot(index="time_key", columns="s_km", values=col)
@@ -839,8 +1025,18 @@ def attach_archive_weather(log_df: pd.DataFrame, weather_df: pd.DataFrame) -> pd
             log_df["s_km"].to_numpy(dtype=float),
         ]
     )
-    for col in ("GHI_archive", "Tamb_archive_C", "headwind_archive_ms", "wind_speed_ms", "wind_dir_deg"):
-        log_df[col] = interps[col](query)
+    for col in (
+        "GHI_archive",
+        "DNI_archive",
+        "DHI_archive",
+        "BHI_archive",
+        "Tamb_archive_C",
+        "headwind_archive_ms",
+        "wind_speed_ms",
+        "wind_dir_deg",
+    ):
+        if col in interps:
+            log_df[col] = interps[col](query)
     return log_df
 
 
@@ -869,81 +1065,107 @@ def reference_map_grids(base_cfg: dict, *, base_dir: Path | None = None) -> Dict
     return refs
 
 
-def build_grounded_ocv_curve(out_csv: Path) -> Tuple[pd.DataFrame, Dict[str, object]]:
-    loaded = load_reference_loaded_voltage_curve()
-    soc_grid = loaded["soc"].to_numpy(dtype=float)
-    loaded_pack_v = loaded["loaded_pack_v"].to_numpy(dtype=float)
-    loaded_cell_v = loaded_pack_v / BATTERY_PACK_SERIES_COUNT
-    slope_mag = np.abs(np.gradient(loaded_cell_v, soc_grid))
-    # The engineering prior is explicitly defined at mid SoC, not near the
-    # upper knee of the loaded discharge curve.
-    slope_ref = float(np.interp(0.50, soc_grid, slope_mag))
-    r_cell_30 = BATTERY_CELL_DC_RESISTANCE_OHM_REF * np.power(
-        np.maximum(slope_mag, 1.0e-6) / max(slope_ref, 1.0e-6),
-        BATTERY_RINT_SOC_SHAPE_EXPONENT,
-    )
-    ocv_pack_v = (loaded_cell_v + (BATTERY_TEST_DISCHARGE_CURRENT_A / BATTERY_TEST_PARALLEL_COUNT) * r_cell_30) * BATTERY_PACK_SERIES_COUNT
-    dense_soc = np.round(np.linspace(0.0, 1.0, 101), 3)
-    dense_ocv = np.interp(dense_soc, soc_grid, ocv_pack_v)
-    ocv_df = pd.DataFrame({"soc": dense_soc, "ocv_v": dense_ocv})
+def _load_verified_battery_ecm_summary(summary_json: Path) -> dict:
+    if not summary_json.is_file():
+        raise ValueError(
+            "battery ECM identification summary is missing; a fixed DC-resistance prior "
+            "cannot substitute for independent rested pulse evidence"
+        )
+    summary = json.loads(summary_json.read_text(encoding="utf-8"))
+    if not bool(summary.get("gate_pass", False)):
+        raise ValueError("battery ECM physical-evidence gate did not pass")
+    if bool(summary.get("fixed_cell_resistance_prior_used", True)):
+        raise ValueError("battery ECM summary used a forbidden fixed cell-resistance prior")
+    if bool(summary.get("loaded_voltage_slope_used_as_r0", True)):
+        raise ValueError("battery ECM summary used loaded-voltage slope as R0")
+    return summary
+
+
+def build_grounded_ocv_curve(
+    out_csv: Path,
+    *,
+    identified_ocv_csv: Path | None = None,
+    identification_summary_json: Path | None = None,
+) -> Tuple[pd.DataFrame, Dict[str, object]]:
+    if identified_ocv_csv is None or identification_summary_json is None:
+        raise ValueError(
+            "OCV cannot be reconstructed from the single-current loaded discharge curve. "
+            "Provide an independently identified rested OCV CSV and a passing battery ECM summary."
+        )
+    summary_json = Path(identification_summary_json)
+    ecm_summary = _load_verified_battery_ecm_summary(summary_json)
+    identified_ocv_csv = Path(identified_ocv_csv)
+    ocv_df = pd.read_csv(identified_ocv_csv)
+    if not {"soc", "ocv_v"}.issubset(ocv_df.columns):
+        raise ValueError("identified OCV CSV must contain soc and ocv_v")
+    ocv_df = ocv_df[["soc", "ocv_v"]].apply(pd.to_numeric, errors="coerce").dropna()
+    ocv_df = ocv_df.sort_values("soc").drop_duplicates("soc")
+    if len(ocv_df) < 6 or not ocv_df["soc"].between(0.0, 1.0).all():
+        raise ValueError("identified OCV curve has insufficient or invalid support")
+    if np.any(np.diff(ocv_df["ocv_v"].to_numpy(dtype=float)) < -1.0e-9):
+        raise ValueError("identified rested OCV must be non-decreasing in SoC")
     ensure_dir(out_csv.parent)
     ocv_df.to_csv(out_csv, index=False)
     summary = {
-        "source_xlsx": str(BATTERY_OCV_XLSX),
-        "method": "Loaded 0.2C-equivalent discharge table corrected to pseudo-OCV by adding back the DC/pulse cell-resistance prior; the 1 kHz AC impedance is retained only as product provenance.",
-        "loaded_test_current_a": BATTERY_TEST_DISCHARGE_CURRENT_A,
-        "loaded_test_parallel_count": BATTERY_TEST_PARALLEL_COUNT,
-        "pack_series_count": BATTERY_PACK_SERIES_COUNT,
-        "pack_parallel_count": BATTERY_PACK_PARALLEL_COUNT,
-        "cell_ac_impedance_ohm_ref": BATTERY_CELL_AC_IMPEDANCE_OHM,
-        "cell_dc_resistance_ohm_ref": BATTERY_CELL_DC_RESISTANCE_OHM_REF,
-        "dc_resistance_normalization_soc": 0.50,
-        "dc_resistance_basis": "team engineering prior; replace with a rested multi-SoC pulse test when available",
-        "soc_shape_exponent": BATTERY_RINT_SOC_SHAPE_EXPONENT,
+        "source_csv": str(identified_ocv_csv),
+        "identification_summary_json": str(summary_json),
+        "source_sha256": ecm_summary.get("source_sha256", {}),
+        "method": "independent-SoC long-rest voltage with monotone held-out validation",
+        "fixed_cell_resistance_prior_used": False,
+        "loaded_voltage_slope_used_for_rint": False,
+        "physical_evidence_gate_pass": True,
     }
     return ocv_df, summary
 
 
-def build_grounded_rint_map(ocv_df: pd.DataFrame, out_csv: Path, soc_grid: np.ndarray, temp_grid: np.ndarray) -> Tuple[pd.DataFrame, Dict[str, object]]:
-    ocv_curve = load_reference_loaded_voltage_curve()
-    soc_ref = ocv_curve["soc"].to_numpy(dtype=float)
-    loaded_cell_v = ocv_curve["loaded_pack_v"].to_numpy(dtype=float) / BATTERY_PACK_SERIES_COUNT
-    slope_mag = np.abs(np.gradient(loaded_cell_v, soc_ref))
-    slope_ref = float(np.interp(0.50, soc_ref, slope_mag))
-    r_cell_30 = BATTERY_CELL_DC_RESISTANCE_OHM_REF * np.power(
-        np.maximum(slope_mag, 1.0e-6) / max(slope_ref, 1.0e-6),
-        BATTERY_RINT_SOC_SHAPE_EXPONENT,
+def build_grounded_rint_map(
+    ocv_df: pd.DataFrame,
+    out_csv: Path,
+    soc_grid: np.ndarray,
+    temp_grid: np.ndarray,
+    *,
+    identified_r0_csv: Path | None = None,
+    identification_summary_json: Path | None = None,
+) -> Tuple[pd.DataFrame, Dict[str, object]]:
+    del ocv_df
+    if identified_r0_csv is None or identification_summary_json is None:
+        raise ValueError(
+            "R0 cannot be assigned from a fixed 40 mOhm/cell prior. Provide a passing "
+            "pack-level rested pulse identification."
+        )
+    summary_json = Path(identification_summary_json)
+    ecm_summary = _load_verified_battery_ecm_summary(summary_json)
+    source = pd.read_csv(identified_r0_csv, index_col=0)
+    source.index = pd.to_numeric(source.index, errors="coerce")
+    source.columns = pd.to_numeric(source.columns, errors="coerce")
+    source = source.sort_index().sort_index(axis=1)
+    if source.isna().any().any() or (source.to_numpy(dtype=float) <= 0.0).any():
+        raise ValueError("identified R0,total map must contain finite positive resistance")
+    soc_values = np.asarray(soc_grid, dtype=float)
+    temp_values = np.asarray(temp_grid, dtype=float)
+    source_soc = source.columns.to_numpy(dtype=float)
+    source_temp = source.index.to_numpy(dtype=float)
+    by_soc = np.vstack(
+        [np.interp(soc_values, source_soc, row) for row in source.to_numpy(dtype=float)]
     )
-    r_pack_30 = np.interp(np.asarray(soc_grid, dtype=float), soc_ref, r_cell_30) * BATTERY_PACK_SERIES_COUNT / BATTERY_PACK_PARALLEL_COUNT
-    target_mid_pack_ohm = (
-        BATTERY_CELL_DC_RESISTANCE_OHM_REF
-        * BATTERY_PACK_SERIES_COUNT
-        / BATTERY_PACK_PARALLEL_COUNT
+    r_map = np.column_stack(
+        [np.interp(temp_values, source_temp, by_soc[:, idx]) for idx in range(len(soc_values))]
     )
-    interpolated_mid_pack_ohm = float(
-        np.interp(0.50, np.asarray(soc_grid, dtype=float), r_pack_30)
-    )
-    if interpolated_mid_pack_ohm > 0.0:
-        r_pack_30 *= target_mid_pack_ohm / interpolated_mid_pack_ohm
-    temp_anchor_t = np.array([-20.0, 0.0, 30.0, 60.0], dtype=float)
-    temp_anchor_factor = np.array([1.0 / 0.60, 1.0 / 0.80, 1.0, 1.0 / 0.95], dtype=float)
-    temp_norm = float(np.interp(25.0, temp_anchor_t, temp_anchor_factor))
-    temp_factor = np.interp(np.asarray(temp_grid, dtype=float), temp_anchor_t, temp_anchor_factor) / temp_norm
-    r_map = np.outer(temp_factor, r_pack_30)
-    rint_df = pd.DataFrame(r_map, index=np.asarray(temp_grid, dtype=float), columns=np.asarray(soc_grid, dtype=float))
+    rint_df = pd.DataFrame(r_map, index=temp_values, columns=soc_values)
     ensure_dir(out_csv.parent)
     rint_df.to_csv(out_csv)
     summary = {
-        "source_discharge_curve_xlsx": str(BATTERY_OCV_XLSX),
-        "source_battery_pdf": str(REFERENCE_DOC_ROOT / "バッテリー" / "2023-野村商会-Nomura-Co-7043125SH1-SP1-RD-77G-Ver0.pdf"),
-        "method": "SOC dependence from loaded-voltage-curve slope, normalized to the 40 mOhm/cell DC/pulse engineering prior and temperature-scaled by datasheet capacity-vs-temperature anchors; the 10 mOhm/cell product value is 1 kHz AC impedance and is not used as DC resistance.",
+        "source_csv": str(identified_r0_csv),
+        "identification_summary_json": str(summary_json),
+        "source_sha256": ecm_summary.get("source_sha256", {}),
+        "method": "pack-level instantaneous R0,total from sub-second rested current steps; positive smooth surface with held-out validation",
         "cell_ac_impedance_ohm_product_spec": BATTERY_CELL_AC_IMPEDANCE_OHM,
-        "cell_dc_resistance_ohm_engineering_prior": BATTERY_CELL_DC_RESISTANCE_OHM_REF,
-        "dc_resistance_normalization_soc": 0.50,
-        "mid_soc_pack_dc_resistance_ohm": target_mid_pack_ohm,
-        "dc_resistance_replacement_test": "rested current-pulse delta-V/delta-I at multiple SoC and temperatures",
-        "temp_anchor_c": [float(v) for v in temp_anchor_t],
-        "temp_factor": [float(v) for v in temp_factor],
+        "fixed_cell_dc_resistance_prior_used": False,
+        "resistance_definition": "pack two-terminal instantaneous total resistance",
+        "cell_and_wiring_decomposition_claimed": False,
+        "loaded_voltage_slope_used": False,
+        "capacity_temperature_curve_used_as_dcir": False,
+        "physical_evidence_gate_pass": True,
     }
     return rint_df, summary
 
@@ -996,7 +1218,10 @@ def build_grounded_drive_family(
         "source_xlsx": str(MOTOR_DYNO_XLSX),
         "eco_sheets": list(eco_sheets),
         "power_sheets": list(power_sheets),
-        "method": "Measured total efficiency rows eta_t(%) were scattered-interpolated over the reference v-tau grid; regen was derived from drive efficiency with charge-side loss.",
+        "method": "Measured total efficiency rows eta_t(%) = motor mechanical output Pm / controller DC input Pin were scattered-interpolated over the reference v-tau grid; regen was derived from drive efficiency with charge-side loss.",
+        "efficiency_basis": "controller_dc_input_to_motor_mechanical_output",
+        "includes_motor_controller_loss": True,
+        "required_runtime_inverter_eta": 1.0,
         "eco_sample_count": int(len(eco_samples)),
         "power_sample_count": int(len(power_samples)),
     }
@@ -1055,13 +1280,37 @@ def build_grounded_map_assets(
     base_dir: Path | None = None,
 ) -> Tuple[Dict[str, Path], Dict[str, object]]:
     ensure_dir(out_dir)
+    base_dir = SRC_PACKAGE if base_dir is None else Path(base_dir)
+    identification_cfg = base_cfg.get("identification", {}) if isinstance(base_cfg, dict) else {}
+    battery_ecm_cfg = identification_cfg.get("battery_ecm", {}) if isinstance(identification_cfg, dict) else {}
+    if not isinstance(battery_ecm_cfg, dict):
+        battery_ecm_cfg = {}
+
+    def resolve_ecm_path(key: str) -> Path | None:
+        raw = str(battery_ecm_cfg.get(key, "") or "").strip()
+        if not raw:
+            return None
+        candidate = Path(raw)
+        return candidate if candidate.is_absolute() else (base_dir / candidate).resolve()
+
+    ecm_summary_json = resolve_ecm_path("summary_json")
+    identified_ocv_csv = resolve_ecm_path("ocv_csv")
+    identified_r0_csv = resolve_ecm_path("r0_total_csv")
+    identified_r1_csv = resolve_ecm_path("r1_csv")
+    identified_tau_csv = resolve_ecm_path("tau_csv")
     refs = reference_map_grids(base_cfg, base_dir=base_dir)
-    ocv_df, ocv_summary = build_grounded_ocv_curve(out_dir / "ocv_soc_curve.csv")
+    ocv_df, ocv_summary = build_grounded_ocv_curve(
+        out_dir / "ocv_soc_curve.csv",
+        identified_ocv_csv=identified_ocv_csv,
+        identification_summary_json=ecm_summary_json,
+    )
     rint_df, rint_summary = build_grounded_rint_map(
         ocv_df,
         out_dir / "Rint_T_by_soc_grounded.csv",
         refs["rint_map"].columns.to_numpy(dtype=float),
         refs["rint_map"].index.to_numpy(dtype=float),
+        identified_r0_csv=identified_r0_csv,
+        identification_summary_json=ecm_summary_json,
     )
     drive_assets, drive_summary = build_grounded_drive_family(
         out_dir,
@@ -1076,6 +1325,18 @@ def build_grounded_map_assets(
     assets["mppt_eff_map"] = mppt_map_path
     assets["rint_map"] = out_dir / "Rint_T_by_soc_grounded.csv"
     assets["ocv_soc_map"] = out_dir / "ocv_soc_curve.csv"
+    for key, source, filename in (
+        ("r1_map", identified_r1_csv, "R1_T_by_soc_identified.csv"),
+        ("tau_map", identified_tau_csv, "tau_T_by_soc_identified.csv"),
+    ):
+        if source is None or not source.is_file():
+            raise ValueError(f"passing battery ECM assets require {key}")
+        frame = pd.read_csv(source, index_col=0)
+        if frame.isna().any().any() or (frame.to_numpy(dtype=float) <= 0.0).any():
+            raise ValueError(f"{key} must contain finite positive values")
+        destination = out_dir / filename
+        frame.to_csv(destination)
+        assets[key] = destination
     summary = {
         "battery_ocv": ocv_summary,
         "battery_rint": rint_summary,
@@ -1103,6 +1364,10 @@ def base_model_from_public_profile(
     params = Params(
         dt=float(cfg.get("mpc", {}).get("dt", 600.0)),
         rho=float(mdl.get("rho", 1.18)),
+        air_density_mode=str(mdl.get("air_density_mode", "constant")),
+        air_density_reference_pressure_pa=float(
+            mdl.get("air_density_reference_pressure_pa", 101325.0)
+        ),
         CdA=float(mdl.get("CdA", 0.093)),
         Crr=float(mdl.get("Crr", 0.005)),
         Crr_per_wheel=float(mdl.get("Crr_per_wheel", 0.0)),
@@ -1133,7 +1398,10 @@ def base_model_from_public_profile(
         grade_scale=float(mdl.get("grade_scale", 1.0)),
         drive_eff_scale=float(mdl.get("drive_eff_scale", 1.0)),
         regen_eff_scale=float(mdl.get("regen_eff_scale", mdl.get("drive_eff_scale", 1.0))),
+        regen_utilization=float(mdl.get("regen_utilization", 1.0)),
         rint_scale=float(mdl.get("rint_scale", 1.0)),
+        rint_physical_min_ohm=float(mdl.get("rint_physical_min_ohm", 0.0)),
+        rint_physical_max_ohm=float(mdl.get("rint_physical_max_ohm", 0.0)),
         r_line_ohm=float(mdl.get("r_line_ohm", 0.01)),
         eta_charge=float(mdl.get("eta_charge", 1.0)),
     )
@@ -1158,6 +1426,8 @@ def base_model_from_public_profile(
         regen_map_eco_path=src("regen_map_eco"),
         regen_map_power_path=src("regen_map_power"),
         ocv_soc_map_path=src("ocv_soc_map"),
+        r1_map_path=src("r1_map"),
+        tau_map_path=src("tau_map"),
     )
     return cfg, model
 
@@ -1170,37 +1440,90 @@ def soft_soc_upper_bound(base_model: SolarCarModel) -> float:
     return float(min(1.02, soc_fit_upper_bound(base_model) + 0.01))
 
 
-def fit_pv_parameters(log_df: pd.DataFrame, base_model: SolarCarModel) -> PvFitResult:
+def fitted_pv_power(base_model: SolarCarModel, base_power_w, panel_gain: float) -> np.ndarray:
+    """Apply the fitted array gain before the declared aggregate MPPT limit."""
+    unlimited = float(panel_gain) * np.asarray(base_power_w, dtype=float)
+    params = getattr(base_model, "p", None)
+    limit_w = max(0.0, float(getattr(params, "pv_power_limit_w", 0.0)))
+    return np.minimum(unlimited, limit_w) if limit_w > 0.0 else unlimited
+
+
+def base_pv_power_unlimited(base_model: SolarCarModel, irradiance_wm2: float, tcell_c: float) -> float:
+    """Return map-based PV power before the aggregate hardware ceiling."""
+    balance = getattr(base_model, "pv_balance", None)
+    if callable(balance):
+        values = balance(irradiance_wm2, tcell_c)
+        if isinstance(values, dict) and "P_pv_unlimited" in values:
+            return float(values["P_pv_unlimited"])
+    return float(base_model.pv_power_mppt(irradiance_wm2, tcell_c))
+
+
+def fit_pv_parameters(
+    log_df: pd.DataFrame,
+    base_model: SolarCarModel,
+    *,
+    irradiance_source: str = "GHI_archive",
+    operating_state: str = "moving",
+    min_speed_kmh: float = 12.0,
+) -> PvFitResult:
+    """Fit the physical PV chain without feeding observed PV back as irradiance.
+
+    ``GHI_effective`` is reconstructed from the target PV signal and is therefore
+    valid only as a diagnostic nowcast.  The default identification and all
+    end-to-end validation deliberately use independent archive irradiance.
+    """
     work = log_df.copy()
     work["solar_power_w_obs"] = work["solar_power_w_obs"].clip(lower=0.0)
-    ghi_col = "GHI_effective" if "GHI_effective" in work.columns else "GHI_archive"
+    if irradiance_source not in work.columns:
+        raise ValueError(f"PV irradiance source is missing: {irradiance_source}")
+    if operating_state not in {"moving", "stopped", "all"}:
+        raise ValueError(f"unsupported PV operating state: {operating_state}")
+    agg_spec = {
+        "solar_power_w_obs": "median",
+        irradiance_source: "mean",
+        "Tamb_archive_C": "mean",
+        "exclude_weather_fit": "max",
+    }
+    if "speed_kmh" in work.columns:
+        agg_spec["speed_kmh"] = "median"
     work = work.set_index(pd.to_datetime(work["time_utc"], format="mixed", utc=True))
     work = (
         work.resample(f"{PV_FIT_RESAMPLE_SEC}s")
-        .agg(
-            {
-                "solar_power_w_obs": "median",
-                ghi_col: "mean",
-                "Tamb_archive_C": "mean",
-                "exclude_weather_fit": "max",
-            }
-        )
+        .agg(agg_spec)
         .dropna()
         .reset_index()
     )
     work["exclude_weather_fit"] = work["exclude_weather_fit"].fillna(False).astype(bool)
     y_obs = smooth_series(work["solar_power_w_obs"], window=7)
-    ghi = work[ghi_col].to_numpy(dtype=float)
+    ghi = work[irradiance_source].to_numpy(dtype=float)
     tamb = work["Tamb_archive_C"].to_numpy(dtype=float)
+    if operating_state == "all" or "speed_kmh" not in work.columns:
+        state_mask = np.ones(len(work), dtype=bool)
+        state_label = operating_state if "speed_kmh" in work.columns else f"{operating_state}_speed_unavailable"
+    elif operating_state == "moving":
+        state_mask = work["speed_kmh"].to_numpy(dtype=float) >= float(min_speed_kmh)
+        state_label = operating_state
+    else:
+        state_mask = work["speed_kmh"].to_numpy(dtype=float) < float(min_speed_kmh)
+        state_label = operating_state
     valid = (
         (~work["exclude_weather_fit"])
+        & state_mask
         & np.isfinite(y_obs.to_numpy(dtype=float))
         & np.isfinite(ghi)
         & np.isfinite(tamb)
         & ((y_obs.to_numpy(dtype=float) > 20.0) | (ghi > 80.0))
     )
     if not np.any(valid):
-        return PvFitResult(panel_gain=1.0, tcell_gain_c_per_wm2=0.03, objective=0.0, solar_rmse_w=float("nan"))
+        return PvFitResult(
+            panel_gain=1.0,
+            tcell_gain_c_per_wm2=0.03,
+            objective=0.0,
+            solar_rmse_w=float("nan"),
+            irradiance_source=irradiance_source,
+            operating_state=state_label,
+            sample_count=0,
+        )
 
     ghi_use = ghi[valid]
     tamb_use = tamb[valid]
@@ -1209,15 +1532,17 @@ def fit_pv_parameters(log_df: pd.DataFrame, base_model: SolarCarModel) -> PvFitR
     def objective(x: np.ndarray) -> float:
         panel_gain, tcell_gain = [float(v) for v in x]
         tcell = tamb_use + tcell_gain * ghi_use
-        base_pred = np.array([float(base_model.pv_power_mppt(g, tc)) for g, tc in zip(ghi_use, tcell)], dtype=float)
-        pred = panel_gain * base_pred
+        base_pred = np.array([base_pv_power_unlimited(base_model, g, tc) for g, tc in zip(ghi_use, tcell)], dtype=float)
+        pred = fitted_pv_power(base_model, base_pred, panel_gain)
         resid = y_use - pred
         delta = 120.0
         huber = np.where(np.abs(resid) <= delta, 0.5 * resid ** 2, delta * (np.abs(resid) - 0.5 * delta))
         return float(np.mean(huber))
 
     x0 = np.array([1.0, PV_TCELL_SEED_GAIN], dtype=float)
-    bounds = [(0.80, 1.25), (0.0, 0.08)]
+    # The cell-temperature interval brackets common NOCT-style coefficients;
+    # values outside it usually indicate irradiance/tilt leakage, not physics.
+    bounds = [(0.60, 1.25), (0.015, 0.05)]
     res = None
     try:
         res = minimize(objective, x0, method="L-BFGS-B", bounds=bounds, options={"maxiter": PV_FIT_MAXITER})
@@ -1225,36 +1550,243 @@ def fit_pv_parameters(log_df: pd.DataFrame, base_model: SolarCarModel) -> PvFitR
         print(f"[pv-fit] optimizer failed ({type(exc).__name__}: {exc}); using the seed", flush=True)
     x, _ = finite_optimizer_candidate(res, x0)
     tcell = tamb_use + float(x[1]) * ghi_use
-    base_pred = np.array([float(base_model.pv_power_mppt(g, tc)) for g, tc in zip(ghi_use, tcell)], dtype=float)
-    pred = float(x[0]) * base_pred
+    base_pred = np.array([base_pv_power_unlimited(base_model, g, tc) for g, tc in zip(ghi_use, tcell)], dtype=float)
+    pred = fitted_pv_power(base_model, base_pred, float(x[0]))
     rmse = float(np.sqrt(np.mean((y_use - pred) ** 2)))
     return PvFitResult(
         panel_gain=float(x[0]),
         tcell_gain_c_per_wm2=float(x[1]),
         objective=float(objective(x)),
         solar_rmse_w=rmse,
+        irradiance_source=irradiance_source,
+        operating_state=state_label,
+        sample_count=int(np.sum(valid)),
     )
 
 
-def attach_archive_pv_model(log_df: pd.DataFrame, base_model: SolarCarModel, pv: PvFitResult) -> pd.DataFrame:
+def stationary_panel_deployment_mask(
+    frame: pd.DataFrame,
+    *,
+    stopped_speed_kmh: float = 2.0,
+    minimum_dwell_sec: float = 300.0,
+    maximum_sample_gap_sec: float = 60.0,
+) -> np.ndarray:
+    """Identify stops long enough for manual array deployment without using PV output."""
+    if "speed_kmh" not in frame.columns:
+        return np.zeros(len(frame), dtype=bool)
+    if isinstance(frame.index, pd.DatetimeIndex):
+        time_utc = pd.Series(frame.index, index=frame.index)
+    elif "time_utc" in frame.columns:
+        time_utc = pd.to_datetime(frame["time_utc"], format="mixed", utc=True, errors="coerce")
+    else:
+        return np.zeros(len(frame), dtype=bool)
+    speed = pd.to_numeric(frame["speed_kmh"], errors="coerce")
+    stopped = speed.lt(float(stopped_speed_kmh)) & time_utc.notna()
+    gap_sec = time_utc.diff().dt.total_seconds()
+    boundary = (
+        stopped.ne(stopped.shift(fill_value=False))
+        | gap_sec.isna()
+        | gap_sec.gt(float(maximum_sample_gap_sec))
+        | gap_sec.le(0.0)
+    )
+    group_id = boundary.cumsum()
+    elapsed = time_utc.groupby(group_id).transform("max") - time_utc.groupby(group_id).transform("min")
+    duration_sec = elapsed.dt.total_seconds().fillna(0.0)
+    return (stopped & duration_sec.ge(float(minimum_dwell_sec))).to_numpy(dtype=bool)
+
+
+def control_stop_mask(
+    frame: pd.DataFrame,
+    control_stop_km: List[float] | Tuple[float, ...] | np.ndarray | None,
+    *,
+    tolerance_km: float = 1.0,
+) -> np.ndarray:
+    """Identify declared control-stop rows from route distance, not PV output."""
+    stops = np.asarray(list(control_stop_km or []), dtype=float)
+    stops = stops[np.isfinite(stops)]
+    if stops.size == 0 or "s_km" not in frame.columns:
+        return np.zeros(len(frame), dtype=bool)
+    distance = pd.to_numeric(frame["s_km"], errors="coerce").to_numpy(dtype=float)
+    nearest = np.min(np.abs(distance[:, None] - stops[None, :]), axis=1)
+    return np.isfinite(distance) & (nearest <= max(0.0, float(tolerance_km)))
+
+
+def attach_archive_pv_model(
+    log_df: pd.DataFrame,
+    base_model: SolarCarModel,
+    pv: PvFitResult,
+    *,
+    irradiance_source: str = "GHI_archive",
+    stopped_speed_kmh: float = 2.0,
+    deployment_min_dwell_sec: float = 300.0,
+    deployment_max_sample_gap_sec: float = 60.0,
+    horizontal_control_stop_km: List[float] | Tuple[float, ...] | np.ndarray | None = None,
+    control_stop_tolerance_km: float = 1.0,
+) -> pd.DataFrame:
     work = log_df.copy()
-    ghi_col = "GHI_effective" if "GHI_effective" in work.columns else "GHI_archive"
-    ghi = work[ghi_col].to_numpy(dtype=float)
+    if irradiance_source not in work.columns:
+        raise ValueError(f"PV irradiance source is missing: {irradiance_source}")
+    ghi = work[irradiance_source].to_numpy(dtype=float)
     tamb = work["Tamb_archive_C"].to_numpy(dtype=float)
-    tcell = tamb + float(pv.tcell_gain_c_per_wm2) * ghi
-    base_pred = np.array([float(base_model.pv_power_mppt(g, tc)) for g, tc in zip(ghi, tcell)], dtype=float)
-    solar_model = float(pv.panel_gain) * base_pred
+    poa = np.array(ghi, copy=True)
+    deployment_mask = np.zeros(len(work), dtype=bool)
+    horizontal_control_mask = np.zeros(len(work), dtype=bool)
+    tilt_fraction_by_row = np.zeros(len(work), dtype=float)
+    if {
+        "DNI_archive",
+        "DHI_archive",
+        "speed_kmh",
+    }.issubset(work.columns) and irradiance_source == "GHI_archive":
+        deployment_mask = stationary_panel_deployment_mask(
+            work,
+            stopped_speed_kmh=stopped_speed_kmh,
+            minimum_dwell_sec=deployment_min_dwell_sec,
+            maximum_sample_gap_sec=deployment_max_sample_gap_sec,
+        )
+        horizontal_control_mask = deployment_mask & control_stop_mask(
+            work,
+            horizontal_control_stop_km,
+            tolerance_km=control_stop_tolerance_km,
+        )
+        tilt_fraction_by_row[deployment_mask] = float(np.clip(pv.stop_tilt_fraction, 0.0, 1.0))
+        tilt_fraction_by_row[horizontal_control_mask] = 0.0
+        poa_ideal = ideal_tracking_poa_wm2(
+            ghi,
+            pd.to_numeric(work["DNI_archive"], errors="coerce").fillna(0.0),
+            pd.to_numeric(work["DHI_archive"], errors="coerce").fillna(0.0),
+        )
+        poa[deployment_mask] = (
+            ghi[deployment_mask]
+            + tilt_fraction_by_row[deployment_mask]
+            * (poa_ideal[deployment_mask] - ghi[deployment_mask])
+        )
+    tcell = tamb + float(pv.tcell_gain_c_per_wm2) * poa
+    base_pred = np.array(
+        [base_pv_power_unlimited(base_model, g, tc) for g, tc in zip(poa, tcell)],
+        dtype=float,
+    )
+    solar_unlimited = float(pv.panel_gain) * base_pred
+    solar_model = fitted_pv_power(base_model, base_pred, float(pv.panel_gain))
     work["solar_power_w_archive_base"] = base_pred
+    work["solar_power_w_unlimited_model"] = solar_unlimited
+    work["solar_power_limit_loss_w_model"] = solar_unlimited - solar_model
+    work["solar_power_w_external_weather_model"] = solar_model
     work["solar_power_w_model"] = solar_model
+    work["POA_model"] = poa
+    work["panel_deployed_model"] = deployment_mask
+    work["panel_horizontal_control_stop_model"] = horizontal_control_mask
+    work["panel_tilt_fraction_model"] = tilt_fraction_by_row
     work["solar_power_w_obs_smooth"] = smooth_series(work["solar_power_w_obs"].clip(lower=0.0), window=13)
     if "GHI_effective" in work.columns:
         denom = np.maximum(work["GHI_archive"].to_numpy(dtype=float), 1.0)
-        work["solar_ratio"] = np.clip(ghi / denom, 0.0, 1.8)
+        work["solar_ratio"] = np.clip(work["GHI_effective"].to_numpy(dtype=float) / denom, 0.0, 1.8)
+        work["GHI_pv_nowcast"] = work["GHI_effective"]
+        if "Tcell_effective_C" in work.columns:
+            work["Tcell_pv_nowcast_C"] = work["Tcell_effective_C"]
     else:
         work["solar_ratio"] = np.where(base_pred > 1.0, solar_model / base_pred, 1.0)
         work["GHI_effective"] = work["GHI_archive"]
+        work["GHI_pv_nowcast"] = work["GHI_archive"]
+        work["Tcell_pv_nowcast_C"] = tcell
+    work["Tcell_model_C"] = tcell
     work["Tcell_effective_C"] = tcell
+    work["pv_model_irradiance_source"] = irradiance_source
     return work
+
+
+def fit_stop_tilt_fraction(
+    log_df: pd.DataFrame,
+    base_model: SolarCarModel,
+    pv: PvFitResult,
+    *,
+    stopped_speed_kmh: float = 2.0,
+    deployment_min_dwell_sec: float = 300.0,
+    deployment_max_sample_gap_sec: float = 60.0,
+    horizontal_control_stop_km: List[float] | Tuple[float, ...] | np.ndarray | None = None,
+    control_stop_tolerance_km: float = 1.0,
+) -> PvFitResult:
+    """Fit only the bounded horizontal-to-ideal-POA interpolation at stops."""
+    required = {"DNI_archive", "DHI_archive", "GHI_archive", "speed_kmh"}
+    if not required.issubset(log_df.columns):
+        return PvFitResult(**{**pv.__dict__, "stop_tilt_fraction": 0.0, "stop_sample_count": 0})
+    stop_agg = {
+        "solar_power_w_obs": "median",
+        "GHI_archive": "mean",
+        "DNI_archive": "mean",
+        "DHI_archive": "mean",
+        "Tamb_archive_C": "mean",
+        "speed_kmh": "median",
+        "exclude_weather_fit": "max",
+    }
+    if "s_km" in log_df.columns:
+        stop_agg["s_km"] = "median"
+    work = log_df.copy().set_index(pd.to_datetime(log_df["time_utc"], format="mixed", utc=True))
+    work = (
+        work.resample(f"{PV_FIT_RESAMPLE_SEC}s")
+        .agg(stop_agg)
+        .dropna()
+    )
+    deployed = stationary_panel_deployment_mask(
+        work,
+        stopped_speed_kmh=stopped_speed_kmh,
+        minimum_dwell_sec=deployment_min_dwell_sec,
+        maximum_sample_gap_sec=deployment_max_sample_gap_sec,
+    )
+    horizontal_control = deployed & control_stop_mask(
+        work,
+        horizontal_control_stop_km,
+        tolerance_km=control_stop_tolerance_km,
+    )
+    valid = (
+        (~work["exclude_weather_fit"].fillna(False).astype(bool))
+        & deployed
+        & (work["GHI_archive"] > 80.0)
+        & (work["solar_power_w_obs"] > 20.0)
+    )
+    use = work.loc[valid]
+    if len(use) < 10:
+        return PvFitResult(**{**pv.__dict__, "stop_tilt_fraction": 0.0, "stop_sample_count": int(len(use))})
+    ghi = use["GHI_archive"].to_numpy(dtype=float)
+    dni = use["DNI_archive"].to_numpy(dtype=float)
+    dhi = use["DHI_archive"].to_numpy(dtype=float)
+    tamb = use["Tamb_archive_C"].to_numpy(dtype=float)
+    observed = smooth_series(use["solar_power_w_obs"], window=5).to_numpy(dtype=float)
+    poa_ideal = ideal_tracking_poa_wm2(ghi, dni, dhi)
+    horizontal_control_use = horizontal_control[np.asarray(valid, dtype=bool)]
+
+    def prediction(fraction: float) -> np.ndarray:
+        fraction_by_row = np.where(horizontal_control_use, 0.0, float(fraction))
+        poa = ghi + fraction_by_row * (poa_ideal - ghi)
+        tcell = tamb + float(pv.tcell_gain_c_per_wm2) * poa
+        base = np.array([base_pv_power_unlimited(base_model, g, tc) for g, tc in zip(poa, tcell)], dtype=float)
+        return fitted_pv_power(base_model, base, float(pv.panel_gain))
+
+    def objective(x: np.ndarray) -> float:
+        residual = observed - prediction(float(x[0]))
+        delta = 120.0
+        loss = np.where(
+            np.abs(residual) <= delta,
+            0.5 * residual ** 2,
+            delta * (np.abs(residual) - 0.5 * delta),
+        )
+        return float(np.mean(loss))
+
+    seed = np.array([0.5], dtype=float)
+    try:
+        result = minimize(objective, seed, method="L-BFGS-B", bounds=[(0.0, 1.0)])
+    except Exception:
+        result = None
+    candidate, _ = finite_optimizer_candidate(result, seed)
+    fraction = float(np.clip(candidate[0], 0.0, 1.0))
+    residual = observed - prediction(fraction)
+    return PvFitResult(
+        **{
+            **pv.__dict__,
+            "stop_tilt_fraction": fraction,
+            "stop_solar_rmse_w": float(np.sqrt(np.mean(np.square(residual)))),
+            "stop_sample_count": int(len(use)),
+        }
+    )
 
 
 def build_ocv_curve(out_csv: Path) -> pd.DataFrame:
@@ -1268,7 +1800,31 @@ def inverse_ocv_lookup(ocv_df: pd.DataFrame, voltage_v: float) -> float:
 
 
 def rint_lookup(base_model: SolarCarModel, temp_c: float, soc: float) -> float:
-    return float(base_model.R_int(float(temp_c), float(np.clip(soc, 0.1, 0.95))))
+    # SolarCarModel clamps lookup coordinates to the actual map axes.  Do not
+    # duplicate those bounds here or make them look like resistance limits.
+    return float(base_model.R_int(float(temp_c), float(soc)))
+
+
+def has_identified_polarization_maps(base_model: SolarCarModel) -> bool:
+    """Return true only for the independently identified dynamic map pair."""
+    return bool(base_model.r1_map and base_model.tau_map)
+
+
+def advance_polarization_voltage(
+    base_model: SolarCarModel,
+    polarization_v: float,
+    current_a: float,
+    dt_sec: float,
+    temp_c: float,
+    soc: float,
+) -> float:
+    """Advance V1 exactly for a zero-order-held current over one sample."""
+    if not has_identified_polarization_maps(base_model):
+        return 0.0
+    tau_sec = float(base_model.polarization_tau(temp_c, soc))
+    r1_ohm = float(base_model.R_polarization(temp_c, soc))
+    alpha = math.exp(-max(0.0, float(dt_sec)) / max(tau_sec, 1.0e-9))
+    return float(alpha * float(polarization_v) + (1.0 - alpha) * r1_ohm * float(current_a))
 
 
 def battery_prior_penalty(soc0_seed: float, x: np.ndarray) -> float:
@@ -1460,6 +2016,166 @@ def fit_separable_shape_summary(
     return summary
 
 
+def fit_separable_shape_with_holdout(
+    name: str,
+    x_grid: np.ndarray,
+    y_grid: np.ndarray,
+    x_samples: np.ndarray,
+    y_samples: np.ndarray,
+    base_values: np.ndarray,
+    target_values: np.ndarray,
+    group_values: np.ndarray,
+    ratio_bounds: Tuple[float, float],
+    *,
+    smooth_weight: float,
+    anchor_weight: float,
+) -> Dict[str, object]:
+    """Fit on earlier groups and adopt only when the last group improves.
+
+    Race-log map warps are flexible enough to absorb weather, OCV, or timing
+    error.  The final race day is therefore excluded from the optimizer and is
+    used only as an adoption gate.  A failed gate returns an identity warp so a
+    grounded product/test map remains active.
+    """
+    x_samples = np.asarray(x_samples, dtype=float)
+    y_samples = np.asarray(y_samples, dtype=float)
+    base_values = np.asarray(base_values, dtype=float)
+    target_values = np.asarray(target_values, dtype=float)
+    groups = np.asarray(group_values, dtype=object)
+    if not (
+        x_samples.shape
+        == y_samples.shape
+        == base_values.shape
+        == target_values.shape
+        == groups.shape
+    ):
+        raise ValueError(f"{name}: map-shape sample arrays must have equal shape")
+
+    valid = (
+        np.isfinite(x_samples)
+        & np.isfinite(y_samples)
+        & np.isfinite(base_values)
+        & np.isfinite(target_values)
+        & (base_values > 1.0e-9)
+        & (target_values > 1.0e-9)
+        & pd.notna(groups)
+    )
+    unique_groups = list(pd.Series(groups[valid]).dropna().drop_duplicates())
+    try:
+        unique_groups = sorted(unique_groups, key=float)
+    except (TypeError, ValueError):
+        unique_groups = sorted(unique_groups, key=lambda value: str(value))
+
+    minimum = max(MAP_SHAPE_MIN_SAMPLES, len(x_grid) + len(y_grid))
+    if len(unique_groups) < 2:
+        rejected = identity_shape_summary(name, x_grid, y_grid, reason="no_independent_holdout")
+        rejected.update(
+            {
+                "adopted": False,
+                "adoption_reason": "at_least_two_independent_groups_are_required",
+                "training_sample_count": 0,
+                "validation_sample_count": 0,
+            }
+        )
+        return rejected
+
+    holdout_group = unique_groups[-1]
+    holdout_mask = valid & (groups == holdout_group)
+    training_mask = valid & ~holdout_mask
+    training_count = int(np.count_nonzero(training_mask))
+    validation_count = int(np.count_nonzero(holdout_mask))
+    if training_count < minimum or validation_count < MAP_SHAPE_MIN_SAMPLES:
+        rejected = identity_shape_summary(name, x_grid, y_grid, reason="insufficient_holdout_samples")
+        rejected.update(
+            {
+                "adopted": False,
+                "adoption_reason": "independent_holdout_sample_gate_failed",
+                "holdout_group": holdout_group.item() if hasattr(holdout_group, "item") else holdout_group,
+                "training_sample_count": training_count,
+                "validation_sample_count": validation_count,
+            }
+        )
+        return rejected
+
+    candidate = fit_separable_shape_summary(
+        name,
+        x_grid,
+        y_grid,
+        x_samples[training_mask],
+        y_samples[training_mask],
+        base_values[training_mask],
+        target_values[training_mask],
+        ratio_bounds,
+        smooth_weight=smooth_weight,
+        anchor_weight=anchor_weight,
+    )
+    holdout_target = target_values[holdout_mask]
+    holdout_base = base_values[holdout_mask]
+    holdout_scale = np.exp(
+        shape_log_surface_at(
+            np.asarray(x_grid, dtype=float),
+            np.asarray(y_grid, dtype=float),
+            candidate,
+            x_samples[holdout_mask],
+            y_samples[holdout_mask],
+        )
+    )
+    rmse_before = float(np.sqrt(np.mean(np.square(holdout_target - holdout_base))))
+    rmse_after = float(np.sqrt(np.mean(np.square(holdout_target - holdout_base * holdout_scale))))
+    ratio = rmse_after / max(rmse_before, 1.0e-12)
+    fitted = str(candidate.get("reason", "")) == "fitted"
+    training_improved = float(candidate.get("rmse_after", math.inf)) <= float(
+        candidate.get("rmse_before", -math.inf)
+    )
+    adopted = bool(
+        fitted
+        and training_improved
+        and np.isfinite(ratio)
+        and ratio <= MAP_SHAPE_HOLDOUT_RMSE_RATIO_MAX
+    )
+    audit = {
+        "adopted": adopted,
+        "adoption_reason": (
+            "training_and_last_group_holdout_improved"
+            if adopted
+            else "last_group_holdout_did_not_improve"
+        ),
+        "holdout_group": holdout_group.item() if hasattr(holdout_group, "item") else holdout_group,
+        "training_sample_count": training_count,
+        "validation_sample_count": validation_count,
+        "validation_rmse_before": rmse_before,
+        "validation_rmse_after": rmse_after,
+        "validation_rmse_ratio": ratio,
+        "validation_rmse_ratio_max": MAP_SHAPE_HOLDOUT_RMSE_RATIO_MAX,
+    }
+    if adopted:
+        candidate.update(audit)
+        return candidate
+
+    rejected = identity_shape_summary(name, x_grid, y_grid, reason="holdout_gate_rejected")
+    rejected.update(audit)
+    rejected["candidate_fit"] = {
+        "reason": candidate.get("reason", ""),
+        "rmse_before": candidate.get("rmse_before"),
+        "rmse_after": candidate.get("rmse_after"),
+        "correction_min": candidate.get("correction_min"),
+        "correction_max": candidate.get("correction_max"),
+    }
+    return rejected
+
+
+def independent_map_shape_groups(frame: pd.DataFrame) -> np.ndarray:
+    """Return race-day/date labels without using any target measurement."""
+    if "day" in frame.columns:
+        day = pd.to_numeric(frame["day"], errors="coerce")
+        if day.notna().any():
+            return day.to_numpy(dtype=object)
+    if "time_utc" in frame.columns:
+        time_utc = pd.to_datetime(frame["time_utc"], format="mixed", utc=True, errors="coerce")
+        return time_utc.dt.tz_convert(TIMEZONE_LOCAL).dt.date.astype(object).to_numpy()
+    return np.full(len(frame), np.nan, dtype=object)
+
+
 def apply_shape_summary_to_df(
     df: pd.DataFrame,
     summary: Dict[str, object],
@@ -1606,11 +2322,16 @@ def apply_ocv_offset_summary(ocv_df: pd.DataFrame, summary: Dict[str, object]) -
 
 
 def build_model_from_map_assets(base_model: SolarCarModel, map_assets: Dict[str, Path]) -> SolarCarModel:
+    params = clone_params(base_model.p)
+    if "r1_map" in map_assets and "tau_map" in map_assets:
+        params.rint_includes_series_path = True
+        params.rint_scale = 1.0
+        params.r_line_ohm = 0.0
     return SolarCarModel(
         os.fspath(map_assets["drive_eff_map"]),
         os.fspath(map_assets["regen_eff_map"]),
         os.fspath(map_assets["rint_map"]),
-        params=clone_params(base_model.p),
+        params=params,
         panel_eff_map_path=os.fspath(map_assets["panel_eff_map"]),
         mppt_eff_map_path=os.fspath(map_assets["mppt_eff_map"]),
         drive_map_eco_path=os.fspath(map_assets["drive_map_eco"]),
@@ -1618,6 +2339,8 @@ def build_model_from_map_assets(base_model: SolarCarModel, map_assets: Dict[str,
         regen_map_eco_path=os.fspath(map_assets["regen_map_eco"]),
         regen_map_power_path=os.fspath(map_assets["regen_map_power"]),
         ocv_soc_map_path=os.fspath(map_assets.get("ocv_soc_map", "")),
+        r1_map_path=os.fspath(map_assets.get("r1_map", "")),
+        tau_map_path=os.fspath(map_assets.get("tau_map", "")),
     )
 
 
@@ -1986,8 +2709,12 @@ def battery_replay_voltage(
     v_preds = []
     z = float(np.clip(soc0, base_model.p.soc_min, base_model.p.soc_max))
     segment_starts = replay_segment_start_mask(df)
+    polarization_v = 0.0
     for idx, row in enumerate(df.itertuples(index=False)):
         if idx > 0 and segment_starts[idx]:
+            # A segment boundary denotes a sufficiently long or discontinuous
+            # gap; an unobserved V1 state must not leak across that boundary.
+            polarization_v = 0.0
             z = robust_segment_anchor_soc(
                 df,
                 idx,
@@ -2002,8 +2729,16 @@ def battery_replay_voltage(
         temp_c = float(getattr(row, "Tamb_archive_C", 25.0))
         r_ohm = max(1.0e-5, rint_scale * rint_lookup(base_model, temp_c, z) + r_line_ohm)
         i_obs = float(getattr(row, "battery_current_a"))
-        v_preds.append(ocv_v - i_obs * r_ohm)
+        v_preds.append(ocv_v - i_obs * r_ohm - polarization_v)
         dt_sec = float(getattr(row, "dt_sec"))
+        polarization_v = advance_polarization_voltage(
+            base_model,
+            polarization_v,
+            i_obs,
+            dt_sec,
+            temp_c,
+            z,
+        )
         z = battery_soc_step(z, i_obs, dt_sec, e_nom_wh, eta_charge)
         z = float(np.clip(z, base_model.p.soc_min, base_model.p.soc_max))
     return np.asarray(soc_vals, dtype=float), np.asarray(v_preds, dtype=float)
@@ -2162,6 +2897,10 @@ def fit_battery_parameters(
             dcir_indices,
             dcir_observed_ohm,
         )
+        if bool(base_model.p.rint_includes_series_path):
+            # Five-second road-log steps mix polarization and timing error.
+            # They may audit a pulse-identified R0 map, but must not move it.
+            dcir_penalty = 0.0
         rest_penalty = 0.0
         if rest_mask.any():
             rest_err = (soc_arr[rest_mask] - rest_soc_obs[rest_mask]) / REST_SOC_SIGMA
@@ -2201,11 +2940,17 @@ def fit_battery_parameters(
         )
 
     starts = make_battery_starts(soc0_seed, soc0_hi)[: max(1, int(restart_count))]
+    pulse_identified_r0 = bool(base_model.p.rint_includes_series_path)
+    if pulse_identified_r0:
+        starts = [np.asarray(start, dtype=float).copy() for start in starts]
+        for start in starts:
+            start[2] = 1.0
+            start[3] = 0.0
     bounds = [
         (max(0.80, soc0_seed - 0.04), min(soc0_hi, soc0_seed + 0.04)),
         (BATTERY_E_NOM_MIN_WH, BATTERY_E_NOM_MAX_WH),
-        (BATTERY_RINT_SCALE_MIN, BATTERY_RINT_SCALE_MAX),
-        (BATTERY_RLINE_MIN_OHM, BATTERY_RLINE_MAX_OHM),
+        (1.0, 1.0) if pulse_identified_r0 else (BATTERY_RINT_SCALE_MIN, BATTERY_RINT_SCALE_MAX),
+        (0.0, 0.0) if pulse_identified_r0 else (BATTERY_RLINE_MIN_OHM, BATTERY_RLINE_MAX_OHM),
         (BATTERY_ETA_CHARGE_MIN, BATTERY_ETA_CHARGE_MAX),
     ]
     best_x = None
@@ -2255,6 +3000,28 @@ def fit_battery_parameters(
     )
 
 
+def unscaled_map_efficiency(
+    base_model: SolarCarModel,
+    v_ms: float,
+    torque_nm: float,
+    *,
+    regen: bool = False,
+) -> float:
+    """Sample the physical map without inheriting a previous fitted scale."""
+    mode = base_model._select_mode(float(v_ms), float(abs(torque_nm)))
+    maps = base_model.maps_regen if regen else base_model.maps_drive
+    v_grid, t_grid, values = maps.get(mode, maps["default"])
+    return float(
+        bilinear_interp(
+            v_grid,
+            t_grid,
+            values,
+            float(v_ms),
+            float(abs(torque_nm)),
+        )
+    )
+
+
 def motion_power_prediction(
     speed_kmh: float,
     slope_pct: float,
@@ -2267,27 +3034,131 @@ def motion_power_prediction(
     grade_scale: float,
     drive_eff_scale: float,
     acceleration_ms2: float = 0.0,
+    regen_utilization: float = 1.0,
+    ambient_temp_c: float | None = None,
+    elevation_m: float = 0.0,
 ) -> float:
     v_ms = max(0.0, float(speed_kmh) / 3.6)
     v_rel = max(0.0, v_ms + float(headwind_ms))
     theta = math.atan((float(slope_pct) * float(grade_scale)) / 100.0)
     n_force = base_model.p.m * base_model.p.g * math.cos(theta)
-    f_aero = 0.5 * base_model.p.rho * float(cda) * (v_rel ** 2)
+    rho = base_model.air_density(ambient_temp_c, elevation_m)
+    f_aero = 0.5 * rho * float(cda) * (v_rel ** 2)
     f_roll = float(crr) * n_force
     f_grade = base_model.p.m * base_model.p.g * math.sin(theta)
     p_inertia = base_model.p.m * float(acceleration_ms2) * v_ms
     p_mech = (f_aero + f_roll + f_grade) * v_ms + p_inertia
     if p_mech >= 0.0:
         t_m, _ = base_model.torque_from_mech(p_mech, v_ms)
-        eff_base = float(base_model.eff_drive(v_ms, t_m))
+        eff_base = unscaled_map_efficiency(base_model, v_ms, t_m)
         eff_drv = float(np.clip(eff_base * float(drive_eff_scale), 0.55, 0.99))
         p_el = p_mech / max(eff_drv * base_model.p.gear_eta * base_model.p.inverter_eta, 1.0e-6)
     else:
         t_m, _ = base_model.torque_from_mech(abs(p_mech), v_ms)
-        eff_base = float(base_model.eff_regen(v_ms, t_m))
+        eff_base = unscaled_map_efficiency(base_model, v_ms, t_m, regen=True)
         eff_reg = float(np.clip(eff_base * float(drive_eff_scale), 0.40, 0.95))
-        p_el = -eff_reg * base_model.p.gear_eta * base_model.p.inverter_eta * abs(p_mech)
+        p_el = (
+            -float(np.clip(regen_utilization, 0.0, 1.0))
+            * eff_reg
+            * base_model.p.gear_eta
+            * base_model.p.inverter_eta
+            * abs(p_mech)
+        )
     return float(p_el + float(p_aux_w) - float(solar_power_w))
+
+
+def fit_regen_utilization(
+    fit_df: pd.DataFrame,
+    base_model: SolarCarModel,
+    mot: MotionFitResult,
+    *,
+    fit_stride: int = 1,
+    min_regen_potential_w: float = 80.0,
+) -> MotionFitResult:
+    """Fit actual regen use separately from conversion efficiency.
+
+    For negative mechanical power the pack-power prediction is affine in this
+    utilization. A bounded robust scalar fit cannot invent energy or absorb
+    positive-traction resistance into the regen efficiency map.
+    """
+    mask = (
+        (~fit_df["exclude_power_fit"])
+        & (fit_df["speed_kmh"] >= 12.0)
+        & np.isfinite(fit_df["battery_power_w_obs"])
+        & np.isfinite(fit_df["solar_power_w_model"])
+    )
+    work = fit_df.loc[mask].iloc[:: max(1, int(fit_stride))].reset_index(drop=True)
+    if work.empty:
+        return MotionFitResult(**{
+            **mot.__dict__,
+            "regen_sample_count": 0,
+            "regen_fit_rmse_w": float("nan"),
+        })
+
+    no_regen = []
+    full_regen = []
+    for row in work.itertuples(index=False):
+        common = (
+            row.speed_kmh,
+            row.slope_pct,
+            row.headwind_archive_ms * float(mot.headwind_gain),
+            float(row.solar_power_w_model),
+            base_model,
+            mot.cda,
+            mot.crr,
+            mot.p_aux_w,
+            mot.grade_scale,
+            mot.drive_eff_scale,
+            float(getattr(row, "accel_ms2", 0.0)),
+        )
+        atmosphere = {
+            "ambient_temp_c": float(getattr(row, "Tamb_archive_C", 25.0)),
+            "elevation_m": float(getattr(row, "alt_m", 0.0)),
+        }
+        no_regen.append(motion_power_prediction(*common, regen_utilization=0.0, **atmosphere))
+        full_regen.append(motion_power_prediction(*common, regen_utilization=1.0, **atmosphere))
+    no_regen_arr = np.asarray(no_regen, dtype=float)
+    full_regen_arr = np.asarray(full_regen, dtype=float)
+    potential = no_regen_arr - full_regen_arr
+    observable = np.isfinite(potential) & (potential >= float(min_regen_potential_w))
+    sample_count = int(np.sum(observable))
+    if sample_count < 12:
+        return MotionFitResult(**{
+            **mot.__dict__,
+            "regen_utilization": 0.0,
+            "regen_sample_count": sample_count,
+            "regen_fit_rmse_w": float("nan"),
+        })
+
+    observed = work["battery_power_w_obs"].to_numpy(dtype=float)[observable]
+    base = no_regen_arr[observable]
+    gain = potential[observable]
+
+    def objective(utilization: float) -> float:
+        residual = observed - (base - float(utilization) * gain)
+        delta = 200.0
+        absolute = np.abs(residual)
+        huber = np.where(
+            absolute <= delta,
+            0.5 * residual ** 2,
+            delta * (absolute - 0.5 * delta),
+        )
+        return float(np.mean(huber))
+
+    result = minimize_scalar(
+        objective,
+        bounds=(0.0, 1.0),
+        method="bounded",
+        options={"xatol": 1.0e-5, "maxiter": 120},
+    )
+    utilization = float(np.clip(result.x if result.success else 0.0, 0.0, 1.0))
+    residual = observed - (base - utilization * gain)
+    return MotionFitResult(**{
+        **mot.__dict__,
+        "regen_utilization": utilization,
+        "regen_sample_count": sample_count,
+        "regen_fit_rmse_w": float(np.sqrt(np.mean(residual ** 2))),
+    })
 
 
 def initial_motion_guess(fit_df: pd.DataFrame, base_model: SolarCarModel) -> np.ndarray:
@@ -2346,6 +3217,8 @@ def fit_motion_parameters(
                     x[3],
                     x[4],
                     float(getattr(row, "accel_ms2", 0.0)),
+                    ambient_temp_c=float(getattr(row, "Tamb_archive_C", 25.0)),
+                    elevation_m=float(getattr(row, "alt_m", 0.0)),
                 )
                 for row, solar_w in zip(work.itertuples(index=False), solar_model)
             ],
@@ -2403,6 +3276,8 @@ def fit_motion_parameters(
                 x[3],
                 x[4],
                 float(getattr(row, "accel_ms2", 0.0)),
+                ambient_temp_c=float(getattr(row, "Tamb_archive_C", 25.0)),
+                elevation_m=float(getattr(row, "alt_m", 0.0)),
             )
             for row, solar_w in zip(work.itertuples(index=False), solar_model)
         ],
@@ -2411,7 +3286,7 @@ def fit_motion_parameters(
     resid = work["battery_power_w_obs"].to_numpy(dtype=float) - preds
     rmse = float(np.sqrt(np.mean(resid ** 2)))
     sigma = float(np.std(resid, ddof=1)) if len(resid) >= 2 else rmse
-    return MotionFitResult(
+    mot = MotionFitResult(
         cda=float(x[0]),
         crr=float(x[1]),
         p_aux_w=float(x[2]),
@@ -2422,6 +3297,36 @@ def fit_motion_parameters(
         power_rmse_w=rmse,
         residual_sigma_w=sigma,
     )
+    mot = fit_regen_utilization(work, base_model, mot)
+    preds = np.array(
+        [
+            motion_power_prediction(
+                row.speed_kmh,
+                row.slope_pct,
+                row.headwind_archive_ms * float(mot.headwind_gain),
+                solar_w,
+                base_model,
+                mot.cda,
+                mot.crr,
+                mot.p_aux_w,
+                mot.grade_scale,
+                mot.drive_eff_scale,
+                float(getattr(row, "accel_ms2", 0.0)),
+                regen_utilization=mot.regen_utilization,
+                ambient_temp_c=float(getattr(row, "Tamb_archive_C", 25.0)),
+                elevation_m=float(getattr(row, "alt_m", 0.0)),
+            )
+            for row, solar_w in zip(work.itertuples(index=False), solar_model)
+        ],
+        dtype=float,
+    )
+    resid = work["battery_power_w_obs"].to_numpy(dtype=float) - preds
+    rmse = float(np.sqrt(np.mean(resid ** 2)))
+    return MotionFitResult(**{
+        **mot.__dict__,
+        "power_rmse_w": rmse,
+        "residual_sigma_w": float(np.std(resid, ddof=1)) if len(resid) >= 2 else rmse,
+    })
 
 
 def joint_refine_parameters(
@@ -2474,6 +3379,14 @@ def joint_refine_parameters(
         mot_init,
         battery_source="observed",
     )
+    baseline_vehicle_replay = joint_replay(
+        baseline_df,
+        ocv_df,
+        base_model,
+        batt_init,
+        mot_init,
+        battery_source="predicted",
+    )
     baseline_metrics = metrics_from_replay(baseline_replay)
 
     v_start = float(work.loc[valid_voltage, "battery_voltage_v"].iloc[0])
@@ -2483,8 +3396,8 @@ def joint_refine_parameters(
     bounds = [
         (max(0.80, soc0_seed - 0.04), min(soc0_hi, soc0_seed + 0.04)),
         (BATTERY_E_NOM_MIN_WH, BATTERY_E_NOM_MAX_WH),
-        (BATTERY_RINT_SCALE_MIN, BATTERY_RINT_SCALE_MAX),
-        (BATTERY_RLINE_MIN_OHM, BATTERY_RLINE_MAX_OHM),
+        (1.0, 1.0) if bool(base_model.p.rint_includes_series_path) else (BATTERY_RINT_SCALE_MIN, BATTERY_RINT_SCALE_MAX),
+        (0.0, 0.0) if bool(base_model.p.rint_includes_series_path) else (BATTERY_RLINE_MIN_OHM, BATTERY_RLINE_MAX_OHM),
         (BATTERY_ETA_CHARGE_MIN, BATTERY_ETA_CHARGE_MAX),
         (0.07, 0.15),
         (0.002, 0.02),
@@ -2533,43 +3446,102 @@ def joint_refine_parameters(
     dcir_indices, dcir_observed_ohm = dcir_observations(work)
     progress_state: Dict[str, float] | None = None
 
+    def distance_energy_rmse_wh(residual_w: np.ndarray) -> float:
+        mask = valid_power & np.isfinite(residual_w)
+        if int(mask.sum()) < 3:
+            return float("nan")
+        time_utc = pd.to_datetime(work.loc[mask, "time_utc"], format="mixed", utc=True, errors="coerce")
+        progress = pd.to_numeric(work.loc[mask, "s_km"], errors="coerce").to_numpy(dtype=float)
+        residual = np.asarray(residual_w, dtype=float)[mask]
+        finite = time_utc.notna().to_numpy(dtype=bool) & np.isfinite(progress) & np.isfinite(residual)
+        if int(finite.sum()) < 3:
+            return float("nan")
+        time_utc = time_utc[finite]
+        progress = np.maximum.accumulate(progress[finite])
+        residual = residual[finite]
+        dt_sec = time_utc.diff().dt.total_seconds().to_numpy(dtype=float)
+        usable_dt = dt_sec[np.isfinite(dt_sec) & (dt_sec > 0.0) & (dt_sec <= 300.0)]
+        fallback_dt = float(np.median(usable_dt)) if usable_dt.size else float(FIT_RESAMPLE_SEC)
+        dt_sec = np.where(
+            np.isfinite(dt_sec) & (dt_sec > 0.0) & (dt_sec <= 300.0),
+            dt_sec,
+            fallback_dt,
+        )
+        cumulative_error_wh = np.cumsum(residual * dt_sec / 3600.0)
+        unique_progress, reverse_index = np.unique(progress[::-1], return_index=True)
+        last_index = len(progress) - 1 - reverse_index
+        unique_energy = cumulative_error_wh[last_index]
+        valid_window = progress >= unique_progress[0] + JOINT_OBJECTIVE_DISTANCE_ENERGY_WINDOW_KM
+        if not np.any(valid_window) or len(unique_progress) < 2:
+            return float("nan")
+        start_energy = np.interp(
+            progress[valid_window] - JOINT_OBJECTIVE_DISTANCE_ENERGY_WINDOW_KM,
+            unique_progress,
+            unique_energy,
+        )
+        window_error = cumulative_error_wh[valid_window] - start_energy
+        return float(np.sqrt(np.mean(np.square(window_error))))
+
     def objective(x: np.ndarray) -> float:
         batt_x = np.asarray(x[:5], dtype=float)
         mot_x = np.asarray(x[5:], dtype=float)
         use_df = work.copy()
         use_df["headwind_effective_ms"] = use_df["headwind_archive_ms"] * float(mot_x[5])
+        batt_candidate = BatteryFitResult(
+            soc0=float(batt_x[0]),
+            e_nom_wh=float(batt_x[1]),
+            rint_scale=float(batt_x[2]),
+            r_line_ohm=float(batt_x[3]),
+            eta_charge=float(batt_x[4]),
+            objective=0.0,
+            voltage_rmse_v=0.0,
+        )
+        mot_candidate = MotionFitResult(
+            cda=float(mot_x[0]),
+            crr=float(mot_x[1]),
+            p_aux_w=float(mot_x[2]),
+            grade_scale=float(mot_x[3]),
+            drive_eff_scale=float(mot_x[4]),
+            headwind_gain=float(mot_x[5]),
+            objective=0.0,
+            power_rmse_w=0.0,
+            residual_sigma_w=0.0,
+            regen_utilization=float(mot_init.regen_utilization),
+            regen_sample_count=int(mot_init.regen_sample_count),
+            regen_fit_rmse_w=float(mot_init.regen_fit_rmse_w),
+        )
         replay = joint_replay_core(
             use_df,
             ocv_df,
             base_model,
-            BatteryFitResult(
-                soc0=float(batt_x[0]),
-                e_nom_wh=float(batt_x[1]),
-                rint_scale=float(batt_x[2]),
-                r_line_ohm=float(batt_x[3]),
-                eta_charge=float(batt_x[4]),
-                objective=0.0,
-                voltage_rmse_v=0.0,
-            ),
-            MotionFitResult(
-                cda=float(mot_x[0]),
-                crr=float(mot_x[1]),
-                p_aux_w=float(mot_x[2]),
-                grade_scale=float(mot_x[3]),
-                drive_eff_scale=float(mot_x[4]),
-                headwind_gain=float(mot_x[5]),
-                objective=0.0,
-                power_rmse_w=0.0,
-                residual_sigma_w=0.0,
-            ),
+            batt_candidate,
+            mot_candidate,
             return_dataframe=False,
             battery_source="observed",
+        )
+        vehicle_replay = joint_replay_core(
+            use_df,
+            ocv_df,
+            base_model,
+            batt_candidate,
+            mot_candidate,
+            return_dataframe=False,
+            battery_source="predicted",
         )
         rp = replay["battery_power_w_obs"][valid_power] - replay["battery_power_w_pred"][valid_power]
         rv = replay["battery_voltage_v_obs"][valid_voltage] - replay["battery_voltage_v_pred"][valid_voltage]
         power_rmse = float(np.sqrt(np.mean(rp ** 2)))
         power_bias = float(np.mean(rp))
         voltage_rmse = float(np.sqrt(np.mean(rv ** 2)))
+        energy_rmse_25km = distance_energy_rmse_wh(
+            replay["battery_power_w_obs"] - replay["battery_power_w_pred"]
+        )
+        energy_penalty = (
+            JOINT_OBJECTIVE_DISTANCE_ENERGY_WEIGHT
+            * (energy_rmse_25km / JOINT_OBJECTIVE_DISTANCE_ENERGY_SCALE_WH) ** 2
+            if np.isfinite(energy_rmse_25km)
+            else 0.0
+        )
         rest_penalty = 0.0
         dcir_penalty = dcir_log_likelihood_penalty(
             work,
@@ -2589,9 +3561,9 @@ def joint_refine_parameters(
             for anchor, mask in zip(stage_anchors or [], stage_masks):
                 if not np.any(mask):
                     continue
-                soc_err = (float(np.nanmedian(replay["soc_pred"][mask])) - float(anchor.get("soc_target", np.nan))) / STAGE_ANCHOR_SOC_SIGMA
+                soc_err = (float(np.nanmedian(vehicle_replay["soc_pred"][mask])) - float(anchor.get("soc_target", np.nan))) / STAGE_ANCHOR_SOC_SIGMA
                 v_err = (
-                    float(np.nanmedian(replay["battery_voltage_v_pred"][mask])) - float(anchor.get("voltage_v", np.nan))
+                    float(np.nanmedian(vehicle_replay["battery_voltage_v_pred"][mask])) - float(anchor.get("voltage_v", np.nan))
                 ) / STAGE_ANCHOR_VOLTAGE_SIGMA_V
                 if np.isfinite(soc_err):
                     anchor_terms.append((soc_err ** 2) + (0.5 * v_err ** 2 if np.isfinite(v_err) else 0.0))
@@ -2605,10 +3577,17 @@ def joint_refine_parameters(
                 "voltage_sigma_v",
                 TERMINAL_VOLTAGE_SIGMA_V,
             )
-            soc_err = (float(np.nanmedian(replay["soc_pred"][terminal_mask])) - float(terminal_anchor["soc_target"])) / soc_sigma
-            v_err = (float(np.nanmedian(replay["battery_voltage_v_pred"][terminal_mask])) - float(terminal_anchor["voltage_v"])) / voltage_sigma
-            terminal_penalty = 60.0 * float(soc_err ** 2) + 6.0 * float(v_err ** 2)
-        soc_bounds = replay["soc_pred"]
+            battery_soc_err = (float(np.nanmedian(replay["soc_pred"][terminal_mask])) - float(terminal_anchor["soc_target"])) / soc_sigma
+            battery_v_err = (float(np.nanmedian(replay["battery_voltage_v_pred"][terminal_mask])) - float(terminal_anchor["voltage_v"])) / voltage_sigma
+            vehicle_soc_err = (float(np.nanmedian(vehicle_replay["soc_pred"][terminal_mask])) - float(terminal_anchor["soc_target"])) / soc_sigma
+            vehicle_v_err = (float(np.nanmedian(vehicle_replay["battery_voltage_v_pred"][terminal_mask])) - float(terminal_anchor["voltage_v"])) / voltage_sigma
+            terminal_penalty = (
+                25.0 * float(battery_soc_err ** 2)
+                + 3.0 * float(battery_v_err ** 2)
+                + 120.0 * float(vehicle_soc_err ** 2)
+                + 12.0 * float(vehicle_v_err ** 2)
+            )
+        soc_bounds = vehicle_replay["soc_pred"]
         bound_penalty = 4.0e3 * float(np.mean(np.maximum(0.0, soc_bounds - soc_soft_hi) ** 2 + np.maximum(0.0, -0.02 - soc_bounds) ** 2))
         prior = battery_prior_penalty(soc0_seed, batt_x) + motion_prior_penalty(mot_x)
         stage_anchor = JOINT_OBJECTIVE_STAGE_ANCHOR_WEIGHT * float(np.mean(((x - x_stage) / anchor_scale) ** 2))
@@ -2616,6 +3595,7 @@ def joint_refine_parameters(
             JOINT_OBJECTIVE_POWER_WEIGHT * (power_rmse / 180.0) ** 2
             + JOINT_OBJECTIVE_VOLTAGE_WEIGHT * (voltage_rmse / 4.0) ** 2
             + JOINT_OBJECTIVE_POWER_BIAS_WEIGHT * (power_bias / 75.0) ** 2
+            + energy_penalty
             + rest_penalty
             + dcir_penalty
             + stage_anchor_penalty
@@ -2649,7 +3629,59 @@ def joint_refine_parameters(
     )
     seed_rank = sorted(((float(objective(seed)), seed) for seed in seed_pool), key=lambda item: item[0])
     local_starts = [seed.copy() for _, seed in seed_rank[: min(max(1, int(local_topk)), len(seed_rank))]]
-    for start_index, start in enumerate(local_starts, start=1):
+    requested_parallel_workers = max(
+        1, int(os.environ.get("MPCEMS_JOINT_PARALLEL_WORKERS", "1") or 1)
+    )
+    use_fork_parallel = bool(
+        os.name == "posix"
+        and requested_parallel_workers > 1
+        and len(local_starts) > 1
+    )
+    parallel_results: list[dict] | None = None
+    if use_fork_parallel:
+        worker_count = min(requested_parallel_workers, len(local_starts))
+        print(
+            "[joint-fit] fork-parallel local optimization "
+            f"enabled (workers={worker_count}, starts={len(local_starts)})",
+            flush=True,
+        )
+        global _FORK_JOINT_OBJECTIVE
+        _FORK_JOINT_OBJECTIVE = objective
+        payloads = [
+            (index, len(local_starts), start, bounds, int(maxiter))
+            for index, start in enumerate(local_starts, start=1)
+        ]
+        try:
+            with ProcessPoolExecutor(
+                max_workers=worker_count,
+                mp_context=mp.get_context("fork"),
+            ) as executor:
+                parallel_results = list(executor.map(_fork_joint_minimize, payloads))
+        finally:
+            _FORK_JOINT_OBJECTIVE = None
+
+    if parallel_results is not None:
+        for result in sorted(parallel_results, key=lambda row: int(row["index"])):
+            if result["error"]:
+                print(
+                    "[joint-fit] local optimization "
+                    f"{result['index']}/{len(local_starts)} failed ({result['error']}); "
+                    "keeping the start point",
+                    flush=True,
+                )
+            print(
+                "[joint-fit] local optimization "
+                f"{result['index']}/{len(local_starts)} finished "
+                f"(objective={result['score']:.6g}, nit={result['nit']}, "
+                f"nfev={result['nfev']}, success={result['success']}, "
+                f"candidate_used={result['candidate_used']})",
+                flush=True,
+            )
+            if float(result["score"]) < best_obj:
+                best_obj = float(result["score"])
+                best_x = np.asarray(result["x"], dtype=float)
+
+    for start_index, start in ([] if parallel_results is not None else enumerate(local_starts, start=1)):
         start_score = float(objective(start))
         print(
             "[joint-fit] local optimization "
@@ -2700,7 +3732,13 @@ def joint_refine_parameters(
         ocv_df,
         base_model,
         BatteryFitResult(float(batt_x[0]), float(batt_x[1]), float(batt_x[2]), float(batt_x[3]), float(batt_x[4]), 0.0, 0.0),
-        MotionFitResult(float(mot_x[0]), float(mot_x[1]), float(mot_x[2]), float(mot_x[3]), float(mot_x[4]), float(mot_x[5]), 0.0, 0.0, 0.0),
+        MotionFitResult(
+            float(mot_x[0]), float(mot_x[1]), float(mot_x[2]), float(mot_x[3]),
+            float(mot_x[4]), float(mot_x[5]), 0.0, 0.0, 0.0,
+            regen_utilization=float(mot_init.regen_utilization),
+            regen_sample_count=int(mot_init.regen_sample_count),
+            regen_fit_rmse_w=float(mot_init.regen_fit_rmse_w),
+        ),
         battery_source="observed",
     )
     metrics = metrics_from_replay(replay)
@@ -2725,7 +3763,24 @@ def joint_refine_parameters(
         objective=float(best_obj),
         power_rmse_w=float(metrics.get("power_rmse_fit_window_w", metrics["power_rmse_clean_w"])),
         residual_sigma_w=sigma,
+        regen_utilization=float(mot_init.regen_utilization),
+        regen_sample_count=int(mot_init.regen_sample_count),
+        regen_fit_rmse_w=float(mot_init.regen_fit_rmse_w),
     )
+    mot = fit_regen_utilization(work, base_model, mot)
+    replay = joint_replay(use_df, ocv_df, base_model, batt, mot, battery_source="observed")
+    vehicle_replay = joint_replay(use_df, ocv_df, base_model, batt, mot, battery_source="predicted")
+    metrics = metrics_from_replay(replay)
+    rp = (
+        replay.loc[valid_power, "battery_power_w_obs"].to_numpy(dtype=float)
+        - replay.loc[valid_power, "battery_power_w_pred"].to_numpy(dtype=float)
+    )
+    sigma = float(np.std(rp, ddof=1)) if len(rp) >= 2 else float(np.sqrt(np.mean(rp ** 2)))
+    mot = MotionFitResult(**{
+        **mot.__dict__,
+        "power_rmse_w": float(metrics.get("power_rmse_fit_window_w", metrics["power_rmse_clean_w"])),
+        "residual_sigma_w": sigma,
+    })
     baseline_score = float(baseline_metrics.get("power_rmse_fit_window_w", baseline_metrics["power_rmse_clean_w"])) + 18.0 * float(
         baseline_metrics.get("voltage_rmse_fit_window_v", baseline_metrics["voltage_rmse_clean_v"])
     )
@@ -2739,8 +3794,8 @@ def joint_refine_parameters(
     baseline_terminal_err = float("nan")
     candidate_terminal_err = float("nan")
     if terminal_anchor and np.any(terminal_mask):
-        baseline_terminal_err = float(np.nanmedian(np.abs(baseline_replay.loc[terminal_mask, "soc_pred"].to_numpy(dtype=float) - float(terminal_anchor["soc_target"]))))
-        candidate_terminal_err = float(np.nanmedian(np.abs(replay.loc[terminal_mask, "soc_pred"].to_numpy(dtype=float) - float(terminal_anchor["soc_target"]))))
+        baseline_terminal_err = float(np.nanmedian(np.abs(baseline_vehicle_replay.loc[terminal_mask, "soc_pred"].to_numpy(dtype=float) - float(terminal_anchor["soc_target"]))))
+        candidate_terminal_err = float(np.nanmedian(np.abs(vehicle_replay.loc[terminal_mask, "soc_pred"].to_numpy(dtype=float) - float(terminal_anchor["soc_target"]))))
     terminal_ok = True
     if np.isfinite(candidate_terminal_err):
         terminal_ok = candidate_terminal_err <= max(0.04, baseline_terminal_err - 0.01 if np.isfinite(baseline_terminal_err) else 0.04)
@@ -2764,6 +3819,7 @@ def joint_refine_parameters(
             "power_rmse_fit_window_w": float(metrics.get("power_rmse_fit_window_w", float("nan"))),
             "voltage_rmse_fit_window_v": float(metrics.get("voltage_rmse_fit_window_v", float("nan"))),
             "final_soc_pred": float(metrics["final_soc_pred"]),
+            "vehicle_final_soc_pred": float(vehicle_replay["soc_pred"].iloc[-1]),
             "accepted": False,
             "baseline_power_rmse_fit_window_w": float(
                 baseline_metrics.get("power_rmse_fit_window_w", baseline_metrics["power_rmse_clean_w"])
@@ -2786,6 +3842,7 @@ def joint_refine_parameters(
         "power_rmse_fit_window_w": float(metrics.get("power_rmse_fit_window_w", float("nan"))),
         "voltage_rmse_fit_window_v": float(metrics.get("voltage_rmse_fit_window_v", float("nan"))),
         "final_soc_pred": float(metrics["final_soc_pred"]),
+        "vehicle_final_soc_pred": float(vehicle_replay["soc_pred"].iloc[-1]),
         "accepted": True,
         "baseline_power_rmse_fit_window_w": float(
             baseline_metrics.get("power_rmse_fit_window_w", baseline_metrics["power_rmse_clean_w"])
@@ -2820,8 +3877,10 @@ def joint_replay_core(
     ocv_v_grid = ocv_df["ocv_v"].to_numpy(dtype=float)
     z = float(np.clip(batt.soc0, base_model.p.soc_min, base_model.p.soc_max))
     segment_starts = replay_segment_start_mask(log_df)
+    polarization_v = 0.0
     for idx, row in enumerate(log_df.itertuples(index=False)):
         if idx > 0 and segment_starts[idx]:
+            polarization_v = 0.0
             z = robust_segment_anchor_soc(
                 log_df,
                 idx,
@@ -2845,6 +3904,9 @@ def joint_replay_core(
             mot.grade_scale,
             mot.drive_eff_scale,
             float(getattr(row, "accel_ms2", 0.0)),
+            regen_utilization=mot.regen_utilization,
+            ambient_temp_c=float(getattr(row, "Tamb_archive_C", 25.0)),
+            elevation_m=float(getattr(row, "alt_m", 0.0)),
         )
         ocv_v = float(np.interp(z, ocv_soc, ocv_v_grid))
         temp_c = float(getattr(row, "Tamb_archive_C"))
@@ -2854,11 +3916,13 @@ def joint_replay_core(
             i_pred = float(row.battery_current_a)
         elif battery_source == "predicted":
             p_pack_step = p_pack_pred
-            disc = max(ocv_v ** 2 - 4.0 * r_ohm * p_pack_pred, 0.0)
-            i_pred = (ocv_v - math.sqrt(disc)) / (2.0 * r_ohm)
+            effective_ocv_v = ocv_v - polarization_v
+            disc = max(effective_ocv_v ** 2 - 4.0 * r_ohm * p_pack_pred, 0.0)
+            i_pred = (effective_ocv_v - math.sqrt(disc)) / (2.0 * r_ohm)
         else:
             raise ValueError(f"unsupported battery_source: {battery_source}")
-        v_pred = ocv_v - i_pred * r_ohm
+        v_pred_static = ocv_v - i_pred * r_ohm
+        v_pred = v_pred_static - polarization_v
         power_obs[idx] = float(row.battery_power_w_obs)
         power_pred[idx] = p_pack_pred
         voltage_obs[idx] = float(row.battery_voltage_v)
@@ -2873,16 +3937,29 @@ def joint_replay_core(
                     "s_km": row.s_km,
                     "lat": row.lat,
                     "lon": row.lon,
+                    "alt_m": float(getattr(row, "alt_m", 0.0)),
                     "speed_kmh": row.speed_kmh,
                     "accel_ms2": float(getattr(row, "accel_ms2", 0.0)),
                     "P_inertia_w": float(base_model.p.m * float(getattr(row, "accel_ms2", 0.0)) * max(0.0, float(row.speed_kmh) / 3.6)),
                     "slope_pct": row.slope_pct,
                     "headwind_ms": headwind_ms,
+                    "air_density_kgm3": float(
+                        base_model.air_density(
+                            float(getattr(row, "Tamb_archive_C", 25.0)),
+                            float(getattr(row, "alt_m", 0.0)),
+                        )
+                    ),
                     "GHI_archive": row.GHI_archive,
                     "GHI_effective": row.GHI_effective,
                     "Tamb_C": row.Tamb_archive_C,
                     "Tcell_C": row.Tcell_effective_C,
                     "solar_power_w_obs": row.solar_power_w_obs,
+                    "solar_power_w_obs_raw": float(
+                        getattr(row, "solar_power_w_obs_raw", row.solar_power_w_obs)
+                    ),
+                    "solar_measurement_gain_to_pack": float(
+                        getattr(row, "solar_measurement_gain_to_pack", 1.0)
+                    ),
                     "solar_power_w_model": solar_w,
                     "battery_power_w_obs": row.battery_power_w_obs,
                     "battery_power_w_pred": p_pack_pred,
@@ -2890,6 +3967,8 @@ def joint_replay_core(
                     "battery_current_a_pred": i_pred,
                     "battery_voltage_v_obs": row.battery_voltage_v,
                     "battery_voltage_v_pred": v_pred,
+                    "battery_voltage_v_pred_static": v_pred_static,
+                    "battery_polarization_v": polarization_v,
                     "soc_pred": z,
                     "exclude_power_fit": row.exclude_power_fit,
                     "exclude_voltage_fit": row.exclude_voltage_fit,
@@ -2898,6 +3977,14 @@ def joint_replay_core(
                 }
             )
         dt_sec = float(row.dt_sec)
+        polarization_v = advance_polarization_voltage(
+            base_model,
+            polarization_v,
+            i_pred,
+            dt_sec,
+            temp_c,
+            z,
+        )
         z = battery_soc_step(z, i_pred, dt_sec, batt.e_nom_wh, batt.eta_charge)
         z = float(np.clip(z, base_model.p.soc_min, base_model.p.soc_max))
     if return_dataframe:
@@ -2939,6 +4026,7 @@ def resample_for_fit(log_df: pd.DataFrame) -> pd.DataFrame:
         "s_km": "mean",
         "lat": "mean",
         "lon": "mean",
+        "alt_m": "mean",
         "speed_kmh": "median",
         "slope_pct": "mean",
         "route_heading_deg": "mean",
@@ -2961,6 +4049,10 @@ def resample_for_fit(log_df: pd.DataFrame) -> pd.DataFrame:
     }
     if "solar_power_w_obs_smooth" in work.columns:
         agg["solar_power_w_obs_smooth"] = "median"
+    if "solar_power_w_obs_raw" in work.columns:
+        agg["solar_power_w_obs_raw"] = "median"
+    if "solar_measurement_gain_to_pack" in work.columns:
+        agg["solar_measurement_gain_to_pack"] = "median"
     if "accel_ms2" in work.columns:
         agg["accel_ms2"] = "median"
     if "headwind_effective_ms" in work.columns:
@@ -2975,6 +4067,7 @@ def resample_for_fit(log_df: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_effective_weather(log_df: pd.DataFrame, base_model: SolarCarModel) -> pd.DataFrame:
+    """Build an observed-PV diagnostic nowcast without making it a fit input."""
     work = log_df.copy()
     work["solar_power_w_obs"] = work["solar_power_w_obs"].clip(lower=0.0)
     work["solar_power_w_obs_smooth"] = smooth_series(work["solar_power_w_obs"], window=13)
@@ -2987,16 +4080,27 @@ def build_effective_weather(log_df: pd.DataFrame, base_model: SolarCarModel) -> 
     ratio = ratio.where(~work["exclude_weather_fit"], np.nan)
     ratio = ratio.where(work["solar_power_w_archive_model"] > 20.0, np.nan)
     ratio = ratio.where(work["solar_power_w_obs_smooth"] > 5.0, np.nan)
-    ratio = smooth_series(ratio, window=PV_EFFECTIVE_RATIO_WINDOW)
+    ratio = ratio.rolling(
+        window=PV_EFFECTIVE_RATIO_WINDOW,
+        center=True,
+        min_periods=max(3, PV_EFFECTIVE_RATIO_WINDOW // 12),
+    ).median()
+    # Keep excluded intervals missing until interpolation.  The former generic
+    # smoother bfilled an entire long fault from the next valid point, creating
+    # nonphysical GHI and a hidden future-data leak.
+    ratio = ratio.where(~work["exclude_weather_fit"], np.nan)
     ratio = ratio.interpolate(limit_direction="both").fillna(1.0)
     ratio = clip_series(ratio, 0.0, 1.8)
     work["solar_ratio"] = ratio
     work["GHI_effective"] = work["GHI_archive"] * work["solar_ratio"]
     work["Tcell_effective_C"] = work["Tamb_archive_C"] + PV_TCELL_SEED_GAIN * work["GHI_effective"]
+    work["GHI_pv_nowcast"] = work["GHI_effective"]
+    work["Tcell_pv_nowcast_C"] = work["Tcell_effective_C"]
     pv_model_eff = []
     for row in work.itertuples(index=False):
         pv_model_eff.append(float(base_model.pv_power_mppt(float(row.GHI_effective), float(row.Tcell_effective_C))))
-    work["solar_power_w_model"] = np.asarray(pv_model_eff, dtype=float)
+    work["solar_power_w_nowcast_model"] = np.asarray(pv_model_eff, dtype=float)
+    work["solar_power_w_model"] = work["solar_power_w_archive_model"]
     return work
 
 
@@ -3043,6 +4147,87 @@ def metrics_from_replay(replay_df: pd.DataFrame) -> Dict[str, float]:
         metrics["power_rmse_fit_window_w"] = float(np.sqrt(np.mean(rp_fit ** 2)))
         metrics["power_mae_fit_window_w"] = float(np.mean(np.abs(rp_fit)))
         metrics["voltage_rmse_fit_window_v"] = float(np.sqrt(np.mean(rv_fit ** 2)))
+
+    clean = replay_df.loc[power_mask].copy()
+    clean["time_utc"] = pd.to_datetime(clean["time_utc"], format="mixed", utc=True)
+    clean["power_residual_w"] = (
+        pd.to_numeric(clean["battery_power_w_obs"], errors="coerce")
+        - pd.to_numeric(clean["battery_power_w_pred"], errors="coerce")
+    )
+    timed = clean.dropna(subset=["time_utc", "power_residual_w"]).set_index("time_utc").sort_index()
+    for window_sec in (60, 120, 300, 600):
+        averaged = timed["power_residual_w"].rolling(
+            f"{window_sec}s", min_periods=max(2, window_sec // 20)
+        ).mean()
+        averaged = averaged[np.isfinite(averaged)]
+        metrics[f"power_residual_mean_{window_sec}s_rmse_w"] = (
+            float(np.sqrt(np.mean(np.square(averaged)))) if len(averaged) else float("nan")
+        )
+
+    if "speed_kmh" in clean.columns and "solar_power_w_obs" in clean.columns and "solar_power_w_model" in clean.columns:
+        pv_valid = (
+            (pd.to_numeric(clean["speed_kmh"], errors="coerce") >= 12.0)
+            & np.isfinite(pd.to_numeric(clean["solar_power_w_obs"], errors="coerce"))
+            & np.isfinite(pd.to_numeric(clean["solar_power_w_model"], errors="coerce"))
+        )
+        if "exclude_weather_fit" in clean.columns:
+            pv_valid &= ~clean["exclude_weather_fit"].fillna(False).astype(bool)
+        pv_resid = (
+            pd.to_numeric(clean.loc[pv_valid, "solar_power_w_obs"], errors="coerce")
+            - pd.to_numeric(clean.loc[pv_valid, "solar_power_w_model"], errors="coerce")
+        )
+        metrics["moving_pv_rmse_w"] = (
+            float(np.sqrt(np.mean(np.square(pv_resid)))) if len(pv_resid) else float("nan")
+        )
+        metrics["moving_pv_sample_count"] = int(len(pv_resid))
+        if "panel_deployed_model" in clean.columns:
+            deployed_valid = (
+                clean["panel_deployed_model"].fillna(False).astype(bool)
+                & np.isfinite(pd.to_numeric(clean["solar_power_w_obs"], errors="coerce"))
+                & np.isfinite(pd.to_numeric(clean["solar_power_w_model"], errors="coerce"))
+            )
+            if "exclude_weather_fit" in clean.columns:
+                deployed_valid &= ~clean["exclude_weather_fit"].fillna(False).astype(bool)
+            deployed_resid = (
+                pd.to_numeric(clean.loc[deployed_valid, "solar_power_w_obs"], errors="coerce")
+                - pd.to_numeric(clean.loc[deployed_valid, "solar_power_w_model"], errors="coerce")
+            )
+            metrics["deployed_stop_pv_rmse_w"] = (
+                float(np.sqrt(np.mean(np.square(deployed_resid))))
+                if len(deployed_resid)
+                else float("nan")
+            )
+            metrics["deployed_stop_pv_sample_count"] = int(len(deployed_resid))
+
+    energy_work = clean.dropna(subset=["s_km", "power_residual_w"]).copy()
+    if len(energy_work) >= 2:
+        energy_work = energy_work.sort_values("time_utc")
+        t = pd.to_datetime(energy_work["time_utc"], format="mixed", utc=True)
+        dt_sec = t.diff().dt.total_seconds().to_numpy(dtype=float)
+        finite_dt = dt_sec[np.isfinite(dt_sec) & (dt_sec > 0.0) & (dt_sec <= 300.0)]
+        fallback_dt = float(np.median(finite_dt)) if finite_dt.size else 5.0
+        dt_sec = np.where(np.isfinite(dt_sec) & (dt_sec > 0.0) & (dt_sec <= 300.0), dt_sec, fallback_dt)
+        progress = np.maximum.accumulate(pd.to_numeric(energy_work["s_km"], errors="coerce").to_numpy(dtype=float))
+        residual = energy_work["power_residual_w"].to_numpy(dtype=float)
+        cumulative_error_wh = np.cumsum(residual * dt_sec / 3600.0)
+        unique_progress, reverse_index = np.unique(progress[::-1], return_index=True)
+        last_index = len(progress) - 1 - reverse_index
+        unique_energy = cumulative_error_wh[last_index]
+        for window_km in (1.0, 5.0, 10.0, 25.0):
+            valid_window = progress >= unique_progress[0] + window_km
+            if not np.any(valid_window) or len(unique_progress) < 2:
+                metrics[f"energy_error_{window_km:g}km_rmse_wh"] = float("nan")
+                continue
+            start_energy = np.interp(
+                progress[valid_window] - window_km,
+                unique_progress,
+                unique_energy,
+            )
+            window_error = cumulative_error_wh[valid_window] - start_energy
+            metrics[f"energy_error_{window_km:g}km_rmse_wh"] = float(
+                np.sqrt(np.mean(np.square(window_error)))
+            )
+            metrics[f"energy_error_{window_km:g}km_bias_wh"] = float(np.mean(window_error))
     return metrics
 
 
@@ -3170,6 +4355,12 @@ def copy_pv_fit(src: PvFitResult, *, panel_gain: float | None = None, tcell_gain
         tcell_gain_c_per_wm2=float(src.tcell_gain_c_per_wm2 if tcell_gain_c_per_wm2 is None else tcell_gain_c_per_wm2),
         objective=float(src.objective),
         solar_rmse_w=float(src.solar_rmse_w),
+        irradiance_source=str(src.irradiance_source),
+        operating_state=str(src.operating_state),
+        sample_count=int(src.sample_count),
+        stop_tilt_fraction=float(src.stop_tilt_fraction),
+        stop_solar_rmse_w=float(src.stop_solar_rmse_w),
+        stop_sample_count=int(src.stop_sample_count),
     )
 
 
@@ -3202,6 +4393,7 @@ def copy_motion_fit(
     grade_scale: float | None = None,
     drive_eff_scale: float | None = None,
     headwind_gain: float | None = None,
+    regen_utilization: float | None = None,
 ) -> MotionFitResult:
     return MotionFitResult(
         cda=float(src.cda if cda is None else cda),
@@ -3213,6 +4405,9 @@ def copy_motion_fit(
         objective=float(src.objective),
         power_rmse_w=float(src.power_rmse_w),
         residual_sigma_w=float(src.residual_sigma_w),
+        regen_utilization=float(src.regen_utilization if regen_utilization is None else regen_utilization),
+        regen_sample_count=int(src.regen_sample_count),
+        regen_fit_rmse_w=float(src.regen_fit_rmse_w),
     )
 
 
@@ -3263,6 +4458,8 @@ def post_refine_replay_scalars(
         (math.log(0.90), math.log(1.06)),
         (math.log(0.85), math.log(1.30)),
     ]
+    if bool(base_model.p.rint_includes_series_path):
+        bounds[-1] = (0.0, 0.0)
     target_soc = float(baseline_metrics.get("retire_anchor_soc_obs", baseline_metrics.get("final_soc_pred", batt.soc0)))
 
     def candidate_from_theta(theta: np.ndarray) -> Tuple[PvFitResult, BatteryFitResult, MotionFitResult]:
@@ -3279,7 +4476,9 @@ def post_refine_replay_scalars(
                 np.clip(batt.e_nom_wh * scale[5], BATTERY_E_NOM_MIN_WH, BATTERY_E_NOM_MAX_WH)
             ),
             rint_scale=float(
-                np.clip(batt.rint_scale * scale[6], BATTERY_RINT_SCALE_MIN, BATTERY_RINT_SCALE_MAX)
+                1.0
+                if bool(base_model.p.rint_includes_series_path)
+                else np.clip(batt.rint_scale * scale[6], BATTERY_RINT_SCALE_MIN, BATTERY_RINT_SCALE_MAX)
             ),
         )
         mot_c = copy_motion_fit(
@@ -3422,18 +4621,21 @@ def fit_map_shapes(
 
     pv_work = log_df.copy()
     pv_work["solar_power_w_obs"] = pv_work["solar_power_w_obs"].clip(lower=0.0)
-    ghi_col = "GHI_effective" if "GHI_effective" in pv_work.columns else "GHI_archive"
+    ghi_col = "GHI_archive"
+    pv_agg = {
+        "solar_power_w_obs": "median",
+        ghi_col: "mean",
+        "Tamb_archive_C": "mean",
+        "exclude_weather_fit": "max",
+    }
+    if "speed_kmh" in pv_work.columns:
+        pv_agg["speed_kmh"] = "median"
+    if "day" in pv_work.columns:
+        pv_agg["day"] = "median"
     pv_work = pv_work.set_index(pd.to_datetime(pv_work["time_utc"], format="mixed", utc=True))
     pv_work = (
         pv_work.resample(f"{PV_FIT_RESAMPLE_SEC}s")
-        .agg(
-            {
-                "solar_power_w_obs": "median",
-                ghi_col: "mean",
-                "Tamb_archive_C": "mean",
-                "exclude_weather_fit": "max",
-            }
-        )
+        .agg(pv_agg)
         .dropna()
         .reset_index()
     )
@@ -3441,7 +4643,7 @@ def fit_map_shapes(
     pv_y = smooth_series(pv_work["solar_power_w_obs"], window=7).to_numpy(dtype=float)
     pv_ghi = pv_work[ghi_col].to_numpy(dtype=float)
     pv_tcell = pv_work["Tamb_archive_C"].to_numpy(dtype=float) + float(pv.tcell_gain_c_per_wm2) * pv_ghi
-    pv_base = np.array([float(base_model.pv_power_mppt(g, tc)) for g, tc in zip(pv_ghi, pv_tcell)], dtype=float)
+    pv_base = np.array([base_pv_power_unlimited(base_model, g, tc) for g, tc in zip(pv_ghi, pv_tcell)], dtype=float)
     pv_target = pv_y / max(float(pv.panel_gain), 1.0e-6)
     pv_mask = (
         (~pv_work["exclude_weather_fit"]).to_numpy(dtype=bool)
@@ -3452,7 +4654,15 @@ def fit_map_shapes(
         & (pv_base > 10.0)
         & ((pv_y > 20.0) | (pv_ghi > 80.0))
     )
-    combined_pv = fit_separable_shape_summary(
+    if "speed_kmh" in pv_work.columns:
+        pv_mask &= pv_work["speed_kmh"].to_numpy(dtype=float) >= 12.0
+    pv_limit_w = max(0.0, float(getattr(getattr(base_model, "p", None), "pv_power_limit_w", 0.0)))
+    if pv_limit_w > 0.0:
+        # Saturated observations identify the installed MPPT ceiling, not the
+        # local panel/MPPT efficiency-map curvature below that ceiling.
+        pv_mask &= float(pv.panel_gain) * pv_base < 0.98 * pv_limit_w
+    pv_groups = independent_map_shape_groups(pv_work)
+    combined_pv = fit_separable_shape_with_holdout(
         "panel_mppt_combined",
         panel_x,
         panel_y,
@@ -3460,6 +4670,7 @@ def fit_map_shapes(
         pv_tcell[pv_mask],
         pv_base[pv_mask],
         pv_target[pv_mask],
+        pv_groups[pv_mask],
         MAP_SHAPE_PANEL_RATIO_BOUNDS,
         smooth_weight=0.60,
         anchor_weight=0.35,
@@ -3484,47 +4695,85 @@ def fit_map_shapes(
     drive_samples_y = []
     drive_base = []
     drive_target = []
+    drive_groups = []
     regen_samples_x = []
     regen_samples_y = []
     regen_base = []
     regen_target = []
+    regen_groups = []
     fit_power = fit_df.loc[
         (~fit_df["exclude_power_fit"])
         & (fit_df["speed_kmh"] >= 12.0)
         & np.isfinite(fit_df["battery_power_w_obs"])
         & np.isfinite(fit_df["solar_power_w_model"])
     ].reset_index(drop=True)
-    for row in fit_power.itertuples(index=False):
+    fit_groups = independent_map_shape_groups(fit_power)
+    for sample_index, row in enumerate(fit_power.itertuples(index=False)):
         v_ms = float(row.speed_kmh) / 3.6
         headwind_ms = float(getattr(row, "headwind_effective_ms", getattr(row, "headwind_archive_ms", 0.0)))
         theta = math.atan((float(row.slope_pct) * float(mot.grade_scale)) / 100.0)
         v_rel = max(0.0, v_ms + headwind_ms)
         n_force = base_model.p.m * base_model.p.g * math.cos(theta)
-        f_aero = 0.5 * base_model.p.rho * float(mot.cda) * (v_rel ** 2)
+        rho = base_model.air_density(
+            float(getattr(row, "Tamb_archive_C", 25.0)),
+            float(getattr(row, "alt_m", 0.0)),
+        )
+        f_aero = 0.5 * rho * float(mot.cda) * (v_rel ** 2)
         f_roll = float(mot.crr) * n_force
         f_grade = base_model.p.m * base_model.p.g * math.sin(theta)
-        p_mech = (f_aero + f_roll + f_grade) * v_ms + float(mot.p_aux_w)
-        p_dc_obs = float(row.battery_power_w_obs) + float(row.solar_power_w_model)
+        p_mech = (
+            (f_aero + f_roll + f_grade) * v_ms
+            + base_model.p.m * float(getattr(row, "accel_ms2", 0.0)) * v_ms
+        )
+        # Pack plus array power includes auxiliaries. Remove them before
+        # inferring a drivetrain efficiency-map target.
+        p_dc_obs = (
+            float(row.battery_power_w_obs)
+            + float(row.solar_power_w_model)
+            - float(mot.p_aux_w)
+        )
         if p_mech >= 100.0 and p_dc_obs >= 40.0:
             t_m, _ = base_model.torque_from_mech(p_mech, v_ms)
-            eff_base = float(np.clip(base_model.eff_drive(v_ms, t_m) * float(mot.drive_eff_scale), 0.55, 0.99))
+            eff_base = float(
+                np.clip(
+                    unscaled_map_efficiency(base_model, v_ms, t_m)
+                    * float(mot.drive_eff_scale),
+                    0.55,
+                    0.99,
+                )
+            )
             eff_target = p_mech / max(p_dc_obs * base_model.p.gear_eta * base_model.p.inverter_eta, 1.0e-6)
             if np.isfinite(eff_target) and 0.40 <= eff_target <= 1.05:
                 drive_samples_x.append(v_ms)
                 drive_samples_y.append(abs(float(t_m)))
                 drive_base.append(eff_base)
                 drive_target.append(float(np.clip(eff_target, 0.45, 0.99)))
+                drive_groups.append(fit_groups[sample_index])
         elif p_mech <= -60.0 and p_dc_obs <= -20.0:
             t_m, _ = base_model.torque_from_mech(abs(p_mech), v_ms)
-            eff_base = float(np.clip(base_model.eff_regen(v_ms, t_m) * float(mot.drive_eff_scale), 0.40, 0.95))
-            eff_target = -p_dc_obs / max(abs(p_mech) * base_model.p.gear_eta * base_model.p.inverter_eta, 1.0e-6)
+            eff_base = float(
+                np.clip(
+                    unscaled_map_efficiency(base_model, v_ms, t_m, regen=True)
+                    * float(mot.drive_eff_scale),
+                    0.40,
+                    0.95,
+                )
+            )
+            eff_target = -p_dc_obs / max(
+                float(mot.regen_utilization)
+                * abs(p_mech)
+                * base_model.p.gear_eta
+                * base_model.p.inverter_eta,
+                1.0e-6,
+            )
             if np.isfinite(eff_target) and 0.20 <= eff_target <= 1.05:
                 regen_samples_x.append(v_ms)
                 regen_samples_y.append(abs(float(t_m)))
                 regen_base.append(eff_base)
                 regen_target.append(float(np.clip(eff_target, 0.35, 0.95)))
+                regen_groups.append(fit_groups[sample_index])
 
-    drive_shape = fit_separable_shape_summary(
+    drive_shape = fit_separable_shape_with_holdout(
         "drive_eff_map",
         drive_x,
         drive_y,
@@ -3532,11 +4781,12 @@ def fit_map_shapes(
         np.asarray(drive_samples_y, dtype=float),
         np.asarray(drive_base, dtype=float),
         np.asarray(drive_target, dtype=float),
+        np.asarray(drive_groups, dtype=object),
         MAP_SHAPE_DRIVE_RATIO_BOUNDS,
         smooth_weight=1.20,
         anchor_weight=0.45,
     )
-    regen_shape = fit_separable_shape_summary(
+    regen_shape = fit_separable_shape_with_holdout(
         "regen_eff_map",
         regen_x,
         regen_y,
@@ -3544,6 +4794,7 @@ def fit_map_shapes(
         np.asarray(regen_samples_y, dtype=float),
         np.asarray(regen_base, dtype=float),
         np.asarray(regen_target, dtype=float),
+        np.asarray(regen_groups, dtype=object),
         MAP_SHAPE_REGEN_RATIO_BOUNDS,
         smooth_weight=1.00,
         anchor_weight=0.45,
@@ -3555,7 +4806,9 @@ def fit_map_shapes(
     rint_samples_y = []
     rint_base = []
     rint_target = []
-    for row in replay_df.itertuples(index=False):
+    rint_groups = []
+    replay_groups = independent_map_shape_groups(replay_df)
+    for sample_index, row in enumerate(replay_df.itertuples(index=False)):
         if bool(row.exclude_voltage_fit):
             continue
         i_obs = float(getattr(row, "battery_current_a_obs", getattr(row, "battery_current_a", float("nan"))))
@@ -3575,7 +4828,8 @@ def fit_map_shapes(
             rint_samples_y.append(float(np.clip(z_obs, rint_y.min(), rint_y.max())))
             rint_base.append(r_base)
             rint_target.append(r_obs)
-    rint_shape = fit_separable_shape_summary(
+            rint_groups.append(replay_groups[sample_index])
+    rint_shape = fit_separable_shape_with_holdout(
         "rint_map",
         rint_x,
         rint_y,
@@ -3583,34 +4837,98 @@ def fit_map_shapes(
         np.asarray(rint_samples_y, dtype=float),
         np.asarray(rint_base, dtype=float),
         np.asarray(rint_target, dtype=float),
+        np.asarray(rint_groups, dtype=object),
         MAP_SHAPE_RINT_RATIO_BOUNDS,
         smooth_weight=1.60,
         anchor_weight=0.30,
     )
+    if bool(base_model.p.rint_includes_series_path):
+        rint_shape = identity_shape_summary(
+            "rint_map",
+            rint_x,
+            rint_y,
+            reason="independent_pulse_identified_r0_is_locked_against_road_log_warp",
+        )
+        rint_shape["adopted"] = False
+        rint_shape["adoption_reason"] = (
+            "Road-log voltage residuals cannot overwrite the independently pulse-identified R0,total surface."
+        )
     # DCIR pulse evidence and the grounded product map agree at the reference
     # operating point.  Let race logs identify only the local T/SoC shape; an
     # unconstrained global map gain otherwise absorbs OCV and state-anchor error.
     reference_t_c = 25.0
     reference_soc = 0.50
-    reference_log_gain = float(
-        shape_log_surface_at(
-            rint_x,
-            rint_y,
-            rint_shape,
-            np.asarray([reference_t_c], dtype=float),
-            np.asarray([reference_soc], dtype=float),
-        )[0]
-    )
-    rint_shape["global_log_gain_before_reference_normalization"] = float(
-        rint_shape.get("global_log_gain", 0.0)
-    )
-    rint_shape["global_log_gain"] = float(rint_shape.get("global_log_gain", 0.0)) - reference_log_gain
-    rint_shape["reference_normalization"] = {
-        "temperature_c": reference_t_c,
-        "soc": reference_soc,
-        "correction": 1.0,
-        "basis": "grounded DCIR map and observed local delta-V/delta-I median",
-    }
+    if bool(rint_shape.get("adopted", False)):
+        reference_log_gain = float(
+            shape_log_surface_at(
+                rint_x,
+                rint_y,
+                rint_shape,
+                np.asarray([reference_t_c], dtype=float),
+                np.asarray([reference_soc], dtype=float),
+            )[0]
+        )
+        rint_shape["global_log_gain_before_reference_normalization"] = float(
+            rint_shape.get("global_log_gain", 0.0)
+        )
+        rint_shape["global_log_gain"] = float(rint_shape.get("global_log_gain", 0.0)) - reference_log_gain
+        rint_shape["reference_normalization"] = {
+            "temperature_c": reference_t_c,
+            "soc": reference_soc,
+            "correction": 1.0,
+            "basis": "grounded DCIR map and observed local delta-V/delta-I median",
+        }
+        holdout_group = rint_shape.get("holdout_group")
+        holdout_mask = np.asarray(rint_groups, dtype=object) == holdout_group
+        holdout_scale = np.exp(
+            shape_log_surface_at(
+                rint_x,
+                rint_y,
+                rint_shape,
+                np.asarray(rint_samples_x, dtype=float)[holdout_mask],
+                np.asarray(rint_samples_y, dtype=float)[holdout_mask],
+            )
+        )
+        holdout_base = np.asarray(rint_base, dtype=float)[holdout_mask]
+        holdout_target = np.asarray(rint_target, dtype=float)[holdout_mask]
+        holdout_before = float(np.sqrt(np.mean(np.square(holdout_target - holdout_base))))
+        holdout_after = float(
+            np.sqrt(np.mean(np.square(holdout_target - holdout_base * holdout_scale)))
+        )
+        holdout_ratio = holdout_after / max(holdout_before, 1.0e-12)
+        rint_shape["validation_rmse_before"] = holdout_before
+        rint_shape["validation_rmse_after"] = holdout_after
+        rint_shape["validation_rmse_ratio"] = holdout_ratio
+        if not np.isfinite(holdout_ratio) or holdout_ratio > MAP_SHAPE_HOLDOUT_RMSE_RATIO_MAX:
+            candidate_audit = {
+                key: rint_shape.get(key)
+                for key in (
+                    "rmse_before",
+                    "rmse_after",
+                    "correction_min",
+                    "correction_max",
+                    "validation_rmse_before",
+                    "validation_rmse_after",
+                    "validation_rmse_ratio",
+                )
+            }
+            rejected = identity_shape_summary(
+                "rint_map", rint_x, rint_y, reason="reference_normalized_holdout_gate_rejected"
+            )
+            rejected.update(
+                {
+                    "adopted": False,
+                    "adoption_reason": "reference_normalization_failed_last_group_holdout",
+                    "holdout_group": holdout_group,
+                    "training_sample_count": rint_shape.get("training_sample_count", 0),
+                    "validation_sample_count": rint_shape.get("validation_sample_count", 0),
+                    "validation_rmse_before": holdout_before,
+                    "validation_rmse_after": holdout_after,
+                    "validation_rmse_ratio": holdout_ratio,
+                    "candidate_fit": candidate_audit,
+                }
+            )
+            rint_shape = rejected
     rint_pred_scale = np.exp(
         shape_log_surface_at(
             rint_x,
@@ -3655,6 +4973,109 @@ def fit_map_shapes(
         "rint_map": rint_shape,
         "ocv_soc_map": ocv_shape,
     }
+
+
+def project_rint_map_shape_constraints(
+    rint_df: pd.DataFrame,
+    *,
+    high_soc_from: float | None = None,
+    enforce_temperature_nonincreasing: bool = False,
+) -> Tuple[pd.DataFrame, Dict[str, object]]:
+    """Return the least-change positive R0 map under optional diagnostic rules.
+
+    Neither high-SoC nor temperature monotonicity is a universal lithium-ion
+    law.  Both constraints therefore default off and must never be used to
+    certify an independently pulse-identified map.  The optional projection is
+    retained only for reproducible counterfactual diagnostics of legacy maps.
+    """
+    source = rint_df.copy()
+    source.index = pd.to_numeric(source.index, errors="raise")
+    source.columns = pd.to_numeric(source.columns, errors="raise")
+    source = source.sort_index().sort_index(axis=1)
+    values = source.to_numpy(dtype=float)
+    if not np.all(np.isfinite(values)) or np.any(values <= 0.0):
+        raise ValueError("Rint map must contain finite positive resistance values")
+
+    temperatures = source.index.to_numpy(dtype=float)
+    soc = source.columns.to_numpy(dtype=float)
+    row_count, col_count = values.shape
+    if row_count < 1 or col_count < 2:
+        raise ValueError("Rint map needs at least one temperature and two SoC points")
+
+    constraint_rows: List[np.ndarray] = []
+    start_col = None
+    if high_soc_from is not None:
+        first_above = int(np.searchsorted(soc, float(high_soc_from), side="right"))
+        start_col = max(0, min(first_above - 1, col_count - 2))
+        for row in range(row_count):
+            for col in range(start_col, col_count - 1):
+                # log(R[row, col + 1]) - log(R[row, col]) <= 0
+                constraint = np.zeros(row_count * col_count, dtype=float)
+                constraint[row * col_count + col] = -1.0
+                constraint[row * col_count + col + 1] = 1.0
+                constraint_rows.append(constraint)
+    if enforce_temperature_nonincreasing and row_count > 1:
+        for row in range(row_count - 1):
+            for col in range(col_count):
+                # Higher temperature may not increase resistance.
+                constraint = np.zeros(row_count * col_count, dtype=float)
+                constraint[row * col_count + col] = -1.0
+                constraint[(row + 1) * col_count + col] = 1.0
+                constraint_rows.append(constraint)
+
+    original_log = np.log(values).reshape(-1)
+    if constraint_rows:
+        matrix = np.vstack(constraint_rows)
+        result = minimize(
+            lambda candidate: 0.5 * float(np.sum((candidate - original_log) ** 2)),
+            original_log,
+            jac=lambda candidate: candidate - original_log,
+            constraints={"type": "ineq", "fun": lambda candidate: -(matrix @ candidate)},
+            method="SLSQP",
+            options={"maxiter": 2000, "ftol": 1.0e-12},
+        )
+        candidate = np.asarray(result.x, dtype=float)
+        max_violation = float(max(0.0, np.max(matrix @ candidate)))
+        if not bool(result.success) or max_violation > 1.0e-8:
+            raise RuntimeError(
+                "Rint physical-shape projection failed: "
+                f"success={result.success} violation={max_violation:.3e} "
+                f"message={result.message}"
+            )
+    else:
+        result = None
+        candidate = original_log.copy()
+        max_violation = 0.0
+
+    projected_values = np.exp(candidate.reshape(values.shape))
+    projected = pd.DataFrame(projected_values, index=temperatures, columns=soc)
+    ratio = projected_values / values
+    changed = np.abs(projected_values - values) > 1.0e-12
+    report = {
+        "method": "unique convex least-squares projection in log-resistance space",
+        "high_soc_nonincreasing_from": (
+            None if high_soc_from is None else float(high_soc_from)
+        ),
+        "high_soc_constraint_start_grid_soc": (
+            None if start_col is None else float(soc[start_col])
+        ),
+        "temperature_nonincreasing": bool(enforce_temperature_nonincreasing),
+        "constraint_count": int(len(constraint_rows)),
+        "changed_cell_count": int(np.count_nonzero(changed)),
+        "total_cell_count": int(values.size),
+        "correction_ratio_min": float(np.min(ratio)),
+        "correction_ratio_max": float(np.max(ratio)),
+        "log_rmse_change": float(np.sqrt(np.mean((candidate - original_log) ** 2))),
+        "max_constraint_violation": max_violation,
+        "optimizer_success": bool(result is None or result.success),
+        "optimizer_message": "no constraints" if result is None else str(result.message),
+        "interpretation": (
+            "directional constraints are diagnostic hypotheses, not universal physics; "
+            "release requires independent rested multi-current pulse evidence and uses "
+            "no directional projection"
+        ),
+    }
+    return projected, report
 
 
 def write_scaled_maps(
@@ -3708,12 +5129,19 @@ def write_scaled_maps(
     rint_src = Path(source_map_assets["rint_map"]).resolve()
     rint_dst = out_maps_dir / rint_src.name.replace("Rint_T_by_soc", "Rint_T_by_soc_fitted")
     rint_df = pd.read_csv(rint_src, index_col=0)
-    apply_shape_summary_to_df(
+    rint_scaled = apply_shape_summary_to_df(
         rint_df.clip(lower=1.0e-5, upper=1.0),
         shape_fits.get("rint_map", identity_shape_summary("rint_map", rint_df.index.to_numpy(dtype=float), rint_df.columns.to_numpy(dtype=float))),
         lower=1.0e-5,
         upper=1.0,
-    ).to_csv(rint_dst)
+    )
+    # Preserve the shape identified by independent pulses.  A forced high-SoC
+    # or temperature direction would erase chemistry-specific behaviour and can
+    # turn a valid U-shaped R0 surface into a false monotone one.
+    rint_scaled, shape_projection = project_rint_map_shape_constraints(rint_scaled)
+    rint_scaled.to_csv(rint_dst)
+    if "rint_map" in shape_fits:
+        shape_fits["rint_map"]["physical_shape_projection"] = shape_projection
     path_map["rint_map"] = rint_dst
     if "ocv_soc_map" in source_map_assets:
         ocv_src = Path(source_map_assets["ocv_soc_map"]).resolve()
@@ -3724,6 +5152,12 @@ def write_scaled_maps(
             ocv_source_df = apply_ocv_offset_summary(ocv_source_df, ocv_shape)
         ocv_source_df.to_csv(ocv_dst, index=False)
         path_map["ocv_soc_map"] = ocv_dst
+    for key in ("r1_map", "tau_map"):
+        if key in source_map_assets:
+            source = Path(source_map_assets[key]).resolve()
+            destination = out_maps_dir / source.name
+            pd.read_csv(source, index_col=0).to_csv(destination)
+            path_map[key] = destination
     return path_map
 
 
@@ -3824,6 +5258,36 @@ def write_control_stops_yaml(out_path: Path) -> None:
         yaml.safe_dump({"stops": stops}, f, sort_keys=False, allow_unicode=True)
 
 
+def ideal_tracking_poa_wm2(
+    ghi_wm2: pd.Series | np.ndarray,
+    dni_wm2: pd.Series | np.ndarray,
+    dhi_wm2: pd.Series | np.ndarray,
+    *,
+    ground_albedo: float = 0.20,
+) -> np.ndarray:
+    """Approximate sun-normal POA from independent GHI/DNI/DHI components.
+
+    The direct term is DNI.  The diffuse and ground-reflected terms use the
+    isotropic-sky transposition at a tilt equal to solar zenith, recovered from
+    BHI / DNI.  This is an upper physical reference for manual stop tilting,
+    not an assertion that the team always achieved perfect tracking.
+    """
+    ghi = np.clip(np.asarray(ghi_wm2, dtype=float), 0.0, None)
+    dni = np.clip(np.asarray(dni_wm2, dtype=float), 0.0, None)
+    dhi = np.clip(np.asarray(dhi_wm2, dtype=float), 0.0, None)
+    cos_zenith = np.divide(
+        np.clip(ghi - dhi, 0.0, None),
+        dni,
+        out=np.zeros_like(ghi),
+        where=dni > 1.0,
+    )
+    cos_zenith = np.clip(cos_zenith, 0.0, 1.0)
+    sky = dhi * (1.0 + cos_zenith) * 0.5
+    ground = float(ground_albedo) * ghi * (1.0 - cos_zenith) * 0.5
+    poa = dni + sky + ground
+    return np.where((ghi <= 1.0) & (dni <= 1.0), 0.0, np.maximum(poa, 0.0))
+
+
 def write_nominal_planning_weather_grid_csv(
     weather_grid_df: pd.DataFrame,
     out_csv: Path,
@@ -3831,12 +5295,31 @@ def write_nominal_planning_weather_grid_csv(
     mot: MotionFitResult,
 ) -> Path:
     df = weather_grid_df.copy()
+    ghi = pd.to_numeric(df["GHI_archive"], errors="coerce").fillna(0.0)
+    dni = (
+        pd.to_numeric(df["DNI_archive"], errors="coerce").fillna(0.0)
+        if "DNI_archive" in df.columns
+        else pd.Series(0.0, index=df.index)
+    )
+    dhi = (
+        pd.to_numeric(df["DHI_archive"], errors="coerce").fillna(0.0)
+        if "DHI_archive" in df.columns
+        else pd.Series(0.0, index=df.index)
+    )
+    has_irradiance_components = "DNI_archive" in df.columns and "DHI_archive" in df.columns
+    poa_stop_ideal = ideal_tracking_poa_wm2(ghi, dni, dhi) if has_irradiance_components else ghi.to_numpy(dtype=float)
     out = pd.DataFrame(
         {
             "time": pd.to_datetime(df["time_utc"], format="mixed", utc=True).dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "s_km": pd.to_numeric(df["s_km"], errors="coerce"),
             "route_progress_km": pd.to_numeric(df["s_km"], errors="coerce"),
-            "GHI": pd.to_numeric(df["GHI_archive"], errors="coerce"),
+            "lat": pd.to_numeric(df.get("lat"), errors="coerce"),
+            "lon": pd.to_numeric(df.get("lon"), errors="coerce"),
+            "GHI": ghi,
+            "DNI": dni,
+            "DHI": dhi,
+            "POA_drive": ghi,
+            "POA_stop_ideal": poa_stop_ideal,
             "Tamb_C": pd.to_numeric(df["Tamb_archive_C"], errors="coerce"),
             "headwind_ms": pd.to_numeric(df["headwind_archive_ms"], errors="coerce") * float(mot.headwind_gain),
             "wind_dir_deg": pd.to_numeric(df["wind_dir_deg"], errors="coerce"),
@@ -3844,10 +5327,18 @@ def write_nominal_planning_weather_grid_csv(
         }
     )
     out["Tcell_C"] = pd.to_numeric(out["Tamb_C"], errors="coerce") + float(pv.tcell_gain_c_per_wm2) * pd.to_numeric(
-        out["GHI"],
+        out["POA_drive"],
         errors="coerce",
     )
-    out["weather_source"] = "openmeteo_archive_spatiotemporal_grid_corrected_by_fitted_tcell_and_headwind"
+    out["Tcell_drive_C"] = out["Tcell_C"]
+    out["Tcell_stop_ideal_C"] = pd.to_numeric(out["Tamb_C"], errors="coerce") + float(
+        pv.tcell_gain_c_per_wm2
+    ) * pd.to_numeric(out["POA_stop_ideal"], errors="coerce")
+    out["weather_source"] = "openmeteo_archive_instant_GHI_DNI_DHI_with_physical_POA_transposition"
+    out["radiation_temporal_semantics"] = "instant_at_timestamp"
+    out["headwind_gain_applied"] = float(mot.headwind_gain)
+    out["headwind_semantics"] = "route_relative_archive_wind_scaled_once_by_fitted_exposure_gain"
+    out["weather_grid_role"] = "counterfactual_route_time_grid_sample_at_simulated_time_and_distance"
     ensure_dir(out_csv.parent)
     out.sort_values(["time", "s_km"]).to_csv(out_csv, index=False)
     return out_csv
@@ -3862,10 +5353,11 @@ def write_stop_catalog_csv(out_path: Path) -> Path:
 def write_observed_weather_csv(log_df: pd.DataFrame, out_csv: Path) -> pd.DataFrame:
     work = log_df.copy()
     work = work.set_index(pd.to_datetime(work["time_utc"], format="mixed", utc=True))
+    tcell_model_col = "Tcell_model_C" if "Tcell_model_C" in work.columns else "Tcell_effective_C"
     agg = {
         "GHI_archive": "median",
         "Tamb_archive_C": "median",
-        "Tcell_effective_C": "median",
+        tcell_model_col: "median",
         "headwind_archive_ms": "median",
         "wind_dir_deg": "median",
         "route_heading_deg": "median",
@@ -3875,20 +5367,25 @@ def write_observed_weather_csv(log_df: pd.DataFrame, out_csv: Path) -> pd.DataFr
     }
     if "GHI_effective" in work.columns:
         agg["GHI_effective"] = "median"
+    for optional_col in ("DNI_archive", "DHI_archive", "BHI_archive", "Tcell_pv_nowcast_C"):
+        if optional_col in work.columns:
+            agg[optional_col] = "median"
     if "headwind_effective_ms" in work.columns:
         agg["headwind_effective_ms"] = "median"
     grouped = work.resample("10min").agg(
         agg
     )
-    grouped = grouped.dropna().reset_index()
-    ghi_out = grouped["GHI_effective"] if "GHI_effective" in grouped.columns else grouped["GHI_archive"]
+    grouped = grouped.dropna(
+        subset=["GHI_archive", "Tamb_archive_C", tcell_model_col, "s_km"]
+    ).reset_index()
+    ghi_out = grouped["GHI_archive"]
     headwind_out = grouped["headwind_effective_ms"] if "headwind_effective_ms" in grouped.columns else grouped["headwind_archive_ms"]
     out = pd.DataFrame(
         {
             "time": grouped["time_utc"].dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "GHI": ghi_out,
             "Tamb_C": grouped["Tamb_archive_C"],
-            "Tcell_C": grouped["Tcell_effective_C"],
+            "Tcell_C": grouped[tcell_model_col],
             "headwind_ms": headwind_out,
             "wind_dir_deg": grouped["wind_dir_deg"],
             "route_heading_deg": grouped["route_heading_deg"],
@@ -3897,13 +5394,20 @@ def write_observed_weather_csv(log_df: pd.DataFrame, out_csv: Path) -> pd.DataFr
             "solar_power_w_obs": grouped["solar_power_w_obs"],
             "GHI_archive": grouped["GHI_archive"],
             "headwind_archive_ms": grouped["headwind_archive_ms"],
-            "weather_source": (
-                "openmeteo_archive_corrected_by_observed_pv"
-                if "GHI_effective" in grouped.columns or "headwind_effective_ms" in grouped.columns
-                else "openmeteo_archive"
-            ),
+            "weather_source": "openmeteo_archive_external_weather_only",
         }
     )
+    if "GHI_effective" in grouped.columns:
+        out["GHI_pv_nowcast_diagnostic"] = grouped["GHI_effective"]
+    if "Tcell_pv_nowcast_C" in grouped.columns:
+        out["Tcell_pv_nowcast_C"] = grouped["Tcell_pv_nowcast_C"]
+    if "DNI_archive" in grouped.columns and "DHI_archive" in grouped.columns:
+        out["DNI"] = grouped["DNI_archive"]
+        out["DHI"] = grouped["DHI_archive"]
+        out["POA_drive"] = grouped["GHI_archive"]
+        out["POA_stop_ideal"] = ideal_tracking_poa_wm2(
+            grouped["GHI_archive"], grouped["DNI_archive"], grouped["DHI_archive"]
+        )
     ensure_dir(out_csv.parent)
     out.to_csv(out_csv, index=False)
     return out
@@ -3980,6 +5484,8 @@ def write_profile(
     cfg["paths"]["drive_eff_map"] = os.path.relpath(map_assets["drive_eff_map"], package_dir).replace("\\", "/")
     cfg["paths"]["regen_eff_map"] = os.path.relpath(map_assets["regen_eff_map"], package_dir).replace("\\", "/")
     cfg["paths"]["rint_map"] = os.path.relpath(map_assets["rint_map"], package_dir).replace("\\", "/")
+    cfg["paths"]["r1_map"] = os.path.relpath(map_assets["r1_map"], package_dir).replace("\\", "/")
+    cfg["paths"]["tau_map"] = os.path.relpath(map_assets["tau_map"], package_dir).replace("\\", "/")
     cfg["paths"]["panel_eff_map"] = os.path.relpath(map_assets["panel_eff_map"], package_dir).replace("\\", "/")
     cfg["paths"]["mppt_eff_map"] = os.path.relpath(map_assets["mppt_eff_map"], package_dir).replace("\\", "/")
     cfg["paths"]["drive_map_eco"] = os.path.relpath(map_assets["drive_map_eco"], package_dir).replace("\\", "/")
@@ -4011,22 +5517,45 @@ def write_profile(
     cfg["model"]["CdA"] = round(float(mot.cda), 6)
     cfg["model"]["Crr"] = round(float(mot.crr), 6)
     cfg["model"]["P_aux"] = round(float(mot.p_aux_w), 3)
+    # The M2096 eta_t map is Pm/Pin for the motor and controller together.
+    # Applying another inverter efficiency would count controller loss twice.
+    cfg["model"]["inverter_eta"] = 1.0
+    cfg["model"]["drive_eff_map_basis"] = "controller_dc_input_to_motor_mechanical_output"
+    cfg["model"]["air_density_mode"] = "ideal_gas_altitude"
+    cfg["model"].setdefault("air_density_reference_pressure_pa", 101325.0)
     cfg["model"]["panel_gain"] = round(float(pv.panel_gain), 6)
     cfg["model"]["grade_scale"] = round(float(mot.grade_scale), 6)
     cfg["model"]["drive_eff_scale"] = round(float(mot.drive_eff_scale), 6)
     cfg["model"]["regen_eff_scale"] = round(float(mot.drive_eff_scale), 6)
-    cfg["model"]["rint_scale"] = round(float(batt.rint_scale), 6)
-    cfg["model"]["r_line_ohm"] = round(float(batt.r_line_ohm), 6)
+    cfg["model"]["regen_utilization"] = round(float(mot.regen_utilization), 6)
+    cfg["model"]["rint_scale"] = 1.0
+    cfg["model"]["rint_includes_series_path"] = True
+    cfg["model"]["r_line_ohm"] = 0.0
     cfg["model"]["eta_charge"] = round(float(batt.eta_charge), 6)
     cfg["model"]["E_nom_Wh"] = round(float(batt.e_nom_wh), 3)
     cfg["model"]["Q_nom_Ah"] = round(float(batt.e_nom_wh) / BATTERY_NOMINAL_VOLTAGE_V, 6)
-    cfg["model"]["V_min"] = round(float(pd.read_csv(ocv_csv)["ocv_v"].min()), 3)
-    cfg["model"]["V_max"] = round(float(pd.read_csv(ocv_csv)["ocv_v"].max()), 3)
+    ocv_values = pd.to_numeric(pd.read_csv(ocv_csv)["ocv_v"], errors="coerce").dropna()
+    if ocv_values.empty:
+        raise ValueError(f"adopted OCV map has no finite ocv_v values: {ocv_csv}")
+    ocv_max_v = float(ocv_values.max())
+    if ocv_max_v > BATTERY_PACK_MAX_CHARGE_V + 1.0e-6:
+        raise ValueError(
+            f"adopted OCV maximum {ocv_max_v:.6f} V exceeds the grounded "
+            f"25S pack limit {BATTERY_PACK_MAX_CHARGE_V:.6f} V"
+        )
+    cfg["model"]["V_min"] = round(float(ocv_values.min()), 3)
+    cfg["model"]["V_max"] = round(BATTERY_PACK_MAX_CHARGE_V, 3)
     cfg["model"]["soc_min"] = 0.10
     soc_max_cfg = float(cfg["model"].get("soc_max", 0.98))
     cfg["simulation"]["soc0"] = round(float(min(batt.soc0, soc_max_cfg)), 4)
     cfg["live"]["autocal"]["aux_power_w_init"] = round(float(mot.p_aux_w), 3)
     cfg.setdefault("mpc", {})
+    cfg["mpc"]["stop_tilt_fraction"] = round(float(np.clip(pv.stop_tilt_fraction, 0.0, 1.0)), 6)
+    cfg["mpc"].setdefault("control_stop_tilt_fraction", 0.0)
+    cfg["mpc"].setdefault("control_stop_arrival_tolerance_km", 0.2)
+    cfg["mpc"].setdefault("control_stop_stationary_speed_kmh", 2.0)
+    cfg["mpc"].setdefault("control_stop_brake_decel_kmhps", 3.5)
+    cfg["mpc"].setdefault("control_stop_brake_margin_km", 0.03)
     cfg["mpc"]["race_km"] = round(float(planning_race_km), 3)
     cfg["mpc"]["terminal_soc_min"] = 0.10
     cfg["mpc"]["upper_mode"] = "distance"
@@ -4190,7 +5719,9 @@ def write_current_maps_and_coefficients(
     metrics: Dict[str, float],
     *,
     grounded_map_summary: Dict[str, object] | None = None,
+    map_shape_fit: Dict[str, object] | None = None,
     post_refine: PostRefineResult | None = None,
+    fit_plan: Dict[str, object] | None = None,
     output_path: Path | None = None,
     terminal_consistency_path: Path | None = None,
     fit_summary_path: Path | None = None,
@@ -4213,6 +5744,26 @@ def write_current_maps_and_coefficients(
         if terminal_consistency_path.exists()
         else {}
     )
+    fit_plan = fit_plan or {}
+    acceleration_fit = fit_plan.get("acceleration_observation_fit", {}) or {}
+    grade_fit = fit_plan.get("grade_observation_fit", {}) or {}
+    observation_lines = [
+        f"- acceleration_enabled: `{bool(acceleration_fit.get('enabled', False))}`",
+        f"- acceleration_adopted: `{bool(acceleration_fit.get('adopted', False))}`",
+        f"- acceleration_filter: `{acceleration_fit.get('selected_filter_method', '')}`",
+        f"- acceleration_filter_window_sec: `{acceleration_fit.get('selected_filter_window_sec', '')}`",
+        f"- acceleration_lag_sec: `{acceleration_fit.get('selected_lag_sec', '')}`",
+        f"- acceleration_holdout_day: `{acceleration_fit.get('holdout_day', '')}`",
+        f"- acceleration_holdout_rmse_ratio: `{acceleration_fit.get('validation_rmse_ratio', '')}`",
+        f"- grade_enabled: `{bool(grade_fit.get('enabled', False))}`",
+        f"- grade_adopted: `{bool(grade_fit.get('adopted', False))}`",
+        f"- grade_smoothing_window_km: `{grade_fit.get('selected_smoothing_window_km', '')}`",
+        f"- grade_distance_offset_km: `{grade_fit.get('selected_distance_offset_km', '')}`",
+        f"- grade_provisional_scale: `{grade_fit.get('selected_provisional_grade_scale', '')}`",
+        f"- grade_holdout_day: `{grade_fit.get('holdout_day', '')}`",
+        f"- grade_holdout_rmse_ratio: `{grade_fit.get('validation_rmse_ratio', '')}`",
+        f"- adopted_route_profile_csv: `{grade_fit.get('adopted_route_profile_csv', '')}`",
+    ]
     post_lines = []
     if post_refine is not None:
         post_lines = [
@@ -4225,6 +5776,44 @@ def write_current_maps_and_coefficients(
             f"- e_nom_factor: `{post_refine.e_nom_factor:.5f}`",
             f"- rint_factor: `{post_refine.rint_factor:.5f}`",
         ]
+    map_shape_lines = []
+    for map_name in (
+        "panel_mppt_combined",
+        "panel_eff_map",
+        "mppt_eff_map",
+        "drive_eff_map",
+        "regen_eff_map",
+        "rint_map",
+        "ocv_soc_map",
+    ):
+        row = (map_shape_fit or {}).get(map_name, {})
+        if not isinstance(row, dict) or not row:
+            continue
+        map_shape_lines.extend(
+            [
+                f"### {map_name}",
+                f"- reason: {row.get('reason', '')}",
+                f"- adopted: {row.get('adopted', 'not separately gated')}",
+                f"- sample_count: {int(row.get('sample_count', 0) or 0)}",
+                f"- correction_min: {row.get('correction_min', row.get('correction_min_v', 'n/a'))}",
+                f"- correction_max: {row.get('correction_max', row.get('correction_max_v', 'n/a'))}",
+                f"- rmse_before: {row.get('rmse_before', row.get('weighted_rmse_before_v', 'n/a'))}",
+                f"- rmse_after: {row.get('rmse_after', row.get('weighted_rmse_after_v', 'n/a'))}",
+                f"- holdout_group: {row.get('holdout_group', 'n/a')}",
+                f"- training_sample_count: {row.get('training_sample_count', 'n/a')}",
+                f"- validation_sample_count: {row.get('validation_sample_count', 'n/a')}",
+                f"- validation_rmse_before: {row.get('validation_rmse_before', 'n/a')}",
+                f"- validation_rmse_after: {row.get('validation_rmse_after', 'n/a')}",
+                f"- validation_rmse_ratio: {row.get('validation_rmse_ratio', 'n/a')}",
+            ]
+        )
+        adoption_reason = str(row.get("adoption_reason", "") or "").strip()
+        if adoption_reason:
+            map_shape_lines.append(f"- adoption_reason: {adoption_reason}")
+        identifiability_note = str(row.get("identifiability_note", "") or "").strip()
+        if identifiability_note:
+            map_shape_lines.append(f"- identifiability_note: {identifiability_note}")
+        map_shape_lines.append("")
     text = "\n".join(
         [
             f"# {package_name} current maps and coefficients",
@@ -4252,6 +5841,7 @@ def write_current_maps_and_coefficients(
             f"- fitted_replay_latent_soc0: `{batt.soc0:.6f}`",
             f"- panel_gain: `{pv.panel_gain:.6f}`",
             f"- tcell_gain_c_per_wm2: `{pv.tcell_gain_c_per_wm2:.6f}`",
+            f"- solar_measurement_gain_to_pack: `{float(model_cfg.get('solar_measurement_gain_to_pack', 1.0)):.8f}`",
             f"- E_nom_Wh: `{batt.e_nom_wh:.3f}`",
             f"- Q_nom_Ah: `{float(model_cfg.get('Q_nom_Ah', 0.0)):.6f}`",
             f"- rint_scale: `{batt.rint_scale:.6f}`",
@@ -4264,9 +5854,17 @@ def write_current_maps_and_coefficients(
             f"- P_aux_w: `{mot.p_aux_w:.3f}`",
             f"- P_aux_stopped_w: `{float(model_cfg.get('P_aux_stopped', mot.p_aux_w)):.3f}`",
             f"- P_aux_night_w: `{float(model_cfg.get('P_aux_night', 0.0)):.3f}`",
+            f"- V_min_v: `{float(model_cfg.get('V_min', float('nan'))):.3f}`",
+            f"- V_max_v: `{float(model_cfg.get('V_max', float('nan'))):.3f}`",
+            "- V_max_basis: `25 series cells x 4.35 V/cell product maximum; active OCV map must remain below this bound`",
             f"- grade_scale: `{mot.grade_scale:.6f}`",
             f"- drive_eff_scale: `{mot.drive_eff_scale:.6f}`",
+            f"- regen_utilization: `{mot.regen_utilization:.6f}`",
+            f"- regen_sample_count: `{mot.regen_sample_count}`",
+            f"- regen_fit_rmse_w: `{mot.regen_fit_rmse_w:.3f}`",
             f"- headwind_gain: `{mot.headwind_gain:.6f}`",
+            f"- air_density_mode: `{model_cfg.get('air_density_mode', 'constant')}`",
+            f"- air_density_reference_pressure_pa: `{float(model_cfg.get('air_density_reference_pressure_pa', 101325.0)):.3f}`",
             "",
             "## Final replay metrics",
             f"- power_rmse_clean_w: `{float(metrics.get('power_rmse_clean_w', float('nan'))):.3f}`",
@@ -4296,6 +5894,11 @@ def write_current_maps_and_coefficients(
             f"- spread_percentage_points: `{float(terminal_consistency.get('spread_percentage_points', float('nan'))):.3f}`",
             f"- high_precision_gate_pass: `{terminal_consistency.get('high_precision_gate_pass', 'not evaluated')}`",
             "",
+            "## Observation alignment and route-grade audit",
+            *observation_lines,
+            "",
+            "## Map-shape fit audit",
+            *(map_shape_lines or ["- not available"]),
             "## Post refinement",
             *(post_lines or ["- accepted: `False`", "- note: post refinement not applied"]),
             "",
@@ -4342,6 +5945,10 @@ def build_model_from_profile_cfg(cfg: dict, profile_yaml: Path) -> SolarCarModel
     params = Params(
         dt=float(cfg.get("mpc", {}).get("dt", 600.0)),
         rho=float(mdl.get("rho", 1.18)),
+        air_density_mode=str(mdl.get("air_density_mode", "constant")),
+        air_density_reference_pressure_pa=float(
+            mdl.get("air_density_reference_pressure_pa", 101325.0)
+        ),
         CdA=float(mdl.get("CdA", 0.093)),
         Crr=float(mdl.get("Crr", 0.005)),
         Crr_per_wheel=float(mdl.get("Crr_per_wheel", 0.0)),
@@ -4360,6 +5967,7 @@ def build_model_from_profile_cfg(cfg: dict, profile_yaml: Path) -> SolarCarModel
         pv_mu_p=float(mdl.get("pv_mu_p", -0.0045)),
         mppt_eta=float(mdl.get("mppt_eta", 0.95)),
         panel_gain=float(mdl.get("panel_gain", 1.0)),
+        pv_power_limit_w=float(mdl.get("pv_power_limit_w", 0.0)),
         E_nom_Wh=float(mdl.get("E_nom_Wh", 3055.0)),
         V_min=float(mdl.get("V_min", 75.0)),
         V_max=float(mdl.get("V_max", 108.75)),
@@ -4372,10 +5980,20 @@ def build_model_from_profile_cfg(cfg: dict, profile_yaml: Path) -> SolarCarModel
         grade_scale=float(mdl.get("grade_scale", 1.0)),
         drive_eff_scale=float(mdl.get("drive_eff_scale", 1.0)),
         regen_eff_scale=float(mdl.get("regen_eff_scale", mdl.get("drive_eff_scale", 1.0))),
+        regen_utilization=float(mdl.get("regen_utilization", 1.0)),
         rint_scale=float(mdl.get("rint_scale", 1.0)),
+        rint_physical_min_ohm=float(mdl.get("rint_physical_min_ohm", 0.0)),
+        rint_physical_max_ohm=float(mdl.get("rint_physical_max_ohm", 0.0)),
         r_line_ohm=float(mdl.get("r_line_ohm", 0.01)),
         eta_charge=float(mdl.get("eta_charge", 1.0)),
     )
+    if map_overrides and {"rint_map", "r1_map", "tau_map"}.issubset(map_overrides):
+        # The pulse-identified R0 map already contains the complete instantaneous
+        # series path.  Lock it before pass 1 so road-log residuals cannot warp
+        # R0 or add a second line resistance before build_model_from_map_assets().
+        params.rint_includes_series_path = True
+        params.rint_scale = 1.0
+        params.r_line_ohm = 0.0
 
     def rel(key: str) -> str:
         raw = str(pth.get(key, "") or "").strip()
@@ -4393,13 +6011,23 @@ def build_model_from_profile_cfg(cfg: dict, profile_yaml: Path) -> SolarCarModel
         regen_map_eco_path=rel("regen_map_eco"),
         regen_map_power_path=rel("regen_map_power"),
         ocv_soc_map_path=rel("ocv_soc_map"),
+        r1_map_path=rel("r1_map"),
+        tau_map_path=rel("tau_map"),
     )
 
 
 def numerical_dpower_dv(base_model: SolarCarModel, mot: MotionFitResult, slope_pct: float, headwind_ms: float, solar_power_w: float, v_kmh: float) -> float:
     dv = 1.0
-    p_hi = motion_power_prediction(v_kmh + dv, slope_pct, headwind_ms, solar_power_w, base_model, mot.cda, mot.crr, mot.p_aux_w, mot.grade_scale, mot.drive_eff_scale)
-    p_lo = motion_power_prediction(max(0.0, v_kmh - dv), slope_pct, headwind_ms, solar_power_w, base_model, mot.cda, mot.crr, mot.p_aux_w, mot.grade_scale, mot.drive_eff_scale)
+    p_hi = motion_power_prediction(
+        v_kmh + dv, slope_pct, headwind_ms, solar_power_w, base_model,
+        mot.cda, mot.crr, mot.p_aux_w, mot.grade_scale, mot.drive_eff_scale,
+        regen_utilization=mot.regen_utilization,
+    )
+    p_lo = motion_power_prediction(
+        max(0.0, v_kmh - dv), slope_pct, headwind_ms, solar_power_w, base_model,
+        mot.cda, mot.crr, mot.p_aux_w, mot.grade_scale, mot.drive_eff_scale,
+        regen_utilization=mot.regen_utilization,
+    )
     return (p_hi - p_lo) / max(2.0 * dv / 3.6, 1.0e-6)
 
 
@@ -4630,8 +6258,8 @@ def write_report_markdown(
 
 ## Grounded base maps before MLE
 
-- `battery OCV source = {BATTERY_OCV_XLSX}`
-- `battery Rint source = {REFERENCE_DOC_ROOT / "バッテリー" / "2023-野村商会-Nomura-Co-7043125SH1-SP1-RD-77G-Ver0.pdf"}`
+- `battery OCV source = independently referenced long-rest ECM identification`
+- `battery R0 source = independently referenced sub-second pack pulse identification`
 - `motor map source = {MOTOR_DYNO_XLSX}`
 - `panel source = {PANEL_SPEC_PDF}`
 - `panel real-condition note = {PANEL_REAL_CONDITION_PDF}`
@@ -4661,6 +6289,7 @@ def write_report_markdown(
 - `P_aux = {mot.p_aux_w:.2f} W`
 - `grade_scale = {mot.grade_scale:.4f}`
 - `drive_eff_scale = {mot.drive_eff_scale:.4f}`
+- `regen_utilization = {mot.regen_utilization:.4f}` (`n = {mot.regen_sample_count}`, downhill fit RMSE `{mot.regen_fit_rmse_w:.2f} W`)
 - `headwind_gain = {mot.headwind_gain:.4f}`
 - `power RMSE = {mot.power_rmse_w:.2f} W`
 
@@ -4796,11 +6425,11 @@ MLE の前に、公開 placeholder map をそのまま使うのではなく、�
 採用した grounding は次のとおりである。
 \\begin{{itemize}}
   \\item OCV map: \\path{{{BATTERY_OCV_XLSX.name}}} の 0.2C 相当 loaded 電圧表に対し、
-  team engineering prior の DC/pulse resistance $40\\,\\mathrm{{m}}\\Omega$/cell で IR 補正を加えて pseudo-OCV 化した。
-  製品仕様の $10\\,\\mathrm{{m}}\\Omega$/cell は 1 kHz AC impedance であり、DC 抵抗には使用していない。
-  \\item Rint map: 同じ loaded 電圧表の $dV/dz$ から SoC 依存形状を作り、DC/pulse prior と
-  capacity-vs-temperature 表を用いて 25s6p pack へ換算した。40 m$\\Omega$ prior は、今後の
-  rested multi-SoC / multi-temperature pulse test で置換する。
+  この loaded 電圧表は OCV、瞬時抵抗、分極を分離できないため、pseudo-OCV 作成には使用しない。
+  OCV map は独立 SoC 参照付きの長時間休止電圧を単調回帰し、独立 holdout に合格した曲線だけを採用する。
+  \\item R0 map: sub-second の rested current pulse から pack 二端子の瞬時総抵抗を同定する。
+  cell、tab、bus bar、contactor、fuse、配線の寄与は二端子試験だけでは分離不能なので、根拠なく分割しない。
+  固定 40 m$\\Omega$/cell、loaded 電圧勾配、capacity-vs-temperature 表は使用せず、物理証拠 gate が不合格なら生成を停止する。
   \\item drive / power map: \\path{{{MOTOR_DYNO_XLSX.name}}} の
   ECO\\_LO / ECO\\_HI / PWM\\_LO / PWM\\_HI シートの測定効率 $\\eta_t$ を散布補間して作成した。
   \\item regen map: 回生の単独実測が無いため、drive map と charge-side loss から物理整合する下側 map を作った。
@@ -4966,6 +6595,8 @@ stagewise fit の後、実際に package が用いる replay 式そのもので 
   +
   \\alpha_V \\left(\\frac{{\\mathrm{{RMSE}}_V}}{{4}}\\right)^2
   +
+  \\alpha_E \\left(\\frac{{\\mathrm{{RMSE}}_{{E,25\\,km}}}}{{35}}\\right)^2
+  +
   \\alpha_z \\frac1N \\sum_{{k \\in \\mathcal{{R}}}}
   \\left(\\frac{{z_k - z_k^{{rest,obs}}}}{{0.05}}\\right)^2
   +
@@ -4994,6 +6625,7 @@ $C_{{rr}}$ [-] & {mot.crr:.6f} & 実走電力に対する最尤値 \\\\
 $P_{{aux}}$ [W] & {mot.p_aux_w:.2f} & 補機負荷 \\\\
 $\\gamma_{{grade}}$ [-] & {mot.grade_scale:.4f} & 勾配寄与の補正係数 \\\\
 $k_\\eta$ [-] & {mot.drive_eff_scale:.4f} & shape-corrected drive / regen map に対する全体倍率 \\\\
+$u_{{regen}}$ [-] & {mot.regen_utilization:.4f} & 負の機械仕事のうち実際に電気回生へ利用する割合 \\\\
 $k_w$ [-] & {mot.headwind_gain:.4f} & 向かい風露出補正係数 \\\\
 \\bottomrule
 \\end{{longtable}}
@@ -5119,20 +6751,53 @@ MPPT 側へ {1.0 - MAP_SHAPE_PANEL_MPPT_PANEL_SHARE:.2f} の比率で配分し�
     return tex_path
 
 
-def compile_tex(tex_path: Path) -> Path:
+def compile_tex(tex_path: Path, *, require_pdf: bool | None = None) -> Path:
+    """Compile a TeX report without discarding completed numerical work on compute nodes.
+
+    GPU/CPU batch nodes commonly omit TeX Live.  In that environment the generated
+    ``.tex`` file is still a complete, reproducible report source and can be compiled
+    after the run is synchronized to the operator PC.  Set
+    ``MPCEMS_REQUIRE_TEX_PDF=1`` (or pass ``require_pdf=True``) when a missing or
+    failed compiler must make the pipeline fail.
+    """
     pdf_path = tex_path.with_suffix(".pdf")
+    if require_pdf is None:
+        require_pdf = str(os.environ.get("MPCEMS_REQUIRE_TEX_PDF", "0")).strip().lower() in {
+            "1",
+            "true",
+            "yes",
+            "on",
+        }
+    compiler = shutil.which("xelatex")
+    if compiler is None:
+        message = (
+            f"xelatex is not installed; retained report source for local compilation: {tex_path}"
+        )
+        if require_pdf:
+            raise FileNotFoundError(message)
+        print(f"[report] WARNING: {message}", flush=True)
+        return pdf_path
     for _ in range(2):
         res = subprocess.run(
-            ["xelatex", "-interaction=nonstopmode", tex_path.name],
+            [compiler, "-interaction=nonstopmode", tex_path.name],
             cwd=tex_path.parent,
             check=False,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
         if res.returncode != 0 and not pdf_path.exists():
-            raise subprocess.CalledProcessError(res.returncode, res.args)
+            if require_pdf:
+                raise subprocess.CalledProcessError(res.returncode, res.args)
+            print(
+                f"[report] WARNING: xelatex failed with status {res.returncode}; "
+                f"retained report source: {tex_path}",
+                flush=True,
+            )
+            return pdf_path
     if not pdf_path.exists():
-        raise FileNotFoundError(pdf_path)
+        if require_pdf:
+            raise FileNotFoundError(pdf_path)
+        print(f"[report] WARNING: PDF was not produced; retained report source: {tex_path}", flush=True)
     return pdf_path
 
 
@@ -5234,11 +6899,12 @@ def main() -> None:
     )
     logs_weather = attach_archive_weather(logs, weather_points)
     retire_anchor = build_retire_anchor(logs_weather, ocv_df, base_model)
-    log_stage("reconstruct effective irradiance from archive weather and observed PV (pass 1)")
+    log_stage("build observed-PV irradiance diagnostic (pass 1; not used as a fit input)")
     logs = build_effective_weather(logs_weather, base_model)
-    log_stage("fit PV parameters against effective weather (pass 1)")
-    pv_fit = fit_pv_parameters(logs, base_model)
-    logs = attach_archive_pv_model(logs, base_model, pv_fit)
+    log_stage("fit moving PV parameters against independent archive GHI (pass 1)")
+    pv_fit = fit_pv_parameters(logs, base_model, irradiance_source="GHI_archive", operating_state="moving")
+    pv_fit = fit_stop_tilt_fraction(logs, base_model, pv_fit)
+    logs = attach_archive_pv_model(logs, base_model, pv_fit, irradiance_source="GHI_archive")
 
     log_stage("fit battery / motion parameters from grounded base model")
     fit_df = resample_for_fit(logs)
@@ -5289,11 +6955,12 @@ def main() -> None:
     )
     shaped_model = build_model_from_map_assets(base_model, map_assets)
 
-    log_stage("reconstruct effective irradiance with shape-corrected maps (pass 2)")
+    log_stage("build observed-PV irradiance diagnostic with shape-corrected maps (pass 2)")
     logs = build_effective_weather(logs_weather, shaped_model)
-    log_stage("fit PV parameters against effective weather (pass 2)")
-    pv_fit = fit_pv_parameters(logs, shaped_model)
-    logs = attach_archive_pv_model(logs, shaped_model, pv_fit)
+    log_stage("fit moving PV parameters against independent archive GHI (pass 2)")
+    pv_fit = fit_pv_parameters(logs, shaped_model, irradiance_source="GHI_archive", operating_state="moving")
+    pv_fit = fit_stop_tilt_fraction(logs, shaped_model, pv_fit)
+    logs = attach_archive_pv_model(logs, shaped_model, pv_fit, irradiance_source="GHI_archive")
     fit_df = resample_for_fit(logs)
     log_stage("fit battery parameters (pass 2)")
     batt_stage = fit_battery_parameters(

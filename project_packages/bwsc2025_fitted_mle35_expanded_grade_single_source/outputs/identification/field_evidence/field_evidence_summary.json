@@ -1,0 +1,29 @@
+{
+  "panel": {
+    "individual_channel_rows": 46,
+    "full_array_rows": 7,
+    "full_array_efficiency_min": 0.12368382396994523,
+    "full_array_efficiency_median": 0.1543435798318577,
+    "full_array_efficiency_max": 0.1950094680143744,
+    "map_shape_gate_pass": false,
+    "reason": "cell temperature is absent, so these tests validate combined panel/MPPT output but cannot identify a G-Tcell surface"
+  },
+  "stop_charge": {
+    "rows": 51,
+    "pv_power_mean_w": 571.8627450980392,
+    "pv_power_max_w": 944.0
+  },
+  "weather": {
+    "route_distance_sample_km": 2825.0,
+    "timestamp_alignment": "same declared UTC hour; ERA5 radiation is an hourly accumulation while Open-Meteo uses instant_at_timestamp",
+    "daylight_samples": 12,
+    "same_timestamp_rmse_wm2": 180.26427042182772,
+    "same_timestamp_bias_wm2": 43.40227464583333,
+    "openmeteo_daylight_mean_wm2": 330.9583333333333,
+    "openmeteo_max_wm2": 689.7,
+    "era5_daylight_mean_wm2": 287.5560586875,
+    "era5_max_wm2": 600.075415,
+    "high_precision_weather_gate_pass": false,
+    "reason": "the independent reanalysis products disagree materially and neither is an onboard POA measurement"
+  }
+}
